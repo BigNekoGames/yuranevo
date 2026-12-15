@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:0 4vw 5em;font:16px/1.7 system-ui,sans-serif;color:#192b2b;background:#fafaf6}
 nav{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#fafaf6;z-index:3;padding:14px 0;border-bottom:1px solid #aac7be}
 nav b{letter-spacing:.16em;font:700 12px monospace;color:#176859}button{background:none;color:#0c5148;cursor:pointer;border:0;font-weight:700;padding:10px 17px;border-radius:8px}button[aria-selected=true]{background:#094c42;color:white}
-h1{font:700 clamp(31px,5.5vw,62px)/1.05 system-ui;letter-spacing:-.055em;margin:32px 0 20px}h2{margin-top:2em;border-top:1px solid #aac7be;padding-top:1em}h3{margin-top:36px}
+h1{font:700 clamp(31px,5.5vw,62px)/1.05 system-ui;letter-spacing:-.055em;margin:32px 0 20px}h2{scroll-margin-top:80px;margin-top:2em;border-top:1px solid #aac7be;padding-top:1em}h3{margin-top:36px}
 img{display:block;width:100%;height:auto;max-width:800px;border-radius:12px}video{display:block;width:100%;border-radius:12px;background:#101827;aspect-ratio:1.6}a{color:#07655b;text-underline-offset:3px;overflow-wrap:anywhere}audio{display:block;width:100%;min-width:0;height:36px;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;border-bottom:1px solid #ccdcd4;padding:12px 6px}th{background:#e6f0eb}td:has(audio){width:55%;font-weight:650}pre{overflow:auto;background:#15272a;color:#c3ffe3;border-radius:10px;padding:18px;line-height:1.6}code{font-size:14px}p code,li code{background:#e1ece6;padding:2px 5px;overflow-wrap:anywhere}li{margin:8px 0}
 @media(max-width:650px){body{font-size:15px}nav b{font-size:10px}button{padding:9px 12px}table:has(audio) thead{display:none}table:has(audio) tr{display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ccdcd4;padding:9px 0}table:has(audio) td{border:none;font-size:14px;padding:5px}table td:has(audio){width:100%}td:first-child:has(a[href*="youtube.com"]){font-weight:700}td:first-child:has(a[href*="youtube.com"])::before{content:"▶ YouTube  ";color:#0c5148}td:last-child{margin-left:auto}}
@@ -14,27 +14,34 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;b
 <p>Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、320音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。</p>
 <p>同梱15曲を各3回レンダリングしたときのピークRAMは <strong>Linux 4.96〜10.00 MiB</strong>、<strong>Windows 4.96〜10.79 MiB</strong>。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。<a href="docs/linux.md">測定条件と曲別の結果</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-ja">免責事項</a></p>
-</div><h2>エージェントで最初の一曲を作る</h2>
-<p>GitHub の <strong>Code → Download ZIP</strong> で取得して展開するか、Git でクローンします。<code>src</code> と <code>tools</code> があるフォルダーで、使う OS の手順を実行してください。Codex、Claude Code、Antigravity などからも同じコマンドを実行できます。</p>
-<h3>Windows x64</h3>
-<p>MSVC の C++ ビルドツールと Windows SDK を用意し、PowerShell で実行します。ビルド済みなら1行目を省けます。</p>
-<pre><code class="language-powershell">.\build.cmd
-.\build\lac.exe compose tools\sand-brief.json -o first.json
+</div><h2>すぐに使う（推奨）</h2>
+<p><strong><a href="https://github.com/BigNekoGames/yuranevo/releases">GitHub Releases</a></strong> で <strong>v0.2.0 → Assets</strong> を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。</p>
+<ul>
+<li><strong>Windows x64</strong> — <code>Yuranevo-v0.2.0-Windows-x64.zip</code> を右クリックし、<strong>すべて展開</strong> を選びます。</li>
+<li><strong>Linux x64</strong>（WSL2 上の Ubuntu 24.04 で検証）— <code>Yuranevo-v0.2.0-Linux-x64.tar.gz</code> を保存した場所で <code>tar -xzf Yuranevo-v0.2.0-Linux-x64.tar.gz</code> を実行します。</li>
+</ul>
+<p>同じリリースの <code>SHA256SUMS.txt</code> でダウンロードしたファイルの SHA-256 を照合できます。展開後は <code>START_HERE.txt</code> があるフォルダーを開いてください。</p>
+<p><strong>配布ファイルが見つからない場合</strong>は<a href="#%E3%82%BD%E3%83%BC%E3%82%B9%E3%81%8B%E3%82%89%E3%83%93%E3%83%AB%E3%83%89%E3%81%99%E3%82%8B">ソースからビルド</a>してください。<strong>Code → Download ZIP</strong> と <strong>Source code</strong> には実行ファイルが含まれません。</p>
+<h2 id="エージェントで最初の一曲を作る">エージェントで最初の一曲を作る</h2>
+<p><code>build</code> と <code>tools</code> があるフォルダーを Codex、Claude Code、Antigravity などで開き、次のように依頼します。</p>
+<blockquote>
+<p><code>tools/sand-brief.json</code> を使って一曲作ってください。楽譜を <code>first.json</code> に保存し、検証に成功したら <code>first.wav</code> に書き出してください。元のファイルは残し、同名のファイルがあれば新しい名前を使ってください。</p>
+</blockquote>
+<p>手動で作曲するには、同じフォルダーでお使いの OS に合う3行を順に実行します。</p>
+<h3>Windows x64（PowerShell）</h3>
+<pre><code class="language-powershell">.\build\lac.exe compose tools\sand-brief.json -o first.json
 .\build\lac.exe validate first.json
 .\build\lac.exe render first.json -o first.wav
 </code></pre>
-<h3>Linux x86-64（Ubuntu 24.04 / WSL2）</h3>
-<p><code>g++</code> が未導入なら、Ubuntu で <code>sudo apt update</code>、続いて <code>sudo apt install g++</code> を実行します。初回ビルド後は <code>./build/lac</code> だけで作曲できます。CLI に Python は不要です。</p>
-<pre><code class="language-sh">mkdir -p build
-g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
-./build/lac compose tools/sand-brief.json -o first.json
+<h3>Linux x64</h3>
+<pre><code class="language-sh">./build/lac compose tools/sand-brief.json -o first.json
 ./build/lac validate first.json
 ./build/lac render first.json -o first.wav
 </code></pre>
-<p>以降の例では <code>.\build\lac.exe</code> を <code>./build/lac</code>、パスの <code>\</code> を <code>/</code> に読み替えてください。Python ラッパーと GUI を使う場合は Python 3.10 以降を用意し、<code>python</code> の代わりに <code>python3</code> を使います。</p>
 <p><a href="tools/sand-brief.json">作曲指示</a>から、ネイとウードを使う7/8拍子の楽譜 <code>first.json</code> を作り、検証して <code>first.wav</code> に書き出します。各コマンドは JSON を返します。<code>ok</code> が <code>false</code> なら <code>error</code> の指す箇所を直して再検証します。別テイクには新しい出力名を付けてください。</p>
+<p>以降の Windows 用コマンドを Linux で実行するときは、<code>.\build\lac.exe</code> を <code>./build/lac</code>、パスの <code>\</code> を <code>/</code>、<code>python</code> を <code>python3</code> に置き換えます。</p>
 <h2>Pythonで作曲する</h2>
-<p>エンジンをビルドしたら、リポジトリ直下で Python 3.10 以降から使えます。追加パッケージは不要です。</p>
+<p><code>build</code> と <code>yuranevo</code> があるフォルダーで、次の例を Python 3.10 以降で実行します。追加パッケージは不要です。</p>
 <pre><code class="language-python">from yuranevo import Song
 
 song = Song(bpm=120)
@@ -44,7 +51,19 @@ song.add(&quot;drums&quot;, pattern=&quot;jazz&quot;)
 song.render(&quot;music.wav&quot;)
 </code></pre>
 <p>4拍ごとにコードが変わり、ヴァイオリンが冒頭の3音を弾きます。ジャズのドラムはキック、ブラシ、ライドに分かれます。再実行時は新しい出力名を選んでください。</p>
-<p><a href="docs/python.md">Python ガイド</a> · <a href="python_demo.py">毎回新しいフォルダーに保存するデモ</a> は <code>python python_demo.py</code> で実行できます。</p>
+<p><a href="docs/python.md">Python ガイド</a> · <a href="python_demo.py">デモ</a>は毎回新しいフォルダーに曲を保存します。Windows では <code>py -3 python_demo.py</code>、Linux では <code>python3 python_demo.py</code> で実行します。</p>
+<h2 id="ソースからビルドする">ソースからビルドする</h2>
+<p>ビルド済み版を使う場合は、この手順を省けます。開発する場合は、GitHub の <strong>Code → Download ZIP</strong> を展開するか、リポジトリをクローンし、<code>src</code> と <code>tools</code> があるフォルダーで実行します。</p>
+<h3>Windows でビルドする</h3>
+<p>MSVC の C++ ビルドツールと Windows SDK をインストールし、PowerShell で実行します。</p>
+<pre><code class="language-powershell">.\build.cmd
+</code></pre>
+<h3>Linux でビルドする</h3>
+<p>Ubuntu で <code>g++</code> が未導入なら、<code>sudo apt update</code>、<code>sudo apt install g++</code> の順に実行します。</p>
+<pre><code class="language-sh">mkdir -p build
+g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
+</code></pre>
+<p>ビルドに成功したら、同じフォルダーで<a href="#%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%81%A7%E6%9C%80%E5%88%9D%E3%81%AE%E4%B8%80%E6%9B%B2%E3%82%92%E4%BD%9C%E3%82%8B">最初の一曲を作る手順</a>に進みます。</p>
 <h2>試聴と楽譜</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="YouTube で全28本を聴く" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">YouTube で全28本を聴く</a></strong></p>
@@ -307,7 +326,7 @@ song.render(&quot;music.wav&quot;)
 <li><code>notes</code> は [開始拍, 音高, 長さ（拍）, 強さ, 奏法, 表現] の配列です。先頭3項目は必須です。<code>[1.5,"E5",1.5,0.83]</code> は1.5拍後にミを鳴らし、1.5拍保ちます。強さは0より大きく1以下です。打楽器の音高は <code>"x"</code> です。</li>
 <li>自動伴奏の <code>pattern</code> を個別の音符に変えるには <code>arrange</code> を使います。コードから伴奏を再生成するときのために原本を残します。</li>
 </ul>
-<p><strong>試してみる</strong>　上の JSON を <code>take.json</code> として保存し、最初の <code>"vibes"</code> を <code>"steel_pan"</code> に変えます。さらに <code>"E5"</code> を <code>"F5"</code> にすると、3音目だけ半音上がります。ビルド後に次のコマンドで聴き比べます。出力名は毎回新しくしてください。</p>
+<p><strong>試してみる</strong>　上の JSON を <code>take.json</code> として保存し、最初の <code>"vibes"</code> を <code>"steel_pan"</code> に変えます。さらに <code>"E5"</code> を <code>"F5"</code> にすると、3音目だけ半音上がります。次のコマンドで聴き比べます。出力名は毎回新しくしてください。</p>
 <pre><code class="language-powershell">.\build\lac.exe validate examples\sketch.json
 .\build\lac.exe render examples\sketch.json -o before.wav
 .\build\lac.exe validate take.json
@@ -447,7 +466,7 @@ python -B tools/listen.py out/listening
 </table>
 <h2>GUI で楽譜を編集する</h2>
 <p>Yuranevo（ユラネヴォ）は同じ JSON 楽譜を扱う任意のエディターです。Python 3.10 以降の標準ライブラリとブラウザを使い、起動中だけこの PC のループバックアドレスで動作します。</p>
-<p><strong>Windows</strong> では <code>Yuranevo.cmd</code> をダブルクリックします。<strong>Linux</strong> では <code>python3 -B studio/studio.py</code> を実行します。WSL で自動的に開かない場合は <code>--no-browser</code> を付け、表示された <code>http://127.0.0.1</code> から始まる URL を同じ PC のブラウザーで開いてください。</p>
+<p><strong>Windows</strong> では <code>Yuranevo.cmd</code> をダブルクリックします。<strong>Linux</strong> ではビルド済み版なら <code>./Yuranevo.sh</code>、ソースからビルドした場合は <code>python3 -B studio/studio.py</code> を実行します。WSL で自動的に開かない場合は <code>--no-browser</code> を付け、表示された <code>http://127.0.0.1</code> から始まる URL を同じ PC のブラウザーで開いてください。</p>
 <p>「自動作曲」でスタイルと小節数を選び、曲を作って再生します。メロディーの音色を変えたり、音符をドラッグしたりしてみてください。<a href="docs/studio.md">Yuranevo の操作</a>に保存までの流れをまとめました。</p>
 <video controls preload="metadata" playsinline poster="media/studio-ja.jpg" src="media/studio-ja.mp4"></video><p><strong><a href="media/studio-ja.mp4">日本語の編集実演を音声付きで見る</a></strong> · <a href="examples/sketch.json">変更前の楽譜</a> · <a href="media/scores/layers.json">完成した楽譜</a></p>
 <p>鍵盤だけを聴き、ベースを足して伴奏を確認します。主旋律をスティールパンにして E5 を F5 に移し、複製したパートに竹笛を重ねます。竹笛だけでコーラスと残響の前後を聴き比べ、「音の変化」で左右の動きを描きます。最後に全4パートを再生し、JSON と24ビット WAV を保存します。</p>
@@ -456,7 +475,7 @@ python -B tools/listen.py out/listening
 <p>固定の有音程楽器128、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は16スタイル、16音階、20の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。</p>
 <pre><code class="language-powershell">python -B -m unittest discover -s tests -v
 </code></pre>
-<p>Linux では <code>python3 -B -m unittest discover -s tests -v</code> を使います。ビルド後にテストを実行できます。テストは CLI を別プロセスで起動し、出力を読み直します。聴感の評価には試聴室を使ってください。</p>
+<p>Linux では <code>python3 -B -m unittest discover -s tests -v</code> を使います。テストは CLI を別プロセスで起動し、出力を読み直します。聴感の評価には試聴室を使ってください。</p>
 <h2>ライセンス</h2>
 <p>Yuranevo は <a href="LICENSE">MIT ライセンス</a> で利用・改変・再配布できます。商用利用も可能です。ソフトウェアの全部または重要な部分を複製する場合は、著作権表示と許諾文を残してください。再配布時は LICENSE を同梱すると、両方をまとめて記載できます。</p>
 <p><strong>自作の楽譜から書き出した曲</strong>は、ゲームや動画などで商用利用する場合も、Yuranevo のクレジット表記は不要です。第三者の素材やサービスには、それぞれの利用条件が適用されます。</p>
@@ -481,27 +500,34 @@ python -B tools/listen.py out/listening
 <p>Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON brief or score to compose and arrange music with 320 sounds, then export 24-bit stereo WAV, stems or MIDI. The engine needs no GPU, external model or network connection.</p>
 <p>Across three renders per track, peak RAM ranged from <strong>4.96 to 10.00 MiB on Linux</strong> and <strong>4.96 to 10.79 MiB on Windows</strong>. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. <a href="docs/linux.md">Measurement details by track</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.en.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-en">Disclaimer</a></p>
-</div><h2>Compose your first track with an agent</h2>
-<p>Choose <strong>Code → Download ZIP</strong> on GitHub and extract it, or clone the repository. In the folder containing <code>src</code> and <code>tools</code>, follow the instructions for your system. Codex, Claude Code, Antigravity and other shell-capable agents can run the same commands.</p>
-<h3>Windows x64</h3>
-<p>Install the MSVC C++ build tools and Windows SDK. Run the following in PowerShell. Skip the first line if you already built the engine.</p>
-<pre><code class="language-powershell">.\build.cmd
-.\build\lac.exe compose tools\sand-brief.json -o first.json
+</div><h2>Quick start (recommended)</h2>
+<p>Open <strong><a href="https://github.com/BigNekoGames/yuranevo/releases">GitHub Releases</a></strong> and look under <strong>v0.2.0 → Assets</strong>. Both packages include the command-line engine. You can compose music without installing a compiler or Python.</p>
+<ul>
+<li><strong>Windows x64</strong> — Download <code>Yuranevo-v0.2.0-Windows-x64.zip</code>, right-click it and choose <strong>Extract All</strong>.</li>
+<li><strong>Linux x64</strong> (tested on Ubuntu 24.04 under WSL2) — Download <code>Yuranevo-v0.2.0-Linux-x64.tar.gz</code> and run <code>tar -xzf Yuranevo-v0.2.0-Linux-x64.tar.gz</code> on Linux.</li>
+</ul>
+<p>Open the extracted folder containing <code>START_HERE.txt</code>. To verify the download, compare the archive’s SHA-256 hash with its entry in <code>SHA256SUMS.txt</code> from the same release.</p>
+<p><strong>If the packages are unavailable</strong>, <a href="#build-from-source">build from source</a>. The <strong>Code → Download ZIP</strong> and <strong>Source code</strong> archives contain no executable.</p>
+<h2 id="compose-your-first-track-with-an-agent">Compose your first track with an agent</h2>
+<p>Open the folder containing <code>build</code> and <code>tools</code> in Codex, Claude Code, Antigravity or another agent that can run shell commands. Try this prompt.</p>
+<blockquote>
+<p>Compose a track from <code>tools/sand-brief.json</code>. Save the score as <code>first.json</code>, validate it, then render <code>first.wav</code> if validation succeeds. Keep the original files and use fresh names if either output already exists.</p>
+</blockquote>
+<p>To do this yourself, run the three commands for your OS in the same folder.</p>
+<h3>Windows x64 (PowerShell)</h3>
+<pre><code class="language-powershell">.\build\lac.exe compose tools\sand-brief.json -o first.json
 .\build\lac.exe validate first.json
 .\build\lac.exe render first.json -o first.wav
 </code></pre>
-<h3>Linux x86-64 (Ubuntu 24.04 / WSL2)</h3>
-<p>If <code>g++</code> is missing on Ubuntu, run <code>sudo apt update</code> followed by <code>sudo apt install g++</code>. Build once and run <code>./build/lac</code> directly. The CLI needs no Python.</p>
-<pre><code class="language-sh">mkdir -p build
-g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
-./build/lac compose tools/sand-brief.json -o first.json
+<h3>Linux x64</h3>
+<pre><code class="language-sh">./build/lac compose tools/sand-brief.json -o first.json
 ./build/lac validate first.json
 ./build/lac render first.json -o first.wav
 </code></pre>
-<p>In later examples, replace <code>.\build\lac.exe</code> with <code>./build/lac</code> and use <code>/</code> for paths. For the optional Python wrapper and GUI, use Python 3.10+ and run <code>python3</code> in place of <code>python</code>.</p>
 <p>The <a href="tools/sand-brief.json">brief</a> produces a 7/8 score for ney and oud. Validate <code>first.json</code> before rendering <code>first.wav</code>. Read the JSON result after each command. If <code>ok</code> is <code>false</code>, fix the field identified in <code>error</code> and validate again. Choose fresh output names for each take.</p>
+<p>For later Windows examples on Linux, use <code>./build/lac</code> in place of <code>.\build\lac.exe</code>, <code>/</code> for path separators and <code>python3</code> in place of <code>python</code>.</p>
 <h2>Compose with Python</h2>
-<p>Once the engine is built, run this from the repository root with Python 3.10 or newer. No extra Python packages are required.</p>
+<p>Run this example with Python 3.10 or newer in the folder containing <code>build</code> and <code>yuranevo</code>. No extra packages are required.</p>
 <pre><code class="language-python">from yuranevo import Song
 
 song = Song(bpm=120)
@@ -511,7 +537,19 @@ song.add(&quot;drums&quot;, pattern=&quot;jazz&quot;)
 song.render(&quot;music.wav&quot;)
 </code></pre>
 <p>Each chord lasts four beats. The violin plays three opening notes and the jazz kit adds separate kick, brush and ride parts. Use a fresh filename for each render.</p>
-<p>Read the <a href="docs/python.en.md">Python guide</a> or run <code>python python_demo.py</code> for a <a href="python_demo.py">demo</a> that saves each take in its own folder.</p>
+<p>See the <a href="docs/python.en.md">Python guide</a>. The <a href="python_demo.py">demo</a> saves each take in a new folder. Run <code>py -3 python_demo.py</code> on Windows or <code>python3 python_demo.py</code> on Linux.</p>
+<h2 id="build-from-source">Build from source</h2>
+<p>Skip this section if you downloaded a prebuilt package. For development, clone the repository or extract <strong>Code → Download ZIP</strong>. Run the build commands in the folder containing <code>src</code> and <code>tools</code>.</p>
+<h3>Build on Windows</h3>
+<p>Install the MSVC C++ build tools and Windows SDK, then run this in PowerShell.</p>
+<pre><code class="language-powershell">.\build.cmd
+</code></pre>
+<h3>Build on Linux</h3>
+<p>On Ubuntu, install <code>g++</code> if needed by running <code>sudo apt update</code> followed by <code>sudo apt install g++</code>.</p>
+<pre><code class="language-sh">mkdir -p build
+g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
+</code></pre>
+<p>After the build succeeds, <a href="#compose-your-first-track-with-an-agent">compose your first track</a> in the same folder.</p>
 <h2>Listen and edit</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="Play all 28 tracks on YouTube" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">Play all 28 tracks on YouTube</a></strong></p>
@@ -798,14 +836,14 @@ python -B tools/listen.py out/listening
 </code></pre>
 <p>Open the generated index.html. The three commands build a selection of seven tracks and 15 sounds (~45 MB), a comparison across 16 styles (~42 MB), and the full 15 examples and 320 sounds (~485 MB).</p>
 <h2>Edit a score in the optional GUI</h2>
-<p>On <strong>Windows</strong>, double-click <code>Yuranevo.cmd</code> and select <strong>English</strong> in the header. On <strong>Linux</strong>, run <code>python3 -B studio/studio.py --lang en</code>. If WSL does not open a browser, add <code>--no-browser</code> and open the printed <code>http://127.0.0.1</code> URL in a browser on the same PC. Yuranevo serves only on loopback while open. Choose <strong>Compose</strong> to compose, <strong>Open</strong> to open a score, <strong>Instrument</strong> to change an instrument, and Space to play or stop. Drag a note to change its pitch or start time, or drag its right edge to resize it. <strong>Save</strong> saves JSON. <strong>Export</strong> exports audio or MIDI.</p>
+<p>The editor needs Python 3.10 or newer and a web browser. On <strong>Windows</strong>, double-click <code>Yuranevo.cmd</code> and select <strong>English</strong> in the header. On <strong>Linux</strong>, run <code>./Yuranevo.sh --lang en</code> in the prebuilt package or <code>python3 -B studio/studio.py --lang en</code> in a source build. If WSL does not open a browser, add <code>--no-browser</code> and open the printed <code>http://127.0.0.1</code> URL in a browser on the same PC. Yuranevo serves only on loopback while open. Choose <strong>Compose</strong> to compose, <strong>Open</strong> to open a score, <strong>Instrument</strong> to change an instrument, and Space to play or stop. Drag a note to change its pitch or start time, or drag its right edge to resize it. <strong>Save</strong> saves JSON. <strong>Export</strong> exports audio or MIDI.</p>
 <video controls preload="metadata" playsinline poster="media/studio-en.jpg" src="media/studio-en.mp4"></video><p><strong><a href="media/studio-en.mp4">Watch the English walkthrough with sound</a></strong> · <a href="examples/sketch.json">Source score</a> · <a href="media/scores/layers.json">Final score</a></p>
 <p>Solo the keys, bring in the bass, then change the lead to steel pan and drag E5 to F5. Duplicate the part and use bamboo flute for the new layer. Compare the dry flute with chorus and reverb, draw its left-to-right pan in Automation and hear the four parts together. The last step saves JSON and exports a 24-bit WAV.</p>
 <p>Compare <a href="media/audio/sketch.mp3">original</a><audio controls preload="none" aria-label="original" src="media/audio/sketch.mp3"></audio> → <a href="media/audio/studio-edit.mp3">steel pan</a><audio controls preload="none" aria-label="steel pan" src="media/audio/studio-edit.mp3"></audio> → <a href="media/audio/layers.mp3">four layers</a><audio controls preload="none" aria-label="four layers" src="media/audio/layers.mp3"></audio>. The <a href="media/scores/studio-edit.json">short edit</a> matches the JSON exercise above.</p>
 <h2>Scope and documentation</h2>
 <p>128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 16 styles, 16 scales and 20 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.</p>
 <p>Read the <a href="docs/agent-guide.md">English agent guide and runnable client</a>. Further references in Japanese cover <a href="docs/studio.md">Yuranevo</a>, <a href="docs/compose.md">composition and timing</a>, <a href="docs/score.md">score fields</a>, <a href="docs/synth.md">sound design</a>, <a href="docs/expression.md">expression</a>, <a href="docs/engine.md">engine internals</a>, <a href="docs/verification-v02.md">verification</a>, <a href="docs/comparison.md">comparison</a> and <a href="docs/provenance.md">provenance</a>.</p>
-<p>After building, run <code>python -B -m unittest discover -s tests -v</code> on Windows or <code>python3 -B -m unittest discover -s tests -v</code> on Linux.</p>
+<p>To run the tests, use <code>python -B -m unittest discover -s tests -v</code> on Windows or <code>python3 -B -m unittest discover -s tests -v</code> on Linux.</p>
 <h2>License</h2>
 <p>You can use, modify and redistribute Yuranevo under the <a href="LICENSE">MIT License</a>, including for commercial purposes. Keep the copyright and permission notices in all copies or substantial portions of the software. You can do this by including the LICENSE file when you redistribute it.</p>
 <p><strong>Music you render from your own scores</strong> requires no Yuranevo credit, even in commercial games or videos. If you use third-party scores, MIDI files or other material, check the terms for those inputs.</p>
@@ -840,5 +878,5 @@ tabs.forEach((b,i)=>{
  b.onclick=()=>{select(b.getAttribute('aria-controls'));window.scrollTo(0,0)};
  b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();tabs[1-i].click();tabs[1-i].focus()}}
 });
-select(['#en', '#notice-en'].includes(location.hash)?'en':'ja');
+select(['#en', '#notice-en', '#build-from-source', '#compose-your-first-track-with-an-agent'].includes(location.hash)?'en':'ja');
 </script></html>

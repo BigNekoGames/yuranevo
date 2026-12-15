@@ -10,40 +10,48 @@ Across three renders per track, peak RAM ranged from **4.96 to 10.00 MiB on Linu
 
 [Agent guide](docs/agent-guide.md) · [Python](docs/python.en.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [320 sounds](docs/sounds.md) · [MIT License](LICENSE) · [Disclaimer](DISCLAIMER.md#english)
 
+## Quick start (recommended)
+
+Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** and look under **v0.2.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
+
+- **Windows x64** — Download `Yuranevo-v0.2.0-Windows-x64.zip`, right-click it and choose **Extract All**.
+- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.2.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.2.0-Linux-x64.tar.gz` on Linux.
+
+Open the extracted folder containing `START_HERE.txt`. To verify the download, compare the archive’s SHA-256 hash with its entry in `SHA256SUMS.txt` from the same release.
+
+**If the packages are unavailable**, [build from source](#build-from-source). The **Code → Download ZIP** and **Source code** archives contain no executable.
+
 ## Compose your first track with an agent
 
-Choose **Code → Download ZIP** on GitHub and extract it, or clone the repository. In the folder containing `src` and `tools`, follow the instructions for your system. Codex, Claude Code, Antigravity and other shell-capable agents can run the same commands.
+Open the folder containing `build` and `tools` in Codex, Claude Code, Antigravity or another agent that can run shell commands. Try this prompt.
 
-### Windows x64
+> Compose a track from `tools/sand-brief.json`. Save the score as `first.json`, validate it, then render `first.wav` if validation succeeds. Keep the original files and use fresh names if either output already exists.
 
-Install the MSVC C++ build tools and Windows SDK. Run the following in PowerShell. Skip the first line if you already built the engine.
+To do this yourself, run the three commands for your OS in the same folder.
+
+### Windows x64 (PowerShell)
 
 ```powershell
-.\build.cmd
 .\build\lac.exe compose tools\sand-brief.json -o first.json
 .\build\lac.exe validate first.json
 .\build\lac.exe render first.json -o first.wav
 ```
 
-### Linux x86-64 (Ubuntu 24.04 / WSL2)
-
-If `g++` is missing on Ubuntu, run `sudo apt update` followed by `sudo apt install g++`. Build once and run `./build/lac` directly. The CLI needs no Python.
+### Linux x64
 
 ```sh
-mkdir -p build
-g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 ./build/lac compose tools/sand-brief.json -o first.json
 ./build/lac validate first.json
 ./build/lac render first.json -o first.wav
 ```
 
-In later examples, replace `.\build\lac.exe` with `./build/lac` and use `/` for paths. For the optional Python wrapper and GUI, use Python 3.10+ and run `python3` in place of `python`.
-
 The [brief](tools/sand-brief.json) produces a 7/8 score for ney and oud. Validate `first.json` before rendering `first.wav`. Read the JSON result after each command. If `ok` is `false`, fix the field identified in `error` and validate again. Choose fresh output names for each take.
+
+For later Windows examples on Linux, use `./build/lac` in place of `.\build\lac.exe`, `/` for path separators and `python3` in place of `python`.
 
 ## Compose with Python
 
-Once the engine is built, run this from the repository root with Python 3.10 or newer. No extra Python packages are required.
+Run this example with Python 3.10 or newer in the folder containing `build` and `yuranevo`. No extra packages are required.
 
 ```python
 from yuranevo import Song
@@ -57,7 +65,30 @@ song.render("music.wav")
 
 Each chord lasts four beats. The violin plays three opening notes and the jazz kit adds separate kick, brush and ride parts. Use a fresh filename for each render.
 
-Read the [Python guide](docs/python.en.md) or run `python python_demo.py` for a [demo](python_demo.py) that saves each take in its own folder.
+See the [Python guide](docs/python.en.md). The [demo](python_demo.py) saves each take in a new folder. Run `py -3 python_demo.py` on Windows or `python3 python_demo.py` on Linux.
+
+## Build from source
+
+Skip this section if you downloaded a prebuilt package. For development, clone the repository or extract **Code → Download ZIP**. Run the build commands in the folder containing `src` and `tools`.
+
+### Build on Windows
+
+Install the MSVC C++ build tools and Windows SDK, then run this in PowerShell.
+
+```powershell
+.\build.cmd
+```
+
+### Build on Linux
+
+On Ubuntu, install `g++` if needed by running `sudo apt update` followed by `sudo apt install g++`.
+
+```sh
+mkdir -p build
+g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
+```
+
+After the build succeeds, [compose your first track](#compose-your-first-track-with-an-agent) in the same folder.
 
 ## Listen and edit
 
@@ -186,7 +217,7 @@ Open the generated index.html. The three commands build a selection of seven tra
 
 ## Edit a score in the optional GUI
 
-On **Windows**, double-click `Yuranevo.cmd` and select **English** in the header. On **Linux**, run `python3 -B studio/studio.py --lang en`. If WSL does not open a browser, add `--no-browser` and open the printed `http://127.0.0.1` URL in a browser on the same PC. Yuranevo serves only on loopback while open. Choose **Compose** to compose, **Open** to open a score, **Instrument** to change an instrument, and Space to play or stop. Drag a note to change its pitch or start time, or drag its right edge to resize it. **Save** saves JSON. **Export** exports audio or MIDI.
+The editor needs Python 3.10 or newer and a web browser. On **Windows**, double-click `Yuranevo.cmd` and select **English** in the header. On **Linux**, run `./Yuranevo.sh --lang en` in the prebuilt package or `python3 -B studio/studio.py --lang en` in a source build. If WSL does not open a browser, add `--no-browser` and open the printed `http://127.0.0.1` URL in a browser on the same PC. Yuranevo serves only on loopback while open. Choose **Compose** to compose, **Open** to open a score, **Instrument** to change an instrument, and Space to play or stop. Drag a note to change its pitch or start time, or drag its right edge to resize it. **Save** saves JSON. **Export** exports audio or MIDI.
 
 [![Yuranevo · Automation](media/demo-en.gif)](media/studio-en.mp4)
 
@@ -202,7 +233,7 @@ Compare [original](media/audio/sketch.mp3) → [steel pan](media/audio/studio-ed
 
 Read the [English agent guide and runnable client](docs/agent-guide.md). Further references in Japanese cover [Yuranevo](docs/studio.md), [composition and timing](docs/compose.md), [score fields](docs/score.md), [sound design](docs/synth.md), [expression](docs/expression.md), [engine internals](docs/engine.md), [verification](docs/verification-v02.md), [comparison](docs/comparison.md) and [provenance](docs/provenance.md).
 
-After building, run `python -B -m unittest discover -s tests -v` on Windows or `python3 -B -m unittest discover -s tests -v` on Linux.
+To run the tests, use `python -B -m unittest discover -s tests -v` on Windows or `python3 -B -m unittest discover -s tests -v` on Linux.
 
 ## License
 

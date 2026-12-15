@@ -10,40 +10,48 @@ Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量�
 
 [Agent guide](docs/agent-guide.md) · [Python](docs/python.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [320 sounds](docs/sounds.md) · [MIT License](LICENSE) · [免責事項](DISCLAIMER.md#日本語)
 
+## すぐに使う（推奨）
+
+**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** で **v0.2.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
+
+- **Windows x64** — `Yuranevo-v0.2.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
+- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.2.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.2.0-Linux-x64.tar.gz` を実行します。
+
+同じリリースの `SHA256SUMS.txt` でダウンロードしたファイルの SHA-256 を照合できます。展開後は `START_HERE.txt` があるフォルダーを開いてください。
+
+**配布ファイルが見つからない場合**は[ソースからビルド](#ソースからビルドする)してください。**Code → Download ZIP** と **Source code** には実行ファイルが含まれません。
+
 ## エージェントで最初の一曲を作る
 
-GitHub の **Code → Download ZIP** で取得して展開するか、Git でクローンします。`src` と `tools` があるフォルダーで、使う OS の手順を実行してください。Codex、Claude Code、Antigravity などからも同じコマンドを実行できます。
+`build` と `tools` があるフォルダーを Codex、Claude Code、Antigravity などで開き、次のように依頼します。
 
-### Windows x64
+> `tools/sand-brief.json` を使って一曲作ってください。楽譜を `first.json` に保存し、検証に成功したら `first.wav` に書き出してください。元のファイルは残し、同名のファイルがあれば新しい名前を使ってください。
 
-MSVC の C++ ビルドツールと Windows SDK を用意し、PowerShell で実行します。ビルド済みなら1行目を省けます。
+手動で作曲するには、同じフォルダーでお使いの OS に合う3行を順に実行します。
+
+### Windows x64（PowerShell）
 
 ```powershell
-.\build.cmd
 .\build\lac.exe compose tools\sand-brief.json -o first.json
 .\build\lac.exe validate first.json
 .\build\lac.exe render first.json -o first.wav
 ```
 
-### Linux x86-64（Ubuntu 24.04 / WSL2）
-
-`g++` が未導入なら、Ubuntu で `sudo apt update`、続いて `sudo apt install g++` を実行します。初回ビルド後は `./build/lac` だけで作曲できます。CLI に Python は不要です。
+### Linux x64
 
 ```sh
-mkdir -p build
-g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 ./build/lac compose tools/sand-brief.json -o first.json
 ./build/lac validate first.json
 ./build/lac render first.json -o first.wav
 ```
 
-以降の例では `.\build\lac.exe` を `./build/lac`、パスの `\` を `/` に読み替えてください。Python ラッパーと GUI を使う場合は Python 3.10 以降を用意し、`python` の代わりに `python3` を使います。
-
 [作曲指示](tools/sand-brief.json)から、ネイとウードを使う7/8拍子の楽譜 `first.json` を作り、検証して `first.wav` に書き出します。各コマンドは JSON を返します。`ok` が `false` なら `error` の指す箇所を直して再検証します。別テイクには新しい出力名を付けてください。
+
+以降の Windows 用コマンドを Linux で実行するときは、`.\build\lac.exe` を `./build/lac`、パスの `\` を `/`、`python` を `python3` に置き換えます。
 
 ## Pythonで作曲する
 
-エンジンをビルドしたら、リポジトリ直下で Python 3.10 以降から使えます。追加パッケージは不要です。
+`build` と `yuranevo` があるフォルダーで、次の例を Python 3.10 以降で実行します。追加パッケージは不要です。
 
 ```python
 from yuranevo import Song
@@ -57,7 +65,30 @@ song.render("music.wav")
 
 4拍ごとにコードが変わり、ヴァイオリンが冒頭の3音を弾きます。ジャズのドラムはキック、ブラシ、ライドに分かれます。再実行時は新しい出力名を選んでください。
 
-[Python ガイド](docs/python.md) · [毎回新しいフォルダーに保存するデモ](python_demo.py) は `python python_demo.py` で実行できます。
+[Python ガイド](docs/python.md) · [デモ](python_demo.py)は毎回新しいフォルダーに曲を保存します。Windows では `py -3 python_demo.py`、Linux では `python3 python_demo.py` で実行します。
+
+## ソースからビルドする
+
+ビルド済み版を使う場合は、この手順を省けます。開発する場合は、GitHub の **Code → Download ZIP** を展開するか、リポジトリをクローンし、`src` と `tools` があるフォルダーで実行します。
+
+### Windows でビルドする
+
+MSVC の C++ ビルドツールと Windows SDK をインストールし、PowerShell で実行します。
+
+```powershell
+.\build.cmd
+```
+
+### Linux でビルドする
+
+Ubuntu で `g++` が未導入なら、`sudo apt update`、`sudo apt install g++` の順に実行します。
+
+```sh
+mkdir -p build
+g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
+```
+
+ビルドに成功したら、同じフォルダーで[最初の一曲を作る手順](#エージェントで最初の一曲を作る)に進みます。
 
 ## 試聴と楽譜
 
@@ -148,7 +179,7 @@ song.render("music.wav")
 - `notes` は [開始拍, 音高, 長さ（拍）, 強さ, 奏法, 表現] の配列です。先頭3項目は必須です。`[1.5,"E5",1.5,0.83]` は1.5拍後にミを鳴らし、1.5拍保ちます。強さは0より大きく1以下です。打楽器の音高は `"x"` です。
 - 自動伴奏の `pattern` を個別の音符に変えるには `arrange` を使います。コードから伴奏を再生成するときのために原本を残します。
 
-**試してみる**　上の JSON を `take.json` として保存し、最初の `"vibes"` を `"steel_pan"` に変えます。さらに `"E5"` を `"F5"` にすると、3音目だけ半音上がります。ビルド後に次のコマンドで聴き比べます。出力名は毎回新しくしてください。
+**試してみる**　上の JSON を `take.json` として保存し、最初の `"vibes"` を `"steel_pan"` に変えます。さらに `"E5"` を `"F5"` にすると、3音目だけ半音上がります。次のコマンドで聴き比べます。出力名は毎回新しくしてください。
 
 ```powershell
 .\build\lac.exe validate examples\sketch.json
@@ -221,7 +252,7 @@ python -B tools/listen.py out/listening
 
 Yuranevo（ユラネヴォ）は同じ JSON 楽譜を扱う任意のエディターです。Python 3.10 以降の標準ライブラリとブラウザを使い、起動中だけこの PC のループバックアドレスで動作します。
 
-**Windows** では `Yuranevo.cmd` をダブルクリックします。**Linux** では `python3 -B studio/studio.py` を実行します。WSL で自動的に開かない場合は `--no-browser` を付け、表示された `http://127.0.0.1` から始まる URL を同じ PC のブラウザーで開いてください。
+**Windows** では `Yuranevo.cmd` をダブルクリックします。**Linux** ではビルド済み版なら `./Yuranevo.sh`、ソースからビルドした場合は `python3 -B studio/studio.py` を実行します。WSL で自動的に開かない場合は `--no-browser` を付け、表示された `http://127.0.0.1` から始まる URL を同じ PC のブラウザーで開いてください。
 
 「自動作曲」でスタイルと小節数を選び、曲を作って再生します。メロディーの音色を変えたり、音符をドラッグしたりしてみてください。[Yuranevo の操作](docs/studio.md)に保存までの流れをまとめました。
 
@@ -241,7 +272,7 @@ Yuranevo（ユラネヴォ）は同じ JSON 楽譜を扱う任意のエディタ
 python -B -m unittest discover -s tests -v
 ```
 
-Linux では `python3 -B -m unittest discover -s tests -v` を使います。ビルド後にテストを実行できます。テストは CLI を別プロセスで起動し、出力を読み直します。聴感の評価には試聴室を使ってください。
+Linux では `python3 -B -m unittest discover -s tests -v` を使います。テストは CLI を別プロセスで起動し、出力を読み直します。聴感の評価には試聴室を使ってください。
 
 ## ライセンス
 
