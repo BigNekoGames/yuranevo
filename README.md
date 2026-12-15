@@ -6,6 +6,8 @@
 
 Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、320音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。
 
+ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。
+
 同梱15曲を各3回レンダリングしたときのピークRAMは **Linux 4.96〜10.00 MiB**、**Windows 4.96〜10.79 MiB**。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。[測定条件と曲別の結果](docs/linux.md)
 
 [Agent guide](docs/agent-guide.md) · [Python](docs/python.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [320 sounds](docs/sounds.md) · [MIT License](LICENSE) · [免責事項](DISCLAIMER.md#日本語)

@@ -12,6 +12,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;b
 <nav><b>LOCAL AGENT COMPOSER / 0.2</b><div role="tablist" aria-label="Language"><button role="tab" aria-controls="ja" id="tab-ja" aria-selected="true">日本語</button><button role="tab" aria-controls="en" id="tab-en" aria-selected="false">English</button></div></nav>
 <h1>Yuranevo</h1><section id="ja" role="tabpanel" aria-labelledby="tab-ja" lang="ja" ><div class="hero"><p><strong>CPUだけで作曲・音声合成。15曲のテストで、CLIのピークRAMは約5〜11 MiB。</strong></p><p><a href="Listen.html#ja">26曲を連続再生 ↗</a></p>
 <p>Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、320音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。</p>
+<p>ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。</p>
 <p>同梱15曲を各3回レンダリングしたときのピークRAMは <strong>Linux 4.96〜10.00 MiB</strong>、<strong>Windows 4.96〜10.79 MiB</strong>。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。<a href="docs/linux.md">測定条件と曲別の結果</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-ja">免責事項</a></p>
 </div><h2>すぐに使う（推奨）</h2>
@@ -498,6 +499,7 @@ python -B tools/listen.py out/listening
 <p>適用法令で認められる最大限の範囲で、Big Neko Games、Yuranevo の開発者、著作権者および貢献者は、Yuranevo の使用または使用不能に伴う請求や損害について、一切の責任を負いません。出力物の作成、利用、公開、配布、販売に伴う請求や損害についても同様です。これには、第三者の権利侵害に関する請求や紛争、配信停止、収益化の制限、逸失利益、データの消失および外部サービスの利用料金が含まれます。</p>
 <p>法令上、免除または制限できない責任は、この免責の対象外です。この案内は <a href="LICENSE">MIT ライセンス</a> を変更するものではなく、追加のライセンス条件を課すものでもありません。</p></section><section id="en" role="tabpanel" aria-labelledby="tab-en" lang="en" hidden><div class="hero"><p><strong>CPU-only composition and synthesis. The CLI used about 5–11 MiB of peak RAM across 15 example tracks.</strong></p><p><a href="Listen.html#en">Play all 26 tracks ↗</a></p>
 <p>Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON brief or score to compose and arrange music with 320 sounds, then export 24-bit stereo WAV, stems or MIDI. The engine needs no GPU, external model or network connection.</p>
+<p>You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.</p>
 <p>Across three renders per track, peak RAM ranged from <strong>4.96 to 10.00 MiB on Linux</strong> and <strong>4.96 to 10.79 MiB on Windows</strong>. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. <a href="docs/linux.md">Measurement details by track</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.en.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-en">Disclaimer</a></p>
 </div><h2>Quick start (recommended)</h2>

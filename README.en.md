@@ -6,6 +6,8 @@
 
 Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON brief or score to compose and arrange music with 320 sounds, then export 24-bit stereo WAV, stems or MIDI. The engine needs no GPU, external model or network connection.
 
+You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.
+
 Across three renders per track, peak RAM ranged from **4.96 to 10.00 MiB on Linux** and **4.96 to 10.79 MiB on Windows**. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. [Measurement details by track](docs/linux.md)
 
 [Agent guide](docs/agent-guide.md) · [Python](docs/python.en.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [320 sounds](docs/sounds.md) · [MIT License](LICENSE) · [Disclaimer](DISCLAIMER.md#english)
