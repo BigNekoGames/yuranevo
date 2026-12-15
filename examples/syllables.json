@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "title": "The Vowel Post",
+  "bpm": 99,
+  "beats": 24,
+  "seed": 417,
+  "swing": 0.19,
+  "humanize_ms": 5,
+  "tail": 1.8,
+  "chords": [
+    [0, "Dm9"],
+    [4, "G13"],
+    [8, "Cmaj9"],
+    [12, "Am7"],
+    [16, "Fmaj7"],
+    [18, "G7sus4"],
+    [20, "Cmaj9"]
+  ],
+  "parts": [
+    {
+      "id": "call",
+      "instrument": "vox_solo",
+      "gain_db": -2,
+      "pan": -0.06,
+      "notes": [
+        [0.5, "F4", 0.68, 0.69, "normal", "ma"],
+        [1.25, "A4", 0.48, 0.73, "normal", "hu"],
+        [
+          2,
+          "C5",
+          1.62,
+          0.77,
+          "normal",
+          {
+            "phones": [[0, "n"], [0.18, "e"], [0.52, "e"], [0.95, "i"]],
+            "pressure": [[0, 0.82], [0.35, 1.08], [1, 0.65]],
+            "bend": [[0, -56], [0.19, 0], [0.82, 0], [1, -46]],
+            "vibrato": {"cents": 23, "hz": 5.3, "delay": 0.46}
+          }
+        ],
+        [4.1, "B4", 0.82, 0.76, "normal", "so"],
+        [5, "G4", 0.43, 0.65, "normal", "ma"],
+        [5.5, "E4", 0.67, 0.69, "normal", "hu"],
+        [
+          6.38,
+          "D4",
+          1.13,
+          0.76,
+          "normal",
+          {
+            "phones": [[0, "sh"], [0.19, "a"], [0.6, "a"], [1, "o"]],
+            "pressure": [[0, 0.82], [0.35, 1.08], [1, 0.65]],
+            "bend": [[0, -138], [0.17, 0]],
+            "vibrato": {"cents": 15, "hz": 5.3, "delay": 0.46}
+          }
+        ],
+        [8.5, "E4", 0.61, 0.73, "normal", "ma"],
+        [9.25, "G4", 0.49, 0.68, "normal", "hu"],
+        [
+          10,
+          "B4",
+          1.7,
+          0.8,
+          "normal",
+          {
+            "phones": [[0, "n"], [0.15, "e"], [0.6, "e"], [1, "i"]],
+            "pressure": [[0, 0.82], [0.35, 1.08], [1, 0.65]],
+            "bend": [[0, -98], [0.19, 0], [0.83, 0], [1, -44]],
+            "vibrato": {"cents": 24, "hz": 5.3, "delay": 0.46}
+          }
+        ],
+        [12, "A4", 0.75, 0.74, "normal", "sha"],
+        [12.8, "G4", 0.42, 0.63, "normal", "ma"],
+        [13.39, "E4", 0.92, 0.77, "normal", "nei"],
+        [15.5, "C4", 0.44, 0.59, "normal", "so"],
+        [16, "F4", 0.92, 0.71, "normal", "ma"],
+        [17, "A4", 0.57, 0.64, "normal", "hu"],
+        [
+          17.69,
+          "C5",
+          1.02,
+          0.76,
+          "normal",
+          {
+            "phones": [[0, "f"], [0.17, "a"], [0.89, "a"]],
+            "pressure": [[0, 0.82], [0.35, 1.08], [1, 0.65]],
+            "bend": [[0, -71], [0.16, 0]],
+            "vibrato": {"cents": 19, "hz": 5.3, "delay": 0.46}
+          }
+        ],
+        [18.75, "B4", 0.37, 0.63, "normal", "nei"],
+        [19.25, "G4", 0.58, 0.67, "normal", "ma"],
+        [
+          20,
+          "E4",
+          2.91,
+          0.79,
+          "normal",
+          {
+            "phones": [[0, "s"], [0.07, "o"], [0.3, "o"], [0.68, "a"], [0.87, "a"], [1, "m"]],
+            "pressure": [[0, 0.82], [0.35, 1.08], [1, 0.65]],
+            "bend": [[0, -87], [0.13, 0], [0.86, 0], [1, -36]],
+            "vibrato": {"cents": 21, "hz": 5.3, "delay": 0.46}
+          }
+        ]
+      ],
+      "room": 0.32,
+      "delay": 0.16,
+      "inserts": [
+        {"type": "highpass", "hz": 108},
+        {"type": "compressor", "threshold_db": -23, "ratio": 2.7, "makeup_db": 2}
+      ]
+    },
+    {
+      "id": "reply",
+      "instrument": "vox_air",
+      "gain_db": -4,
+      "pan": 0.26,
+      "notes": [
+        [3.5, "D4", 1.06, 0.55, "normal", "hu"],
+        [4.72, "B3", 0.72, 0.57, "normal", "so"],
+        [7.5, "G4", 1, 0.61, "normal", "ma"],
+        [8.5, "B3", 1.21, 0.5, "normal", "hu"],
+        [11.53, "G4", 0.91, 0.51, "normal", "nei"],
+        [13.5, "C4", 1.35, 0.54, "normal", "ma"],
+        [15, "E4", 0.54, 0.5, "normal", "so"],
+        [16, "C4", 1.67, 0.5, "normal", "hu"],
+        [18, "D4", 1.64, 0.58, "normal", "nei"],
+        [20, "C4", 2.97, 0.63, "normal", "ma"]
+      ],
+      "room": 0.49,
+      "delay": 0.19
+    },
+    {
+      "id": "keys",
+      "instrument": "synth",
+      "gain_db": -6.4,
+      "pan": -0.32,
+      "patch": "velvet_ep",
+      "pattern": "comp",
+      "octave": 3,
+      "room": 0.22,
+      "inserts": [{"type": "tremolo", "depth": 0.18, "rate_hz": 3.3}]
+    },
+    {
+      "id": "halo",
+      "instrument": "synth",
+      "gain_db": -12.4,
+      "pan": 0.31,
+      "patch": "oo_cloud",
+      "pattern": "hold",
+      "start": 8,
+      "octave": 3,
+      "room": 0.37
+    },
+    {
+      "id": "low",
+      "instrument": "fretless",
+      "gain_db": -6.9,
+      "pan": -0.02,
+      "pattern": "bass",
+      "octave": 2
+    },
+    {
+      "id": "foot",
+      "instrument": "kick",
+      "gain_db": -6.2,
+      "pan": 0,
+      "pattern": "skip",
+      "end": 20.5
+    },
+    {
+      "id": "brush",
+      "instrument": "brush",
+      "gain_db": -0.4,
+      "pan": 0.19,
+      "pattern": "brushes",
+      "end": 20
+    },
+    {
+      "id": "sand",
+      "instrument": "shaker",
+      "gain_db": 1.2,
+      "pan": -0.44,
+      "pattern": "eighths",
+      "start": 4,
+      "end": 20
+    }
+  ]
+}

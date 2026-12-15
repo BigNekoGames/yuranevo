@@ -1,0 +1,90 @@
+# Yuranevo for Python
+
+[日本語](python.md) · **English**
+
+Build a score in Python and let the local Yuranevo engine synthesize the audio. The wrapper uses the Python 3.10+ standard library. It needs no account, network or background service.
+
+## First track
+
+1. Build the native engine once. On Windows x64, install the MSVC tools and Windows SDK, then run `.\build.cmd` at the repository root. On Ubuntu 24.04 x86-64 with G++ installed, run `mkdir -p build` and then `g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac`. Skip the build if you already have the executable.
+2. Run `python python_demo.py` there. On Ubuntu use `python3` instead of `python` throughout this guide. Each run saves a new take of *Pavilion at Dusk*, a seven-part piece for shakuhachi, koto and a small jazz ensemble, in `out/pavilion-…/`. Listen to the WAV, open the JSON in the editor, or import the MIDI into a DAW.
+3. To write your own music, save this as `my_song.py` at the repository root and run `python my_song.py`. Create parent directories first. Choose new filenames and a fresh stem directory for every take.
+
+```python
+from yuranevo import Song
+
+song = Song(bpm=106, title="Night Bus", seed=12)
+song.add("fm_keys", chords=["Dm7", "G7", "Cmaj7", "Am7"], pattern="comp")
+song.add("upright", pattern="walk")
+song.add("violin", id="lead", melody=["A4", None, "C5", "E5"], step=0.5, cycle=2)
+song.add("drums", pattern="jazz")
+song.part("lead")["inserts"] = [{"type": "highpass", "hz": 120}]
+
+print(song.validate()["seconds"])
+song.save("night.json")
+song.midi("night.mid")
+mix = song.render("night.wav", stems="night-parts", jobs=2)
+print(mix["frames"], mix["metrics"]["peak"])
+```
+
+## Edit a phrase
+
+- `chords` sets the shared progression. Each chord lasts four beats by default. Use `chord_beats=2` to change twice as often. The default chord pattern is `hold`. Other parts can follow the same progression with a pattern such as `walk`.
+- Each `melody` entry takes one beat by default. Use `None` for a rest, `step` for the duration of one entry and `cycle` to repeat a phrase. The example repeats the violin line every two beats.
+- For finer control use `song.add("koto", notes=[[0, "D4", 0.75, 0.8], [1, "A4", 1]])`. Rows specify onset in beats from zero, pitch, duration and optional velocity, articulation and expression.
+- If you omit `beats`, the progression, phrases, notes and explicit part ends determine the length. A pattern alone defaults to four beats. To fix the length use `Song(beats=32)`. The default tail is 1.5 seconds. Set `loop=True` for a loop.
+- Pass any sound ID directly, including synth presets. For a custom `patch`, choose `"synth"`. The `jazz`, `rock` and `club` drum kits each expand to three editable parts. Jazz applies swing to the percussion. You can also use individual drums, e.g. `song.add("kick", pattern="four")`.
+- `song.add()` returns the same song. The sound ID becomes the default part ID, with suffixes such as `piano_2` for repeats. Give repeated kits distinct IDs. Edit a live part with `song.part("lead")` or take an independent snapshot with `song.to_dict()`. When extending a score manually, update the snapshot's `beats` and revalidate with `Song.from_dict(score)`.
+
+## Compose, fit to video and edit
+
+```python
+from yuranevo import Song
+
+cue = Song.compose(style="silk", bars=4, key="D", seed=19)
+timed = cue.fit(seconds=10)
+timed.render("cue.wav")
+
+notes = timed.arrange()
+notes.save("expanded.json")
+```
+
+`Song.compose(brief)` also accepts a dictionary. Both `fit` and `arrange` preserve the original and return new songs. For video, use a frame count and rate, e.g. `cue.fit(frames=300, fps="30000/1001")`. Once expanded, the notes can be edited independently of the chord progression.
+
+| Operation | Result |
+|---|---|
+| `Song.load("night.json")` / `Song.from_dict(score)` | Validated song |
+| `Song.from_midi("night.mid")` | Imported song with conversion counters under `song.info["midi"]` |
+| `song.validate()` | Dictionary with duration, audio frames, simultaneous voices and more |
+| `song.save(path)` | Path to a newly created, validated JSON score |
+| `song.render(path, stems=..., jobs=..., buffer_mib=...)` | Write a 24-bit stereo WAV and optional stems. Return mix measurements |
+| `song.midi(path, bends=True)` | Write a MIDI file and return a summary. Use WAV to preserve the exact timbre |
+
+## Agent access
+
+```python
+from yuranevo import Engine, Song, YuranevoError
+
+engine = Engine(timeout=180)
+print([s["id"] for s in engine.sounds("flute")])
+try:
+    Song(bpm=0, engine=engine).add("piano", melody=["C4"]).validate()
+except YuranevoError as error:
+    print(error.code, error.path, error.exit_code)  # range /bpm 3
+```
+
+Engine errors retain the complete reply in `error.result`. Conflicting builder inputs raise `ValueError`. Missing executables raise `FileNotFoundError`. Timeouts raise `subprocess.TimeoutExpired`. Reach the entire CLI with `engine.call("styles")` or `engine.call("validate", data=score)`. Each call starts a local child process. The engine instance caches only the mapping from sound IDs to part fields.
+
+## Support and disclaimer
+
+Yuranevo comes without warranty or individual support. Before publishing or monetizing a track, check the rights to your inputs and outputs, including music composed by an AI agent. Neither `validate()` nor `render()` checks originality or clears third-party rights. To the fullest extent permitted by law, the developers disclaim liability for claims and damages arising from infringement of third-party rights by outputs.
+
+## Use from another project
+
+No installation is required at the repository root. Optionally run `python -m pip install .`. The Python distribution contains the wrapper only. Point it at a trusted, separately built native executable. Resolution order is as follows.
+
+1. Pass `Song(engine=Engine(executable=path))` to select an executable explicitly.
+2. Set the `YURANEVO_ENGINE` environment variable. In PowerShell at the repository root, use `$env:YURANEVO_ENGINE = (Resolve-Path .\build\lac.exe).Path`. On Linux use `export YURANEVO_ENGINE="$PWD/build/lac"` from the repository root.
+3. Otherwise the wrapper looks for `build/lac.exe` or `build/lac` adjacent to the `yuranevo/` package directory.
+
+For offline installation with setuptools 77+ and wheel already available, use `python -m pip install --no-index --no-build-isolation .`. There are no third-party runtime dependencies.

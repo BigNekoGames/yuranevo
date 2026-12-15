@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "title": "Copper moon",
+  "style": "vocal",
+  "lead": "vox_air",
+  "key": "F",
+  "scale": "dorian",
+  "bpm": 104,
+  "bars": 4,
+  "form": "AB",
+  "progression": ["Fm7", "Bb7", "Ebmaj7", "C7"],
+  "density": 0.44,
+  "seed": 720,
+  "loop": true
+}

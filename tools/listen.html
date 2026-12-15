@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>試聴室 ｜ Local Agent Composer</title>
+    <style>
+      :root {
+        --paper: #f4f2eb;
+        --ink: #172726;
+        --muted: #546661;
+        --line: #d6dcd5;
+        --accent: #bcefae;
+        font:
+          15px/1.5 'Segoe UI',
+          'Yu Gothic UI',
+          Meiryo,
+          sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      body {
+        padding: 0 4vw 50px;
+      }
+      header,
+      main,
+      footer {
+        max-width: 1180px;
+        margin: auto;
+      }
+      header,
+      .row,
+      .mark,
+      .brand,
+      .controls,
+      .group,
+      .line,
+      .downloads,
+      .tabs,
+      .badges {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        justify-content: space-between;
+        padding: 23px 0 20px;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+      }
+      .brand small {
+        display: block;
+        color: var(--muted);
+        font:
+          11px/1.4 Consolas,
+          monospace;
+        letter-spacing: 0.13em;
+        margin-top: 4px;
+      }
+      .mark {
+        width: 39px;
+        height: 39px;
+        justify-content: center;
+        gap: 3px;
+        background: var(--ink);
+        border-radius: 11px;
+      }
+      .mark i {
+        display: block;
+        width: 3px;
+        height: 9px;
+        transform: skewY(-18deg);
+        background: #abf0be;
+        border-radius: 6px;
+      }
+      .mark i:nth-child(2) {
+        height: 20px;
+        margin-top: 6px;
+      }
+      .mark i:nth-child(3) {
+        height: 26px;
+        margin-top: -2px;
+      }
+      .mark i:nth-child(4) {
+        height: 16px;
+        margin-top: -7px;
+      }
+      button,
+      input,
+      a {
+        font: inherit;
+        color: inherit;
+        accent-color: #46675a;
+      }
+      button,
+      a {
+        cursor: pointer;
+        text-decoration: none;
+        border: none;
+        background: none;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #d98256;
+        outline-offset: 2px;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      header > span,
+      footer {
+        font:
+          12px/1.5 Consolas,
+          monospace;
+        letter-spacing: 0.045em;
+        color: var(--muted);
+      }
+      .player {
+        background: var(--ink);
+        color: #f8f9f2;
+        padding: 24px 30px 22px;
+        display: grid;
+        grid-template-columns: 175px 1fr;
+        gap: 30px;
+        border-radius: 18px;
+        align-items: center;
+        position: sticky;
+        top: 10px;
+        z-index: 2;
+        box-shadow: 0 9px 20px #192b2813;
+      }
+      #cover {
+        width: 175px;
+        height: 175px;
+        display: block;
+        border-radius: 9px;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      #meta {
+        font:
+          12px Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--accent);
+      }
+      #now {
+        font-size: clamp(24px, 3vw, 39px);
+        line-height: 1.16;
+        font-weight: 640;
+        letter-spacing: -0.04em;
+        margin: 6px 0 4px;
+        overflow-wrap: anywhere;
+      }
+      #description {
+        color: #d5dfd9;
+        font-size: 13px;
+        min-height: 21px;
+      }
+      .info {
+        min-width: 0;
+      }
+      .controls {
+        gap: 16px;
+        margin-top: 16px;
+      }
+      #toggle {
+        color: var(--ink);
+        background: var(--accent);
+        font-size: 20px;
+        font-weight: bold;
+        width: 47px;
+        height: 47px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      #toggle:hover {
+        background: #fff;
+      }
+      #toggle svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+      }
+      #wave {
+        height: 54px;
+        min-width: 40px;
+        flex: 1;
+        cursor: pointer;
+        width: 100%;
+      }
+      #count {
+        font:
+          14px Consolas,
+          monospace;
+        white-space: nowrap;
+      }
+      .downloads {
+        font-size: 12px;
+        font-weight: 600;
+        gap: 6px;
+      }
+      .downloads a {
+        border: 1px solid #49635c;
+        border-radius: 6px;
+        padding: 5px 10px;
+        color: #e1ede4;
+      }
+      .downloads a:hover {
+        border-color: #b1d5c2;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .heading {
+        margin: 32px 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.025em;
+      }
+      .sub {
+        margin-left: 9px;
+        color: #72837b;
+        font:
+          13px Consolas,
+          monospace;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      input[type='checkbox'] {
+        width: 16px;
+        height: 16px;
+      }
+      #songs,
+      #sounds {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-align: left;
+        background: #fffefa;
+        min-width: 0;
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 1px solid #dde1da;
+      }
+      .item:hover,
+      .item.on {
+        border-color: #699882;
+        background: #eaf7ec;
+      }
+      .item.on {
+        box-shadow: inset 3px 0 0 #377757;
+      }
+      .index {
+        width: 31px;
+        height: 31px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 6px;
+        background: var(--clr);
+        color: var(--ink);
+        font:
+          600 13px Consolas,
+          monospace;
+      }
+      .text {
+        flex: 1;
+        min-width: 0;
+      }
+      .text strong,
+      .text small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .text strong {
+        font-weight: 620;
+        letter-spacing: -0.01em;
+      }
+      .text small {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .time {
+        font:
+          12px Consolas,
+          monospace;
+        color: var(--muted);
+      }
+      .arrow {
+        color: #355647;
+        font-size: 13px;
+      }
+      .tabs {
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 0 0 16px;
+      }
+      .tabs button {
+        font-size: 13px;
+        border: 1px solid #c8d2c9;
+        padding: 6px 13px;
+        border-radius: 20px;
+      }
+      .tabs button.on {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: white;
+      }
+      .tabs button:hover {
+        border-color: #1b523c;
+      }
+      #sounds {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      #sounds .item {
+        gap: 10px;
+        padding: 13px;
+      }
+      #sounds .text strong {
+        font-size: 14px;
+      }
+      #sounds .text small {
+        font:
+          12px Consolas,
+          monospace;
+      }
+      #sounds .index {
+        height: 24px;
+        width: 6px;
+      }
+      #subgroup {
+        font: inherit;
+        padding: 6px 10px;
+        margin-bottom: 12px;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: transparent;
+      }
+      #search {
+        background: #fffefa;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 7px 12px;
+        font-size: 13px;
+        width: min(222px, 100%);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 26px;
+        padding-top: 17px;
+        font-family: inherit;
+        letter-spacing: 0;
+      }
+      #warning {
+        color: #ffbf84;
+        font-size: 13px;
+      }
+      @media (max-width: 950px) {
+        .player {
+          grid-template-columns: 110px 1fr;
+          gap: 20px;
+          padding: 20px;
+        }
+        #cover {
+          width: 110px;
+          height: 110px;
+        }
+        #sounds {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 770px) {
+        .player {
+          grid-template-columns: 1fr;
+        }
+        #cover {
+          display: none;
+        }
+        header > span {
+          display: none;
+        }
+        #songs {
+          grid-template-columns: 1fr;
+        }
+        #sounds {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .item {
+          gap: 10px;
+        }
+        .heading {
+          margin-top: 22px;
+        }
+        .controls {
+          gap: 9px;
+        }
+      }
+      @media (max-width: 520px) {
+        body {
+          padding-inline: 12px;
+        }
+        .player {
+          top: 3px;
+          padding: 13px 15px;
+          border-radius: 12px;
+        }
+        header {
+          padding: 16px 2px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .brand small {
+          font-size: 10px;
+        }
+        .line {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        #meta {
+          font-size: 11px;
+        }
+        .downloads a {
+          padding: 3px 6px;
+          font-size: 11px;
+        }
+        #description {
+          font-size: 12px;
+        }
+        #toggle {
+          height: 38px;
+          width: 38px;
+        }
+        .controls {
+          margin-top: 10px;
+        }
+        #wave {
+          height: 38px;
+        }
+        #count {
+          font-size: 12px;
+        }
+        #songs,
+        #sounds {
+          gap: 6px;
+        }
+        .item {
+          padding: 10px 12px;
+        }
+        #search {
+          width: 141px;
+        }
+        #sounds .item {
+          padding: 11px 8px;
+          gap: 7px;
+        }
+        .text strong {
+          font-size: 14px;
+        }
+        #sounds .text strong {
+          font-size: 13px;
+        }
+        .tabs button {
+          padding: 5px 10px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .heading {
+          margin-bottom: 10px;
+        }
+        label {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 359px) {
+        #sounds {
+          grid-template-columns: 1fr;
+        }
+        #count {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div>
+          Local Agent Composer<small>LISTENING ROOM　 /　 <span id="version"></span></small>
+        </div>
+      </div>
+      <span>OFFLINE &nbsp; / &nbsp; 48 kHz &nbsp; / &nbsp; 24-BIT STEREO</span>
+    </header>
+    <main>
+      <section class="player">
+        <canvas id="cover" width="500" height="500" aria-hidden="true"></canvas>
+        <div class="info">
+          <div class="line">
+            <div id="meta"></div>
+            <div class="downloads">
+              <a target="_blank" rel="noopener" title="新しいタブで WAV を開く" id="wav">WAV ↗</a
+              ><a download id="midi">MIDI ↓</a><a download id="score">楽譜 ↓</a
+              ><a download id="brief" hidden>作曲指示 ↓</a>
+            </div>
+          </div>
+          <h1 id="now"></h1>
+          <p id="description"></p>
+          <p id="warning" role="alert"></p>
+          <div class="controls">
+            <button id="toggle" aria-label="再生">
+              <svg viewBox="0 0 24 24"><path id="glyph" d="M7 3L21 12L7 21Z" /></svg>
+            </button>
+            <canvas id="wave" aria-label="音声波形。クリックまたは左右キーで移動" tabindex="0"></canvas>
+            <span id="count"></span>
+          </div>
+        </div>
+      </section>
+      <div class="heading">
+        <h2><span id="songTitle">オリジナル曲</span><span class="sub" id="songsN"></span></h2>
+        <label
+          ><input type="checkbox" checked id="sync" /><span id="syncLabel"
+            >同じ旋律や表現の比較は、同じ拍から切り替える</span
+          ></label
+        >
+      </div>
+      <div id="songs"></div>
+      <section id="timbreSection">
+        <div class="heading">
+          <h2>音色を試す<span class="sub" id="soundsN"></span></h2>
+          <input id="search" type="search" placeholder="音色名で検索" aria-label="音色名で検索" />
+        </div>
+        <div class="tabs" id="families"></div>
+        <select id="subgroup" aria-label="シンセ分類" hidden></select>
+        <p id="empty" hidden>一致する音色がありません。検索語や分類を変更してください。</p>
+        <div id="sounds"></div>
+      </section>
+    </main>
+    <footer>
+      すべてローカルで合成した音です。楽器名は音作りの目安で、実物の録音は使っていません。選んだ音の楽譜を保存すると、Studio
+      や CLI で編集できます。WAV
+      は新しいタブで開きます。再生画面から保存するか、フォルダー内のファイルをそのまま使えます。
+    </footer>
+    <script type="application/x-local-score" id="library">
+      __LIBRARY__
+    </script>
+    <script>
+      const library = JSON.parse(document.getElementById('library').textContent);
+      const items = library.items,
+        songs = items.filter((x) => x.kind === 'song'),
+        timbres = items.filter((x) => x.kind !== 'song');
+      const $ = (id) => document.getElementById(id);
+      const palette = [
+        '#f5b38f',
+        '#8fd5c4',
+        '#bfb8ee',
+        '#a6cfe9',
+        '#e4b3d1',
+        '#e9cd7d',
+        '#b1e797',
+        '#e7c9b1',
+      ];
+      const families = {
+        all: 'すべて',
+        featured: 'まずは15音色',
+        keys: '鍵盤',
+        mallet: '打鍵・打弦',
+        plucked: '撥弦',
+        bowed: '弓弦',
+        wind: '管楽器',
+        synth: '電子音',
+        drums: '打楽器',
+        voice: '合成声',
+        bass: 'ベース',
+        patch: 'シンセ音色',
+      };
+      const groups = {
+        keys: '鍵盤',
+        bass: 'ベース',
+        pluck: 'プラック',
+        lead: 'リード',
+        ensemble: '合奏',
+        motion: '拍の変化',
+        choir: '合唱・母音',
+        texture: '質感',
+        pad: 'パッド',
+        bell: 'ベル',
+        folk: '民族楽器風',
+        effect: '効果音',
+        scene: '環境音',
+      };
+      const display = { choir: '母音が変わる合成声' };
+      const audio = new Audio();
+      let current = null,
+        category = 'all',
+        ticket = 0;
+      function clock(s) {
+        s = Math.floor(s);
+        return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      }
+      function duration(s) {
+        return (Math.round(10 * s) / 10).toFixed(1) + ' s';
+      }
+      function trackName(item) {
+        return display[item.key] || item.name;
+      }
+      function color(item) {
+        return palette[
+          (item.kind === 'song' ? songs.indexOf(item) : Object.keys(families).indexOf(item.family)) %
+            palette.length
+        ];
+      }
+      function make(tag, cls, label = '') {
+        const node = document.createElement(tag);
+        node.className = cls;
+        node.textContent = label;
+        return node;
+      }
+      function cover(item) {
+        const ctx = $('cover').getContext('2d'),
+          i = items.indexOf(item);
+        ctx.fillStyle = color(item);
+        ctx.fillRect(0, 0, 500, 500);
+        ctx.save();
+        ctx.translate(250, 250);
+        ctx.rotate(i * 0.23 - 0.44);
+        for (let j = 0; j < 55; j++) {
+          ctx.beginPath();
+          ctx.ellipse(
+            -21 + j * 0.93,
+            0,
+            65 + j * 4.2,
+            30 + j * 4.2,
+            Math.sin(i * 0.4 + j * 0.07) * 0.43,
+            0,
+            Math.PI * 2
+          );
+          ctx.lineWidth = j % 6 === 0 ? 4 : 1.9;
+          ctx.strokeStyle = '#192e29';
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.fillStyle = '#182d27';
+        ctx.beginPath();
+        ctx.arc(250, 250, 78, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f6f5ea';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 45px Consolas,monospace';
+        ctx.fillText(String(i + 1).padStart(2, '0'), 250, 265);
+      }
+      function draw() {
+        if (!current) return;
+        const canvas = $('wave'),
+          dpr = Math.min(2, devicePixelRatio),
+          w = canvas.clientWidth,
+          h = canvas.clientHeight;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const limit = audio.currentTime / current.seconds;
+        for (let x = 0; x < w; x += 4) {
+          const y = Math.max(0.04, current.wave[Math.floor((x / w) * current.wave.length)] / 100) * h * 0.96;
+          ctx.fillStyle = x / w < limit ? color(current) : '#9dbea9';
+          ctx.fillRect(x, (h - y) / 2, 2.5, y);
+        }
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(w * limit, 0, 2, h);
+        $('count').textContent = clock(audio.currentTime) + ' / ' + duration(current.seconds);
+      }
+      function playing() {
+        const ready = !audio.paused;
+        $('glyph').setAttribute('d', ready ? 'M5 4H10V20H5ZM14 4H19V20H14Z' : 'M7 3L21 12L7 21Z');
+        $('toggle').setAttribute('aria-label', ready ? '一時停止' : '再生');
+        for (const el of document.querySelectorAll('.item')) {
+          const match = el.dataset.key === current?.key;
+          el.classList.toggle('on', match);
+          el.querySelector('.arrow').textContent = match && ready ? 'Ⅱ' : '▶';
+        }
+        draw();
+      }
+      async function play() {
+        const token = ++ticket;
+        try {
+          await audio.play();
+        } catch (e) {
+          if (token === ticket)
+            $('warning').textContent = '音声を開けません。試聴フォルダーを丸ごと展開してください。';
+        }
+        playing();
+      }
+      function toggle() {
+        if (audio.paused) play();
+        else audio.pause();
+      }
+      function setDownload(id, path) {
+        const link = $(id);
+        link.hidden = !path;
+        if (path) {
+          const mime = id === 'midi' ? 'audio/midi' : 'application/json';
+          link.href = 'data:' + mime + ';base64,' + library.downloads[path];
+          link.download = path.split('/').pop();
+        }
+      }
+      function select(item, start = true) {
+        if (item === current) {
+          toggle();
+          return;
+        }
+        const sync = $('sync').checked && !audio.ended && !!item.sync && item.sync === current?.sync;
+        // In the style comparison, match the position within the bar even
+        // across different meters. The original song comparisons use beats.
+        const bars = sync && item.sync === 'bars';
+        const scale = bars ? item.beats_per_bar / current.beats_per_bar : 1;
+        const next = sync ? (audio.currentTime * current.bpm * scale) / item.bpm : 0;
+        audio.pause();
+        ++ticket;
+        current = item;
+        audio.src = item.file;
+        audio.loop = item.loop;
+        audio.currentTime = next;
+        $('warning').textContent = '';
+        $('now').textContent = trackName(item);
+        $('meta').textContent =
+          item.kind === 'song'
+            ? item.family + '　/　' + item.bpm + ' BPM　/　' + item.parts + ' PARTS'
+            : (item.kind === 'preset' ? 'シンセ · ' + groups[item.group] : families[item.family]) +
+              '　/　' +
+              item.key;
+        $('description').textContent =
+          item.detail ||
+          (item.kind === 'preset'
+            ? '編集できるシンセ音色。楽譜の patch でこの名前を指定します。'
+            : '固定音色の試奏。楽譜の instrument でこの名前を指定します。');
+        $('wav').href = item.file;
+        setDownload('score', item.score);
+        setDownload('brief', item.brief);
+        setDownload('midi', item.midi);
+        $('toggle').style.background = color(item);
+        cover(item);
+        playing();
+        if (start) play();
+      }
+      function row(item) {
+        const el = make('button', 'item'),
+          song = item.kind === 'song',
+          i = songs.indexOf(item);
+        el.dataset.key = item.key;
+        el.style.setProperty('--clr', color(item));
+        const name = make('span', 'text');
+        name.append(
+          make('strong', '', trackName(item)),
+          make('small', '', song ? item.family + '　·　' + item.bpm + ' BPM' : item.key)
+        );
+        el.append(
+          make(
+            'span',
+            'index',
+            song ? (item.sync === 'trio' ? ['A', 'B', 'C'][i] : String(i + 1).padStart(2, '0')) : ''
+          ),
+          name
+        );
+        if (song) el.append(make('span', 'time', duration(item.seconds)));
+        el.append(make('span', 'arrow', '▶'));
+        el.onclick = () => select(item);
+        return el;
+      }
+      function filter() {
+        const term = $('search').value.toLowerCase().trim();
+        const show = timbres.filter(
+          (x) =>
+            (category === 'all' || category === x.family || (category === 'featured' && x.featured)) &&
+            (!$('subgroup').value || category !== 'patch' || x.group === $('subgroup').value) &&
+            [x.key, trackName(x), x.family, x.group, families[x.family], groups[x.group]]
+              .join(' ')
+              .toLowerCase()
+              .includes(term)
+        );
+        $('subgroup').hidden = category !== 'patch';
+        $('sounds').replaceChildren(...show.map(row));
+        $('empty').hidden = !!show.length;
+        $('soundsN').textContent = show.length + ' / ' + timbres.length;
+        $('families')
+          .querySelectorAll('button')
+          .forEach((b) => b.classList.toggle('on', b.dataset.id === category));
+        playing();
+      }
+      $('version').textContent = 'v' + library.engine;
+      if (!timbres.length) {
+        $('timbreSection').hidden = true;
+        $('songTitle').textContent = '同じ音型でスタイルを比較';
+        $('syncLabel').textContent = '同じ小節の位置に切り替える';
+      }
+      $('songs').append(...songs.map(row));
+      $('songsN').textContent = String(songs.length).padStart(2, '0');
+      for (const [id, label] of Object.entries(families)) {
+        if (id === 'featured' ? timbres.length <= 15 : id !== 'all' && !timbres.some((x) => x.family === id))
+          continue;
+        const b = make('button', '', label);
+        b.dataset.id = id;
+        b.onclick = () => {
+          category = id;
+          $('subgroup').value = '';
+          filter();
+        };
+        $('families').append(b);
+      }
+      $('subgroup').append(
+        new Option('すべてのシンセ', ''),
+        ...Object.entries(groups)
+          .filter(([k]) => timbres.some((t) => t.kind === 'preset' && t.group === k))
+          .map(([value, text]) => new Option(text, value))
+      );
+      $('subgroup').onchange = filter;
+      $('search').oninput = filter;
+      $('toggle').onclick = toggle;
+      $('wave').onclick = (e) => {
+        audio.currentTime = (current.seconds * e.offsetX) / $('wave').clientWidth;
+        draw();
+      };
+      $('wave').onkeydown = (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          audio.currentTime = Math.min(
+            current.seconds,
+            Math.max(0, audio.currentTime + (e.key === 'ArrowRight' ? 1 : -1))
+          );
+        }
+      };
+      audio.onplaying = audio.onpause = audio.onended = playing;
+      audio.ontimeupdate = audio.onloadedmetadata = draw;
+      window.onresize = draw;
+      select(songs.find((s) => s.key === 'terraces') || songs[0], false);
+      filter();
+    </script>
+  </body>
+</html>

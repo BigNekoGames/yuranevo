@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Four steps in seven",
+  "style": "sand",
+  "key": "D",
+  "bars": 8,
+  "form": "AABA",
+  "motif": [0, 1, 2, 4, 3, 2],
+  "progression": ["Dm", "Eb", "Gm", "A7", "Gm", "Eb", "A7", "Dm"],
+  "density": 0.52,
+  "seed": 19
+}

@@ -1,0 +1,844 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yuranevo · 0.2</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:0 4vw 5em;font:16px/1.7 system-ui,sans-serif;color:#192b2b;background:#fafaf6}
+nav{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#fafaf6;z-index:3;padding:14px 0;border-bottom:1px solid #aac7be}
+nav b{letter-spacing:.16em;font:700 12px monospace;color:#176859}button{background:none;color:#0c5148;cursor:pointer;border:0;font-weight:700;padding:10px 17px;border-radius:8px}button[aria-selected=true]{background:#094c42;color:white}
+h1{font:700 clamp(31px,5.5vw,62px)/1.05 system-ui;letter-spacing:-.055em;margin:32px 0 20px}h2{margin-top:2em;border-top:1px solid #aac7be;padding-top:1em}h3{margin-top:36px}
+img{display:block;width:100%;height:auto;max-width:800px;border-radius:12px}video{display:block;width:100%;border-radius:12px;background:#101827;aspect-ratio:1.6}a{color:#07655b;text-underline-offset:3px;overflow-wrap:anywhere}audio{display:block;width:100%;min-width:0;height:36px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;border-bottom:1px solid #ccdcd4;padding:12px 6px}th{background:#e6f0eb}td:has(audio){width:55%;font-weight:650}pre{overflow:auto;background:#15272a;color:#c3ffe3;border-radius:10px;padding:18px;line-height:1.6}code{font-size:14px}p code,li code{background:#e1ece6;padding:2px 5px;overflow-wrap:anywhere}li{margin:8px 0}
+@media(max-width:650px){body{font-size:15px}nav b{font-size:10px}button{padding:9px 12px}table:has(audio) thead{display:none}table:has(audio) tr{display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ccdcd4;padding:9px 0}table:has(audio) td{border:none;font-size:14px;padding:5px}table td:has(audio){width:100%}td:first-child:has(a[href*="youtube.com"]){font-weight:700}td:first-child:has(a[href*="youtube.com"])::before{content:"▶ YouTube  ";color:#0c5148}td:last-child{margin-left:auto}}
+</style>
+<nav><b>LOCAL AGENT COMPOSER / 0.2</b><div role="tablist" aria-label="Language"><button role="tab" aria-controls="ja" id="tab-ja" aria-selected="true">日本語</button><button role="tab" aria-controls="en" id="tab-en" aria-selected="false">English</button></div></nav>
+<h1>Yuranevo</h1><section id="ja" role="tabpanel" aria-labelledby="tab-ja" lang="ja" ><div class="hero"><p><strong>CPUだけで作曲・音声合成。15曲のテストで、CLIのピークRAMは約5〜11 MiB。</strong></p><p><a href="Listen.html#ja">26曲を連続再生 ↗</a></p>
+<p>Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、320音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。</p>
+<p>同梱15曲を各3回レンダリングしたときのピークRAMは <strong>Linux 4.96〜10.00 MiB</strong>、<strong>Windows 4.96〜10.79 MiB</strong>。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。<a href="docs/linux.md">測定条件と曲別の結果</a></p>
+<p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-ja">免責事項</a></p>
+</div><h2>エージェントで最初の一曲を作る</h2>
+<p>GitHub の <strong>Code → Download ZIP</strong> で取得して展開するか、Git でクローンします。<code>src</code> と <code>tools</code> があるフォルダーで、使う OS の手順を実行してください。Codex、Claude Code、Antigravity などからも同じコマンドを実行できます。</p>
+<h3>Windows x64</h3>
+<p>MSVC の C++ ビルドツールと Windows SDK を用意し、PowerShell で実行します。ビルド済みなら1行目を省けます。</p>
+<pre><code class="language-powershell">.\build.cmd
+.\build\lac.exe compose tools\sand-brief.json -o first.json
+.\build\lac.exe validate first.json
+.\build\lac.exe render first.json -o first.wav
+</code></pre>
+<h3>Linux x86-64（Ubuntu 24.04 / WSL2）</h3>
+<p><code>g++</code> が未導入なら、Ubuntu で <code>sudo apt update</code>、続いて <code>sudo apt install g++</code> を実行します。初回ビルド後は <code>./build/lac</code> だけで作曲できます。CLI に Python は不要です。</p>
+<pre><code class="language-sh">mkdir -p build
+g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
+./build/lac compose tools/sand-brief.json -o first.json
+./build/lac validate first.json
+./build/lac render first.json -o first.wav
+</code></pre>
+<p>以降の例では <code>.\build\lac.exe</code> を <code>./build/lac</code>、パスの <code>\</code> を <code>/</code> に読み替えてください。Python ラッパーと GUI を使う場合は Python 3.10 以降を用意し、<code>python</code> の代わりに <code>python3</code> を使います。</p>
+<p><a href="tools/sand-brief.json">作曲指示</a>から、ネイとウードを使う7/8拍子の楽譜 <code>first.json</code> を作り、検証して <code>first.wav</code> に書き出します。各コマンドは JSON を返します。<code>ok</code> が <code>false</code> なら <code>error</code> の指す箇所を直して再検証します。別テイクには新しい出力名を付けてください。</p>
+<h2>Pythonで作曲する</h2>
+<p>エンジンをビルドしたら、リポジトリ直下で Python 3.10 以降から使えます。追加パッケージは不要です。</p>
+<pre><code class="language-python">from yuranevo import Song
+
+song = Song(bpm=120)
+song.add(&quot;piano&quot;, chords=[&quot;C&quot;, &quot;Am&quot;, &quot;F&quot;, &quot;G&quot;])
+song.add(&quot;violin&quot;, melody=[&quot;C5&quot;, &quot;E5&quot;, &quot;G5&quot;])
+song.add(&quot;drums&quot;, pattern=&quot;jazz&quot;)
+song.render(&quot;music.wav&quot;)
+</code></pre>
+<p>4拍ごとにコードが変わり、ヴァイオリンが冒頭の3音を弾きます。ジャズのドラムはキック、ブラシ、ライドに分かれます。再実行時は新しい出力名を選んでください。</p>
+<p><a href="docs/python.md">Python ガイド</a> · <a href="python_demo.py">毎回新しいフォルダーに保存するデモ</a> は <code>python python_demo.py</code> で実行できます。</p>
+<h2>試聴と楽譜</h2>
+<p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="YouTube で全28本を聴く" src="media/showcase.jpg" /></a></p>
+<p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">YouTube で全28本を聴く</a></strong></p>
+<p>表の時刻を押すとその曲から再生します。11曲、15の作例、編集例2本を収録。10秒未満の作例は動画内で2回演奏します。</p>
+<p><a href="tools/showcase/README.md">全28チャプターの試聴動画を生成する</a></p>
+<p>南国風なら Lime on Ice、編成の違いを聴くなら The Orchard Beyond the Storm の弦楽版と管弦版をどうぞ。試聴用は MP3 です。24ビット WAV は楽譜から生成できます。</p>
+<table>
+<thead>
+<tr>
+<th>YouTube</th>
+<th>MP3 を聴く</th>
+<th>編成・スタイル</th>
+<th>MP3の長さ</th>
+<th>編集</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=0s">00:00</a></td>
+<td><a href="media/audio/lime.mp3">Lime on Ice</a><audio controls preload="none" aria-label="Lime on Ice" src="media/audio/lime.mp3"></audio></td>
+<td>カリプソ</td>
+<td>1:19</td>
+<td><a href="media/scores/lime.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=80s">01:20</a></td>
+<td><a href="media/audio/corridor.mp3">月下の回廊</a><audio controls preload="none" aria-label="月下の回廊" src="media/audio/corridor.mp3"></audio></td>
+<td>雅楽風</td>
+<td>1:47</td>
+<td><a href="media/scores/corridor.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=188s">03:08</a></td>
+<td><a href="media/audio/rock.mp3">Dead Rail Signal</a><audio controls preload="none" aria-label="Dead Rail Signal" src="media/audio/rock.mp3"></audio></td>
+<td>ロック</td>
+<td>1:29</td>
+<td><a href="media/scores/rock.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=278s">04:38</a></td>
+<td><a href="media/audio/jazz.mp3">Corner Table</a><audio controls preload="none" aria-label="Corner Table" src="media/audio/jazz.mp3"></audio></td>
+<td>ジャズブルース</td>
+<td>1:32</td>
+<td><a href="media/scores/jazz.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=371s">06:11</a></td>
+<td><a href="media/audio/strings.mp3">The Orchard Beyond the Storm</a><audio controls preload="none" aria-label="The Orchard Beyond the Storm" src="media/audio/strings.mp3"></audio></td>
+<td>弦楽版</td>
+<td>1:38</td>
+<td><a href="media/scores/strings.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=470s">07:50</a></td>
+<td><a href="media/audio/orchard.mp3">The Orchard Beyond the Storm</a><audio controls preload="none" aria-label="The Orchard Beyond the Storm" src="media/audio/orchard.mp3"></audio></td>
+<td>管弦版</td>
+<td>1:34</td>
+<td><a href="media/scores/orchard.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=565s">09:25</a></td>
+<td><a href="media/audio/swallow.mp3">The Last Swallow - Andante in D minor</a><audio controls preload="none" aria-label="The Last Swallow - Andante in D minor" src="media/audio/swallow.mp3"></audio></td>
+<td>室内楽</td>
+<td>1:29</td>
+<td><a href="media/scores/swallow.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=655s">10:55</a></td>
+<td><a href="media/audio/veranda.mp3">Veranda Azul</a><audio controls preload="none" aria-label="Veranda Azul" src="media/audio/veranda.mp3"></audio></td>
+<td>ボサノヴァ</td>
+<td>1:25</td>
+<td><a href="media/scores/veranda.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=741s">12:21</a></td>
+<td><a href="media/audio/dub.mp3">Driftwood Radio</a><audio controls preload="none" aria-label="Driftwood Radio" src="media/audio/dub.mp3"></audio></td>
+<td>ダブ</td>
+<td>1:19</td>
+<td><a href="media/scores/dub.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=821s">13:41</a></td>
+<td><a href="media/audio/lagoon.mp3">Lagoon Lullaby</a><audio controls preload="none" aria-label="Lagoon Lullaby" src="media/audio/lagoon.mp3"></audio></td>
+<td>島の子守歌</td>
+<td>1:21</td>
+<td><a href="media/scores/lagoon.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=903s">15:03</a></td>
+<td><a href="media/audio/neon.mp3">Neon Atoll</a><audio controls preload="none" aria-label="Neon Atoll" src="media/audio/neon.mp3"></audio></td>
+<td>トロピカルハウス</td>
+<td>1:26</td>
+<td><a href="media/scores/neon.json">JSON</a></td>
+</tr>
+</tbody>
+</table>
+<h3>エンジンの作例と編集比較</h3>
+<table>
+<thead>
+<tr>
+<th>YouTube</th>
+<th>MP3 を聴く</th>
+<th>種別</th>
+<th>MP3の長さ</th>
+<th>編集</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=990s">16:30</a></td>
+<td><a href="media/audio/terraces.mp3">Wind on the Terraces</a><audio controls preload="none" aria-label="Wind on the Terraces" src="media/audio/terraces.mp3"></audio></td>
+<td>作例</td>
+<td>0:17</td>
+<td><a href="examples/terraces.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1008s">16:48</a></td>
+<td><a href="media/audio/syllables.mp3">The Vowel Post</a><audio controls preload="none" aria-label="The Vowel Post" src="media/audio/syllables.mp3"></audio></td>
+<td>作例</td>
+<td>0:16</td>
+<td><a href="examples/syllables.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1025s">17:05</a></td>
+<td><a href="media/audio/circuit.mp3">Circuit Bloom</a><audio controls preload="none" aria-label="Circuit Bloom" src="media/audio/circuit.mp3"></audio></td>
+<td>作例</td>
+<td>0:08</td>
+<td><a href="examples/circuit.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1042s">17:22</a></td>
+<td><a href="media/audio/gilt.mp3">The Gilt Dial</a><audio controls preload="none" aria-label="The Gilt Dial" src="media/audio/gilt.mp3"></audio></td>
+<td>作例</td>
+<td>0:14</td>
+<td><a href="examples/gilt.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1057s">17:37</a></td>
+<td><a href="media/audio/last_train.mp3">One More Train</a><audio controls preload="none" aria-label="One More Train" src="media/audio/last_train.mp3"></audio></td>
+<td>作例</td>
+<td>0:13</td>
+<td><a href="examples/last_train.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1071s">17:51</a></td>
+<td><a href="media/audio/reed_plain.mp3">Reed Study A</a><audio controls preload="none" aria-label="Reed Study A" src="media/audio/reed_plain.mp3"></audio></td>
+<td>作例</td>
+<td>0:09</td>
+<td><a href="examples/reed_plain.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1090s">18:10</a></td>
+<td><a href="media/audio/reed_shape.mp3">Reed Study B</a><audio controls preload="none" aria-label="Reed Study B" src="media/audio/reed_shape.mp3"></audio></td>
+<td>作例</td>
+<td>0:09</td>
+<td><a href="examples/reed_shape.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1109s">18:29</a></td>
+<td><a href="media/audio/lantern.mp3">Lantern on Six</a><audio controls preload="none" aria-label="Lantern on Six" src="media/audio/lantern.mp3"></audio></td>
+<td>作例</td>
+<td>0:22</td>
+<td><a href="examples/lantern.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1132s">18:52</a></td>
+<td><a href="media/audio/courtyard.mp3">Courtyard, 4 PM</a><audio controls preload="none" aria-label="Courtyard, 4 PM" src="media/audio/courtyard.mp3"></audio></td>
+<td>作例</td>
+<td>0:24</td>
+<td><a href="examples/courtyard.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1157s">19:17</a></td>
+<td><a href="media/audio/switchback.mp3">Switchback Avenue</a><audio controls preload="none" aria-label="Switchback Avenue" src="media/audio/switchback.mp3"></audio></td>
+<td>作例</td>
+<td>0:19</td>
+<td><a href="examples/switchback.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1178s">19:38</a></td>
+<td><a href="media/audio/rain.mp3">Rain in the Eaves</a><audio controls preload="none" aria-label="Rain in the Eaves" src="media/audio/rain.mp3"></audio></td>
+<td>作例</td>
+<td>0:26</td>
+<td><a href="examples/rain.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1205s">20:05</a></td>
+<td><a href="media/audio/vowels.mp3">Five Vowels, One Sky</a><audio controls preload="none" aria-label="Five Vowels, One Sky" src="media/audio/vowels.mp3"></audio></td>
+<td>作例</td>
+<td>0:21</td>
+<td><a href="examples/vowels.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1228s">20:28</a></td>
+<td><a href="media/audio/paper.mp3">Paper Carousel</a><audio controls preload="none" aria-label="Paper Carousel" src="media/audio/paper.mp3"></audio></td>
+<td>作例</td>
+<td>0:21</td>
+<td><a href="examples/paper.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1250s">20:50</a></td>
+<td><a href="media/audio/relay.mp3">Pocket Relay</a><audio controls preload="none" aria-label="Pocket Relay" src="media/audio/relay.mp3"></audio></td>
+<td>作例</td>
+<td>0:08</td>
+<td><a href="examples/relay.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1266s">21:06</a></td>
+<td><a href="media/audio/sketch.mp3">Four steps</a><audio controls preload="none" aria-label="Four steps" src="media/audio/sketch.mp3"></audio></td>
+<td>作例</td>
+<td>0:06</td>
+<td><a href="examples/sketch.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1279s">21:19</a></td>
+<td><a href="media/audio/studio-edit.mp3">Four steps</a><audio controls preload="none" aria-label="Four steps" src="media/audio/studio-edit.mp3"></audio></td>
+<td>音色と音高の変更</td>
+<td>0:06</td>
+<td><a href="media/scores/studio-edit.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1292s">21:32</a></td>
+<td><a href="media/audio/layers.mp3">Four steps</a><audio controls preload="none" aria-label="Four steps" src="media/audio/layers.mp3"></audio></td>
+<td>竹笛とエフェクト</td>
+<td>0:06</td>
+<td><a href="media/scores/layers.json">JSON</a></td>
+</tr>
+</tbody>
+</table>
+<h2>JSON 楽譜を読んで音を変える</h2>
+<p>作曲指示（<a href="tools/sand-brief.json">brief</a>）は、スタイル、調、小節数、音型などを指定して <code>compose</code> に渡します。楽譜（<a href="examples/sketch.json">score</a>）は、テンポ、パート、各音の位置まで決めて <code>validate</code> や <code>render</code> に渡します。どちらも UTF-8 で保存します。</p>
+<p><a href="media/audio/sketch.mp3">Four steps を聴く</a><audio controls preload="none" aria-label="Four steps を聴く" src="media/audio/sketch.mp3"></audio> · <a href="examples/sketch.json">JSON を開く</a></p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;title&quot;: &quot;Four steps&quot;,
+  &quot;bpm&quot;: 112,
+  &quot;beats&quot;: 8,
+  &quot;seed&quot;: 32,
+  &quot;chords&quot;: [
+    [0,&quot;Fmaj7&quot;], [4,&quot;Cadd9&quot;]
+  ],
+  &quot;parts&quot;: [
+    {
+      &quot;id&quot;: &quot;tune&quot;,
+      &quot;instrument&quot;: &quot;vibes&quot;,
+      &quot;notes&quot;: [
+        [0,&quot;A4&quot;,1,0.74], [1,&quot;C5&quot;,0.5,0.68], [1.5,&quot;E5&quot;,1.5,0.83], [3.5,&quot;D5&quot;,0.5,0.63],
+        [4,&quot;G4&quot;,1.4,0.71], [5.5,&quot;E4&quot;,0.5,0.55], [6,&quot;C5&quot;,2,0.8]
+      ]
+    },
+    {&quot;id&quot;:&quot;keys&quot;,&quot;instrument&quot;:&quot;felt&quot;,&quot;pattern&quot;:&quot;arp&quot;,&quot;octave&quot;:3,&quot;pan&quot;:-0.3,&quot;gain_db&quot;:-5},
+    {&quot;id&quot;:&quot;low&quot;,&quot;instrument&quot;:&quot;upright&quot;,&quot;pattern&quot;:&quot;root&quot;,&quot;gain_db&quot;:-3}
+  ]
+}
+</code></pre>
+<ul>
+<li><code>version</code> は楽譜の形式、<code>bpm</code> はテンポ、<code>beats</code> は余韻を除く拍数です。112 BPM の8拍は約4.29秒です。<code>seed</code> を固定して他の変更を比較できます。</li>
+<li><code>chords</code> の先頭の数字は0から数える開始拍です。最初は Fmaj7、4拍後に Cadd9 に切り替わります。</li>
+<li><code>parts</code> の各パートには固有の <code>id</code> と音色名 <code>instrument</code> を付けます。<code>tune</code> は旋律、<code>keys</code> は分散和音、<code>low</code> はコードの根音です。<code>pan</code> は左右の位置、<code>gain_db</code> は音量です。</li>
+<li><code>notes</code> は [開始拍, 音高, 長さ（拍）, 強さ, 奏法, 表現] の配列です。先頭3項目は必須です。<code>[1.5,"E5",1.5,0.83]</code> は1.5拍後にミを鳴らし、1.5拍保ちます。強さは0より大きく1以下です。打楽器の音高は <code>"x"</code> です。</li>
+<li>自動伴奏の <code>pattern</code> を個別の音符に変えるには <code>arrange</code> を使います。コードから伴奏を再生成するときのために原本を残します。</li>
+</ul>
+<p><strong>試してみる</strong>　上の JSON を <code>take.json</code> として保存し、最初の <code>"vibes"</code> を <code>"steel_pan"</code> に変えます。さらに <code>"E5"</code> を <code>"F5"</code> にすると、3音目だけ半音上がります。ビルド後に次のコマンドで聴き比べます。出力名は毎回新しくしてください。</p>
+<pre><code class="language-powershell">.\build\lac.exe validate examples\sketch.json
+.\build\lac.exe render examples\sketch.json -o before.wav
+.\build\lac.exe validate take.json
+.\build\lac.exe render take.json -o after.wav
+</code></pre>
+<p>失敗したら標準出力の JSON の <code>error</code> を見て、指摘された場所を修正してください。<a href="docs/score.md">音符と値の範囲</a> · <a href="docs/agent-guide.md">エラーと自動化</a></p>
+<h2>探す、直す、書き出す</h2>
+<pre><code class="language-powershell">.\build\lac.exe sounds 竹
+.\build\lac.exe audition shakuhachi -o flute.wav
+.\build\lac.exe validate examples\terraces.json
+.\build\lac.exe fit examples\terraces.json --frames 360 --fps 30000/1001 -o timed.json
+.\build\lac.exe arrange timed.json -o notes.json
+.\build\lac.exe render notes.json -o mix.wav --stems parts
+.\build\lac.exe midi notes.json --bends -o play.mid
+.\build\lac.exe import play.mid -o imported.json
+</code></pre>
+<p>短い曲の試作では <code>render</code> に <code>--buffer-mib 16</code> を加えると、最大16 MiBの一時バッファを使って再合成を省けます。指定量に収まらない場合は通常の2回合成で続行します。出力音声は同じです。</p>
+<p><code>arrange</code> で自動伴奏を音符に展開すると、ベースの1音だけを直せます。コード進行から伴奏も作り直すなら展開前の楽譜を使います。入力に <code>-</code> で標準入力を選べます。各コマンドは標準出力に1件の JSON を返します。出力先は新しいファイルまたは新しいステム用ディレクトリを指定してください。</p>
+<h2>試聴室を作る</h2>
+<pre><code class="language-powershell">python -B tools/listen.py out/quick --featured
+python -B tools/listen.py out/styles --styles
+python -B tools/listen.py out/listening
+</code></pre>
+<p>最初のコマンドは新しい7曲と15音色を収めた約45 MBの試聴室を作ります。2つ目は同じ音型を16スタイルで作曲する約42 MBの比較ページです。小節の位置を保ったまま切り替え、作曲指示も取り出せます。3つ目は全15曲と全320音色で約485 MBです。必要なものだけ選べます。生成先の <code>index.html</code> を開くと、オフラインで再生、検索、WAV・楽譜の保存、曲の MIDI の取得ができます。この試聴室の生成先は Git の対象外です。</p>
+<table>
+<thead>
+<tr>
+<th>楽譜</th>
+<th>聴きどころ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="examples/terraces.json">Wind on the Terraces</a></td>
+<td>ネイと三味線の掛け合いにコラ、サントゥール、ウドゥとダルブッカ</td>
+</tr>
+<tr>
+<td><a href="examples/syllables.json">The Vowel Post</a></td>
+<td>子音と母音を指定した合成声の二重唱</td>
+</tr>
+<tr>
+<td><a href="examples/circuit.json">Circuit Bloom</a></td>
+<td>波形モーフとリング変調を使った8秒のループ</td>
+</tr>
+<tr>
+<td><a href="examples/gilt.json">The Gilt Dial</a></td>
+<td>中全音律、チェンバロとガンバの三拍子</td>
+</tr>
+<tr>
+<td><a href="examples/last_train.json">One More Train</a></td>
+<td>回転スピーカー風のオルガンと管楽器</td>
+</tr>
+<tr>
+<td><a href="examples/reed_plain.json">Reed Study A</a> · <a href="examples/reed_shape.json">B</a></td>
+<td>同じ10音で息遣いと音程の変化だけを聴き比べる</td>
+</tr>
+<tr>
+<td><a href="examples/lantern.json">Lantern on Six</a></td>
+<td>ビブラフォン、エレピ、ベースとブラシのスウィング</td>
+</tr>
+<tr>
+<td><a href="examples/courtyard.json">Courtyard, 4 PM</a></td>
+<td>同じ旋律をフルートとギターに移したボサノバ</td>
+</tr>
+<tr>
+<td><a href="examples/switchback.json">Switchback Avenue</a></td>
+<td>同じ旋律をリード、パッド、分散和音で編曲</td>
+</tr>
+<tr>
+<td><a href="examples/rain.json">Rain in the Eaves</a></td>
+<td>撥弦と竹笛、異なる調律、太鼓</td>
+</tr>
+<tr>
+<td><a href="examples/vowels.json">Five Vowels, One Sky</a></td>
+<td>マクロで母音が移り変わるコーラス</td>
+</tr>
+<tr>
+<td><a href="examples/paper.json">Paper Carousel</a></td>
+<td>3拍子の鍵盤と弦</td>
+</tr>
+<tr>
+<td><a href="examples/relay.json">Pocket Relay</a></td>
+<td>7.5秒で一周する電子音のループ</td>
+</tr>
+<tr>
+<td><a href="examples/sketch.json">Four steps</a></td>
+<td>手で読める最小限の3パート</td>
+</tr>
+</tbody>
+</table>
+<h2>目的別ガイド</h2>
+<table>
+<thead>
+<tr>
+<th>やりたいこと</th>
+<th>開くページ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>スタイル、モチーフ、コード進行から作曲する</td>
+<td><a href="docs/compose.md">作曲指示と映像尺、MIDI</a></td>
+</tr>
+<tr>
+<td>手でメロディーや伴奏を書く</td>
+<td><a href="docs/score.md">楽譜の仕様</a></td>
+</tr>
+<tr>
+<td>どんな音があるか調べる</td>
+<td><a href="docs/sounds.md">320音色の一覧</a></td>
+</tr>
+<tr>
+<td>しゃくり、息、音節、調律、エフェクトを加える</td>
+<td><a href="docs/expression.md">演奏表現と音作り</a></td>
+</tr>
+<tr>
+<td>波形や変調経路からシンセを組む</td>
+<td><a href="docs/synth.md">シンセの使い方</a></td>
+</tr>
+<tr>
+<td>任意のエージェントから動かす</td>
+<td><a href="docs/agent-guide.md">CLI とエラー処理</a></td>
+</tr>
+<tr>
+<td>コードを読む、新しい音源を足す</td>
+<td><a href="docs/engine.md">処理の流れと実装</a></td>
+</tr>
+<tr>
+<td>実測値、制約、他のツールとの違いを知る</td>
+<td><a href="docs/verification-v02.md">0.2 の検証</a> · <a href="docs/comparison.md">比較の範囲</a></td>
+</tr>
+<tr>
+<td>音の由来と依存を確認する</td>
+<td><a href="docs/provenance.md">制作記録と権利の扱い</a></td>
+</tr>
+</tbody>
+</table>
+<h2>GUI で楽譜を編集する</h2>
+<p>Yuranevo（ユラネヴォ）は同じ JSON 楽譜を扱う任意のエディターです。Python 3.10 以降の標準ライブラリとブラウザを使い、起動中だけこの PC のループバックアドレスで動作します。</p>
+<p><strong>Windows</strong> では <code>Yuranevo.cmd</code> をダブルクリックします。<strong>Linux</strong> では <code>python3 -B studio/studio.py</code> を実行します。WSL で自動的に開かない場合は <code>--no-browser</code> を付け、表示された <code>http://127.0.0.1</code> から始まる URL を同じ PC のブラウザーで開いてください。</p>
+<p>「自動作曲」でスタイルと小節数を選び、曲を作って再生します。メロディーの音色を変えたり、音符をドラッグしたりしてみてください。<a href="docs/studio.md">Yuranevo の操作</a>に保存までの流れをまとめました。</p>
+<video controls preload="metadata" playsinline poster="media/studio-ja.jpg" src="media/studio-ja.mp4"></video><p><strong><a href="media/studio-ja.mp4">日本語の編集実演を音声付きで見る</a></strong> · <a href="examples/sketch.json">変更前の楽譜</a> · <a href="media/scores/layers.json">完成した楽譜</a></p>
+<p>鍵盤だけを聴き、ベースを足して伴奏を確認します。主旋律をスティールパンにして E5 を F5 に移し、複製したパートに竹笛を重ねます。竹笛だけでコーラスと残響の前後を聴き比べ、「音の変化」で左右の動きを描きます。最後に全4パートを再生し、JSON と24ビット WAV を保存します。</p>
+<p><a href="media/audio/sketch.mp3">原曲</a><audio controls preload="none" aria-label="原曲" src="media/audio/sketch.mp3"></audio> → <a href="media/audio/studio-edit.mp3">音色と音高の変更</a><audio controls preload="none" aria-label="音色と音高の変更" src="media/audio/studio-edit.mp3"></audio> → <a href="media/audio/layers.mp3">全4パート</a><audio controls preload="none" aria-label="全4パート" src="media/audio/layers.mp3"></audio> の順に聴き比べられます。<a href="media/scores/studio-edit.json">途中の楽譜</a> は上の JSON の練習と同じ内容です。</p>
+<h2>できることと制約</h2>
+<p>固定の有音程楽器128、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は16スタイル、16音階、20の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。</p>
+<pre><code class="language-powershell">python -B -m unittest discover -s tests -v
+</code></pre>
+<p>Linux では <code>python3 -B -m unittest discover -s tests -v</code> を使います。ビルド後にテストを実行できます。テストは CLI を別プロセスで起動し、出力を読み直します。聴感の評価には試聴室を使ってください。</p>
+<h2>ライセンス</h2>
+<p>Yuranevo は <a href="LICENSE">MIT ライセンス</a> で利用・改変・再配布できます。商用利用も可能です。ソフトウェアの全部または重要な部分を複製する場合は、著作権表示と許諾文を残してください。再配布時は LICENSE を同梱すると、両方をまとめて記載できます。</p>
+<p><strong>自作の楽譜から書き出した曲</strong>は、ゲームや動画などで商用利用する場合も、Yuranevo のクレジット表記は不要です。第三者の素材やサービスには、それぞれの利用条件が適用されます。</p>
+<p>Copyright (c) 2026 Big Neko Games</p>
+<h2 id="notice-ja" style="scroll-margin-top:6rem">サポートと免責事項</h2>
+<h3>サポートと動作保証</h3>
+<p>Yuranevo は現状のまま提供し、動作や特定の用途への適合を保証しません。個別の技術サポートは提供しません。お問い合わせや不具合報告への回答、修正、更新、継続的な保守、将来の互換性はお約束しません。</p>
+<h3>楽曲や出力物の権利</h3>
+<p>AI エージェントに作曲や編曲を任せた場合も、入力素材の使用と、楽曲・楽譜・MIDI・音声などの出力物の利用は、利用者ご自身の責任で判断してください。公開、配信、販売、ゲームや動画への組み込みの前に、次の点を確認してください。</p>
+<ul>
+<li>参考にした曲、楽譜、MIDI などをその用途で使えるか。許諾やクレジット表記が必要か。</li>
+<li>出力した旋律や編曲などが既存の作品に似ていないか。第三者の権利に関わる場合に必要な許諾を得ているか。</li>
+<li>利用した AI サービスや配信先の規約に、商用利用や AI 利用の開示に関する条件があるか。</li>
+</ul>
+<p>Yuranevo は既存作品との照合や権利処理を行いません。楽譜の検証や書き出しに成功しても、第三者の著作権、著作隣接権その他の知的財産権などを侵害していないという保証はありません。出力物が独創的であること、著作権で保護されること、独占的に利用できることも保証しません。</p>
+<p>自作の楽譜から書き出した曲には、商用利用でも Yuranevo のクレジット表記は不要です。第三者の素材やサービスに適用される条件は引き続きご確認ください。</p>
+<h3>外部サービスとデータ</h3>
+<p>外部の AI エージェントや連携サービスを使う際は、送信されるデータ、アクセス権限、利用料金をご確認ください。未公開の楽曲や機密情報の取り扱いに注意し、元の楽譜や音声はバックアップしてください。</p>
+<h3>責任の制限</h3>
+<p>適用法令で認められる最大限の範囲で、Big Neko Games、Yuranevo の開発者、著作権者および貢献者は、Yuranevo の使用または使用不能に伴う請求や損害について、一切の責任を負いません。出力物の作成、利用、公開、配布、販売に伴う請求や損害についても同様です。これには、第三者の権利侵害に関する請求や紛争、配信停止、収益化の制限、逸失利益、データの消失および外部サービスの利用料金が含まれます。</p>
+<p>法令上、免除または制限できない責任は、この免責の対象外です。この案内は <a href="LICENSE">MIT ライセンス</a> を変更するものではなく、追加のライセンス条件を課すものでもありません。</p></section><section id="en" role="tabpanel" aria-labelledby="tab-en" lang="en" hidden><div class="hero"><p><strong>CPU-only composition and synthesis. The CLI used about 5–11 MiB of peak RAM across 15 example tracks.</strong></p><p><a href="Listen.html#en">Play all 26 tracks ↗</a></p>
+<p>Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON brief or score to compose and arrange music with 320 sounds, then export 24-bit stereo WAV, stems or MIDI. The engine needs no GPU, external model or network connection.</p>
+<p>Across three renders per track, peak RAM ranged from <strong>4.96 to 10.00 MiB on Linux</strong> and <strong>4.96 to 10.79 MiB on Windows</strong>. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. <a href="docs/linux.md">Measurement details by track</a></p>
+<p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.en.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-en">Disclaimer</a></p>
+</div><h2>Compose your first track with an agent</h2>
+<p>Choose <strong>Code → Download ZIP</strong> on GitHub and extract it, or clone the repository. In the folder containing <code>src</code> and <code>tools</code>, follow the instructions for your system. Codex, Claude Code, Antigravity and other shell-capable agents can run the same commands.</p>
+<h3>Windows x64</h3>
+<p>Install the MSVC C++ build tools and Windows SDK. Run the following in PowerShell. Skip the first line if you already built the engine.</p>
+<pre><code class="language-powershell">.\build.cmd
+.\build\lac.exe compose tools\sand-brief.json -o first.json
+.\build\lac.exe validate first.json
+.\build\lac.exe render first.json -o first.wav
+</code></pre>
+<h3>Linux x86-64 (Ubuntu 24.04 / WSL2)</h3>
+<p>If <code>g++</code> is missing on Ubuntu, run <code>sudo apt update</code> followed by <code>sudo apt install g++</code>. Build once and run <code>./build/lac</code> directly. The CLI needs no Python.</p>
+<pre><code class="language-sh">mkdir -p build
+g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
+./build/lac compose tools/sand-brief.json -o first.json
+./build/lac validate first.json
+./build/lac render first.json -o first.wav
+</code></pre>
+<p>In later examples, replace <code>.\build\lac.exe</code> with <code>./build/lac</code> and use <code>/</code> for paths. For the optional Python wrapper and GUI, use Python 3.10+ and run <code>python3</code> in place of <code>python</code>.</p>
+<p>The <a href="tools/sand-brief.json">brief</a> produces a 7/8 score for ney and oud. Validate <code>first.json</code> before rendering <code>first.wav</code>. Read the JSON result after each command. If <code>ok</code> is <code>false</code>, fix the field identified in <code>error</code> and validate again. Choose fresh output names for each take.</p>
+<h2>Compose with Python</h2>
+<p>Once the engine is built, run this from the repository root with Python 3.10 or newer. No extra Python packages are required.</p>
+<pre><code class="language-python">from yuranevo import Song
+
+song = Song(bpm=120)
+song.add(&quot;piano&quot;, chords=[&quot;C&quot;, &quot;Am&quot;, &quot;F&quot;, &quot;G&quot;])
+song.add(&quot;violin&quot;, melody=[&quot;C5&quot;, &quot;E5&quot;, &quot;G5&quot;])
+song.add(&quot;drums&quot;, pattern=&quot;jazz&quot;)
+song.render(&quot;music.wav&quot;)
+</code></pre>
+<p>Each chord lasts four beats. The violin plays three opening notes and the jazz kit adds separate kick, brush and ride parts. Use a fresh filename for each render.</p>
+<p>Read the <a href="docs/python.en.md">Python guide</a> or run <code>python python_demo.py</code> for a <a href="python_demo.py">demo</a> that saves each take in its own folder.</p>
+<h2>Listen and edit</h2>
+<p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="Play all 28 tracks on YouTube" src="media/showcase.jpg" /></a></p>
+<p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">Play all 28 tracks on YouTube</a></strong></p>
+<p>Select a time to start at that track. The video includes 11 pieces, 15 studies and two edits. Examples under ten seconds play twice.</p>
+<p><a href="tools/showcase/README.md">Build the 28-chapter listening video</a></p>
+<p>Start with Lime on Ice for steel pan, or compare the two arrangements of The Orchard Beyond the Storm. MP3 files are listening copies. Render the score to make a 24-bit WAV.</p>
+<table>
+<thead>
+<tr>
+<th>YouTube</th>
+<th>Play MP3</th>
+<th>Arrangement</th>
+<th>MP3 duration</th>
+<th>Edit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=0s">00:00</a></td>
+<td><a href="media/audio/lime.mp3">Lime on Ice</a><audio controls preload="none" aria-label="Lime on Ice" src="media/audio/lime.mp3"></audio></td>
+<td>Calypso</td>
+<td>1:19</td>
+<td><a href="media/scores/lime.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=80s">01:20</a></td>
+<td><a href="media/audio/corridor.mp3">月下の回廊</a><audio controls preload="none" aria-label="月下の回廊" src="media/audio/corridor.mp3"></audio></td>
+<td>Court music inspired</td>
+<td>1:47</td>
+<td><a href="media/scores/corridor.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=188s">03:08</a></td>
+<td><a href="media/audio/rock.mp3">Dead Rail Signal</a><audio controls preload="none" aria-label="Dead Rail Signal" src="media/audio/rock.mp3"></audio></td>
+<td>Rock</td>
+<td>1:29</td>
+<td><a href="media/scores/rock.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=278s">04:38</a></td>
+<td><a href="media/audio/jazz.mp3">Corner Table</a><audio controls preload="none" aria-label="Corner Table" src="media/audio/jazz.mp3"></audio></td>
+<td>Jazz blues</td>
+<td>1:32</td>
+<td><a href="media/scores/jazz.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=371s">06:11</a></td>
+<td><a href="media/audio/strings.mp3">The Orchard Beyond the Storm</a><audio controls preload="none" aria-label="The Orchard Beyond the Storm" src="media/audio/strings.mp3"></audio></td>
+<td>Strings</td>
+<td>1:38</td>
+<td><a href="media/scores/strings.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=470s">07:50</a></td>
+<td><a href="media/audio/orchard.mp3">The Orchard Beyond the Storm</a><audio controls preload="none" aria-label="The Orchard Beyond the Storm" src="media/audio/orchard.mp3"></audio></td>
+<td>Mixed ensemble</td>
+<td>1:34</td>
+<td><a href="media/scores/orchard.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=565s">09:25</a></td>
+<td><a href="media/audio/swallow.mp3">The Last Swallow - Andante in D minor</a><audio controls preload="none" aria-label="The Last Swallow - Andante in D minor" src="media/audio/swallow.mp3"></audio></td>
+<td>Chamber music</td>
+<td>1:29</td>
+<td><a href="media/scores/swallow.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=655s">10:55</a></td>
+<td><a href="media/audio/veranda.mp3">Veranda Azul</a><audio controls preload="none" aria-label="Veranda Azul" src="media/audio/veranda.mp3"></audio></td>
+<td>Bossa nova</td>
+<td>1:25</td>
+<td><a href="media/scores/veranda.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=741s">12:21</a></td>
+<td><a href="media/audio/dub.mp3">Driftwood Radio</a><audio controls preload="none" aria-label="Driftwood Radio" src="media/audio/dub.mp3"></audio></td>
+<td>Dub</td>
+<td>1:19</td>
+<td><a href="media/scores/dub.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=821s">13:41</a></td>
+<td><a href="media/audio/lagoon.mp3">Lagoon Lullaby</a><audio controls preload="none" aria-label="Lagoon Lullaby" src="media/audio/lagoon.mp3"></audio></td>
+<td>Acoustic 6/8</td>
+<td>1:21</td>
+<td><a href="media/scores/lagoon.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=903s">15:03</a></td>
+<td><a href="media/audio/neon.mp3">Neon Atoll</a><audio controls preload="none" aria-label="Neon Atoll" src="media/audio/neon.mp3"></audio></td>
+<td>Tropical house</td>
+<td>1:26</td>
+<td><a href="media/scores/neon.json">JSON</a></td>
+</tr>
+</tbody>
+</table>
+<h3>Engine examples and edits</h3>
+<table>
+<thead>
+<tr>
+<th>YouTube</th>
+<th>Play MP3</th>
+<th>Type</th>
+<th>MP3 duration</th>
+<th>Edit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=990s">16:30</a></td>
+<td><a href="media/audio/terraces.mp3">Wind on the Terraces</a><audio controls preload="none" aria-label="Wind on the Terraces" src="media/audio/terraces.mp3"></audio></td>
+<td>Example</td>
+<td>0:17</td>
+<td><a href="examples/terraces.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1008s">16:48</a></td>
+<td><a href="media/audio/syllables.mp3">The Vowel Post</a><audio controls preload="none" aria-label="The Vowel Post" src="media/audio/syllables.mp3"></audio></td>
+<td>Example</td>
+<td>0:16</td>
+<td><a href="examples/syllables.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1025s">17:05</a></td>
+<td><a href="media/audio/circuit.mp3">Circuit Bloom</a><audio controls preload="none" aria-label="Circuit Bloom" src="media/audio/circuit.mp3"></audio></td>
+<td>Example</td>
+<td>0:08</td>
+<td><a href="examples/circuit.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1042s">17:22</a></td>
+<td><a href="media/audio/gilt.mp3">The Gilt Dial</a><audio controls preload="none" aria-label="The Gilt Dial" src="media/audio/gilt.mp3"></audio></td>
+<td>Example</td>
+<td>0:14</td>
+<td><a href="examples/gilt.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1057s">17:37</a></td>
+<td><a href="media/audio/last_train.mp3">One More Train</a><audio controls preload="none" aria-label="One More Train" src="media/audio/last_train.mp3"></audio></td>
+<td>Example</td>
+<td>0:13</td>
+<td><a href="examples/last_train.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1071s">17:51</a></td>
+<td><a href="media/audio/reed_plain.mp3">Reed Study A</a><audio controls preload="none" aria-label="Reed Study A" src="media/audio/reed_plain.mp3"></audio></td>
+<td>Example</td>
+<td>0:09</td>
+<td><a href="examples/reed_plain.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1090s">18:10</a></td>
+<td><a href="media/audio/reed_shape.mp3">Reed Study B</a><audio controls preload="none" aria-label="Reed Study B" src="media/audio/reed_shape.mp3"></audio></td>
+<td>Example</td>
+<td>0:09</td>
+<td><a href="examples/reed_shape.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1109s">18:29</a></td>
+<td><a href="media/audio/lantern.mp3">Lantern on Six</a><audio controls preload="none" aria-label="Lantern on Six" src="media/audio/lantern.mp3"></audio></td>
+<td>Example</td>
+<td>0:22</td>
+<td><a href="examples/lantern.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1132s">18:52</a></td>
+<td><a href="media/audio/courtyard.mp3">Courtyard, 4 PM</a><audio controls preload="none" aria-label="Courtyard, 4 PM" src="media/audio/courtyard.mp3"></audio></td>
+<td>Example</td>
+<td>0:24</td>
+<td><a href="examples/courtyard.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1157s">19:17</a></td>
+<td><a href="media/audio/switchback.mp3">Switchback Avenue</a><audio controls preload="none" aria-label="Switchback Avenue" src="media/audio/switchback.mp3"></audio></td>
+<td>Example</td>
+<td>0:19</td>
+<td><a href="examples/switchback.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1178s">19:38</a></td>
+<td><a href="media/audio/rain.mp3">Rain in the Eaves</a><audio controls preload="none" aria-label="Rain in the Eaves" src="media/audio/rain.mp3"></audio></td>
+<td>Example</td>
+<td>0:26</td>
+<td><a href="examples/rain.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1205s">20:05</a></td>
+<td><a href="media/audio/vowels.mp3">Five Vowels, One Sky</a><audio controls preload="none" aria-label="Five Vowels, One Sky" src="media/audio/vowels.mp3"></audio></td>
+<td>Example</td>
+<td>0:21</td>
+<td><a href="examples/vowels.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1228s">20:28</a></td>
+<td><a href="media/audio/paper.mp3">Paper Carousel</a><audio controls preload="none" aria-label="Paper Carousel" src="media/audio/paper.mp3"></audio></td>
+<td>Example</td>
+<td>0:21</td>
+<td><a href="examples/paper.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1250s">20:50</a></td>
+<td><a href="media/audio/relay.mp3">Pocket Relay</a><audio controls preload="none" aria-label="Pocket Relay" src="media/audio/relay.mp3"></audio></td>
+<td>Example</td>
+<td>0:08</td>
+<td><a href="examples/relay.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1266s">21:06</a></td>
+<td><a href="media/audio/sketch.mp3">Four steps</a><audio controls preload="none" aria-label="Four steps" src="media/audio/sketch.mp3"></audio></td>
+<td>Example</td>
+<td>0:06</td>
+<td><a href="examples/sketch.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1279s">21:19</a></td>
+<td><a href="media/audio/studio-edit.mp3">Four steps</a><audio controls preload="none" aria-label="Four steps" src="media/audio/studio-edit.mp3"></audio></td>
+<td>Steel pan</td>
+<td>0:06</td>
+<td><a href="media/scores/studio-edit.json">JSON</a></td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=QHj8LoihV1E&amp;t=1292s">21:32</a></td>
+<td><a href="media/audio/layers.mp3">Four steps</a><audio controls preload="none" aria-label="Four steps" src="media/audio/layers.mp3"></audio></td>
+<td>Four parts</td>
+<td>0:06</td>
+<td><a href="media/scores/layers.json">JSON</a></td>
+</tr>
+</tbody>
+</table>
+<h2>Read and edit the JSON</h2>
+<p>A <a href="tools/sand-brief.json">brief</a> gives <code>compose</code> a style, key, bar count and motif. A <a href="examples/sketch.json">score</a> specifies tempo, parts and timing for <code>validate</code> and <code>render</code>. Save both as UTF-8.</p>
+<p><a href="media/audio/sketch.mp3">Listen to Four steps</a><audio controls preload="none" aria-label="Listen to Four steps" src="media/audio/sketch.mp3"></audio> · <a href="examples/sketch.json">Open the score</a></p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;title&quot;: &quot;Four steps&quot;,
+  &quot;bpm&quot;: 112,
+  &quot;beats&quot;: 8,
+  &quot;seed&quot;: 32,
+  &quot;chords&quot;: [
+    [0,&quot;Fmaj7&quot;], [4,&quot;Cadd9&quot;]
+  ],
+  &quot;parts&quot;: [
+    {
+      &quot;id&quot;: &quot;tune&quot;,
+      &quot;instrument&quot;: &quot;vibes&quot;,
+      &quot;notes&quot;: [
+        [0,&quot;A4&quot;,1,0.74], [1,&quot;C5&quot;,0.5,0.68], [1.5,&quot;E5&quot;,1.5,0.83], [3.5,&quot;D5&quot;,0.5,0.63],
+        [4,&quot;G4&quot;,1.4,0.71], [5.5,&quot;E4&quot;,0.5,0.55], [6,&quot;C5&quot;,2,0.8]
+      ]
+    },
+    {&quot;id&quot;:&quot;keys&quot;,&quot;instrument&quot;:&quot;felt&quot;,&quot;pattern&quot;:&quot;arp&quot;,&quot;octave&quot;:3,&quot;pan&quot;:-0.3,&quot;gain_db&quot;:-5},
+    {&quot;id&quot;:&quot;low&quot;,&quot;instrument&quot;:&quot;upright&quot;,&quot;pattern&quot;:&quot;root&quot;,&quot;gain_db&quot;:-3}
+  ]
+}
+</code></pre>
+<ul>
+<li><code>version</code> selects the format. Eight <code>beats</code> at 112 <code>bpm</code> last about 4.29 seconds plus the tail. Keep <code>seed</code> fixed for controlled comparisons.</li>
+<li><code>chords</code> gives zero-based beat positions. Fmaj7 starts at beat 0 and Cadd9 replaces it four beats later.</li>
+<li>Each entry in <code>parts</code> has a unique <code>id</code> and an <code>instrument</code>. Here <code>tune</code> plays the melody, <code>keys</code> arpeggiates the chords and <code>low</code> plays their roots. Change <code>pan</code> for stereo position and <code>gain_db</code> for level.</li>
+<li>Each note is [start beat, pitch, duration in beats, velocity, articulation, expression]. Only the first three entries are required. <code>[1.5,"E5",1.5,0.83]</code> starts 1.5 beats in and lasts 1.5 beats. Velocity is greater than 0 and at most 1. Use <code>"x"</code> for drum pitch.</li>
+<li>Run <code>arrange</code> to turn a <code>pattern</code> into editable notes. Preserve the source score to regenerate accompaniment after changing chords.</li>
+</ul>
+<p><strong>Try it</strong>  Save the JSON as <code>take.json</code>. Replace <code>"vibes"</code> with <code>"steel_pan"</code>, then change <code>"E5"</code> to <code>"F5"</code> to raise the third note a semitone. Use fresh output names each time.</p>
+<pre><code class="language-powershell">.\build\lac.exe validate examples\sketch.json
+.\build\lac.exe render examples\sketch.json -o before.wav
+.\build\lac.exe validate take.json
+.\build\lac.exe render take.json -o after.wav
+</code></pre>
+<h2>Find sounds, revise and export</h2>
+<pre><code class="language-powershell">.\build\lac.exe sounds 竹
+.\build\lac.exe audition shakuhachi -o flute.wav
+.\build\lac.exe validate examples\terraces.json
+.\build\lac.exe fit examples\terraces.json --frames 360 --fps 30000/1001 -o timed.json
+.\build\lac.exe arrange timed.json -o notes.json
+.\build\lac.exe render notes.json -o mix.wav --stems parts
+.\build\lac.exe midi notes.json --bends -o play.mid
+.\build\lac.exe import play.mid -o imported.json
+</code></pre>
+<p>Pass <code>-</code> for stdin. Each command prints one JSON result. Check <code>ok</code> and use the path and message in <code>error</code> to repair invalid input. For short cues, <code>--buffer-mib 16</code> can avoid a second synthesis pass. Longer cues fall back to two passes.</p>
+<h2>More listening rooms</h2>
+<pre><code class="language-powershell">python -B tools/listen.py out/quick --featured
+python -B tools/listen.py out/styles --styles
+python -B tools/listen.py out/listening
+</code></pre>
+<p>Open the generated index.html. The three commands build a selection of seven tracks and 15 sounds (~45 MB), a comparison across 16 styles (~42 MB), and the full 15 examples and 320 sounds (~485 MB).</p>
+<h2>Edit a score in the optional GUI</h2>
+<p>On <strong>Windows</strong>, double-click <code>Yuranevo.cmd</code> and select <strong>English</strong> in the header. On <strong>Linux</strong>, run <code>python3 -B studio/studio.py --lang en</code>. If WSL does not open a browser, add <code>--no-browser</code> and open the printed <code>http://127.0.0.1</code> URL in a browser on the same PC. Yuranevo serves only on loopback while open. Choose <strong>Compose</strong> to compose, <strong>Open</strong> to open a score, <strong>Instrument</strong> to change an instrument, and Space to play or stop. Drag a note to change its pitch or start time, or drag its right edge to resize it. <strong>Save</strong> saves JSON. <strong>Export</strong> exports audio or MIDI.</p>
+<video controls preload="metadata" playsinline poster="media/studio-en.jpg" src="media/studio-en.mp4"></video><p><strong><a href="media/studio-en.mp4">Watch the English walkthrough with sound</a></strong> · <a href="examples/sketch.json">Source score</a> · <a href="media/scores/layers.json">Final score</a></p>
+<p>Solo the keys, bring in the bass, then change the lead to steel pan and drag E5 to F5. Duplicate the part and use bamboo flute for the new layer. Compare the dry flute with chorus and reverb, draw its left-to-right pan in Automation and hear the four parts together. The last step saves JSON and exports a 24-bit WAV.</p>
+<p>Compare <a href="media/audio/sketch.mp3">original</a><audio controls preload="none" aria-label="original" src="media/audio/sketch.mp3"></audio> → <a href="media/audio/studio-edit.mp3">steel pan</a><audio controls preload="none" aria-label="steel pan" src="media/audio/studio-edit.mp3"></audio> → <a href="media/audio/layers.mp3">four layers</a><audio controls preload="none" aria-label="four layers" src="media/audio/layers.mp3"></audio>. The <a href="media/scores/studio-edit.json">short edit</a> matches the JSON exercise above.</p>
+<h2>Scope and documentation</h2>
+<p>128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 16 styles, 16 scales and 20 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.</p>
+<p>Read the <a href="docs/agent-guide.md">English agent guide and runnable client</a>. Further references in Japanese cover <a href="docs/studio.md">Yuranevo</a>, <a href="docs/compose.md">composition and timing</a>, <a href="docs/score.md">score fields</a>, <a href="docs/synth.md">sound design</a>, <a href="docs/expression.md">expression</a>, <a href="docs/engine.md">engine internals</a>, <a href="docs/verification-v02.md">verification</a>, <a href="docs/comparison.md">comparison</a> and <a href="docs/provenance.md">provenance</a>.</p>
+<p>After building, run <code>python -B -m unittest discover -s tests -v</code> on Windows or <code>python3 -B -m unittest discover -s tests -v</code> on Linux.</p>
+<h2>License</h2>
+<p>You can use, modify and redistribute Yuranevo under the <a href="LICENSE">MIT License</a>, including for commercial purposes. Keep the copyright and permission notices in all copies or substantial portions of the software. You can do this by including the LICENSE file when you redistribute it.</p>
+<p><strong>Music you render from your own scores</strong> requires no Yuranevo credit, even in commercial games or videos. If you use third-party scores, MIDI files or other material, check the terms for those inputs.</p>
+<p>Copyright (c) 2026 Big Neko Games</p>
+<h2 id="notice-en" style="scroll-margin-top:6rem">Support and disclaimer</h2>
+<h3>Support and warranty</h3>
+<p>Yuranevo is provided as is, without warranty, including any guarantee of performance or fitness for a particular purpose. We do not provide individual technical support. We do not promise replies to questions or bug reports, fixes, updates, continued maintenance or future compatibility.</p>
+<h3>Rights in music and other outputs</h3>
+<p>You are responsible for deciding how to use your inputs and the resulting music, scores, MIDI files, audio and other outputs, including when an AI agent composes or arranges the music for you. Before you publish, distribute, sell or include a track in a game or video, check the following.</p>
+<ul>
+<li>Are you allowed to use the reference tracks, scores, MIDI files and other inputs for this purpose? Do you need permission or attribution?</li>
+<li>Does the melody or arrangement resemble an existing work? Have you obtained any permissions required for your intended use?</li>
+<li>Do the AI services or distribution platforms you use have rules on commercial use or disclosure of AI involvement?</li>
+</ul>
+<p>Yuranevo does not compare outputs against existing works or clear rights. Successful validation or rendering does not guarantee that an output respects third-party rights, including copyright, related rights and other intellectual property rights. We do not guarantee that an output is original, qualifies for copyright protection or can be used exclusively.</p>
+<p>You do not need to credit Yuranevo for music rendered from your own scores, even in commercial projects. Check the separate terms of any third-party materials and services you use.</p>
+<h3>External services and data</h3>
+<p>When using external AI agents or connected services, check what data they send, what permissions they have and what fees may apply. Protect unreleased music and confidential material. Back up your original scores and recordings.</p>
+<h3>Limitation of liability</h3>
+<p>To the fullest extent permitted by applicable law, Big Neko Games and the developers, copyright holders and contributors of Yuranevo disclaim liability for claims, damages or other losses arising from the use of Yuranevo, the inability to use it, or the creation, use, publication, distribution or sale of outputs. This includes third-party infringement claims and disputes, takedowns, monetization restrictions, lost profits, data loss and external service fees.</p>
+<p>This disclaimer does not exclude or limit liability that cannot be excluded or limited by law. This notice leaves the <a href="LICENSE">MIT License</a> unchanged and adds no license conditions.</p></section>
+<script>
+const tabs=[...document.querySelectorAll('button')],media=[...document.querySelectorAll('audio,video')];
+media.forEach(m=>m.onplay=()=>media.forEach(a=>{if(a!==m)a.pause()}));
+function select(lang){
+ document.documentElement.lang=lang;
+ tabs.forEach(b=>{const el=document.getElementById(b.getAttribute('aria-controls')),active=el.lang===lang;
+ b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;el.hidden=!active;
+ if(!active)el.querySelectorAll('audio,video').forEach(a=>a.pause())})
+}
+tabs.forEach((b,i)=>{
+ b.onclick=()=>{select(b.getAttribute('aria-controls'));window.scrollTo(0,0)};
+ b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();tabs[1-i].click();tabs[1-i].focus()}}
+});
+select(['#en', '#notice-en'].includes(location.hash)?'en':'ja');
+</script></html>

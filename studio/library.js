@@ -1,0 +1,404 @@
+import { tr } from './i18n.js';
+// The catalogue is the single source of names and valid score fields.
+// Dialogs work on private drafts. Only the Apply button can replace a score.
+import { $, el, button, options, request, audition, saveJSON } from './api.js';
+
+const families = {
+  get keys() { return tr('鍵盤'); },
+  get mallet() { return tr('打鍵・打弦'); },
+  get plucked() { return tr('撥弦'); },
+  get bass() { return tr('ベース'); },
+  get bowed() { return tr('弓弦'); },
+  get wind() { return tr('管・リード'); },
+  get synth() { return tr('電子音'); },
+  get voice() { return tr('合成声'); },
+  get drums() { return tr('打楽器'); },
+  get lead() { return tr('リード'); },
+  get pad() { return tr('パッド'); },
+  get pluck() { return tr('プラック'); },
+  get bell() { return tr('ベル'); },
+  get motion() { return tr('リズム変調'); },
+  get choir() { return tr('合唱'); },
+  get ensemble() { return tr('アンサンブル'); },
+  get folk() { return tr('民族楽器風'); },
+  get texture() { return tr('質感'); },
+  get effect() { return tr('効果音'); },
+  get scene() { return tr('環境音'); },
+};
+const names = {
+  get major() { return tr('長音階'); },
+  get minor() { return tr('自然短音階'); },
+  get harmonic_minor() { return tr('和声短音階'); },
+  get melodic_minor() { return tr('旋律短音階・上行'); },
+  get dorian() { return tr('ドリアン'); },
+  get phrygian() { return tr('フリジアン'); },
+  get lydian() { return tr('リディアン'); },
+  get mixolydian() { return tr('ミクソリディアン'); },
+  get pentatonic() { return tr('長調の五音'); },
+  get minor_pentatonic() { return tr('短調の五音'); },
+  get blues() { return tr('ブルース'); },
+  get whole_tone() { return tr('全音音階'); },
+  get octatonic() { return tr('八音音階'); },
+  get lantern() { return tr('灯り'); },
+  get dusk() { return tr('夕景'); },
+  get oasis() { return tr('泉'); },
+};
+const notes = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+export function inventory(bank) {
+  return [
+    ...bank.instruments
+      .filter((s) => s.id !== 'synth')
+      .map((s) => ({ ...s, kind: s.drum ? 'drum' : 'instrument' })),
+    ...Object.entries(bank.synth.info).map(([id, meta]) => ({ ...meta, id, kind: 'patch', drum: false })),
+  ];
+}
+export function heading(panel, id, title, tag) {
+  const row = el('div', 'panelHead');
+  const h = el('h2', '', title);
+  h.id = id;
+  const left = el('div');
+  left.append(el('small', 'eyebrow', tag), h);
+  const close = button('×', () => panel.close(), 'icon', tr('閉じる'));
+  close.setAttribute('aria-label', tr('閉じる'));
+  row.append(left, close);
+  panel.replaceChildren(row);
+}
+export function browse(bank, score, current, assign) {
+  const panel = $('libraryPanel'),
+    list = inventory(bank);
+  heading(panel, 'libraryTitle', tr('音色を探す'), list.length + ' SOUNDS');
+  const filters = el('div', 'soundFilters'),
+    search = el('input'),
+    results = el('div', 'soundResults');
+  search.id = 'soundQuery';
+  search.type = 'search';
+  search.placeholder = tr('楽器名、ID、種類で検索');
+  search.setAttribute('aria-label', tr('音色を検索'));
+  const kind = options(
+    el('select'),
+    [
+      ['', tr('すべての音源')],
+      ['instrument', tr('固定楽器')],
+      ['patch', tr('編集できるシンセ')],
+      ['drum', tr('打楽器')],
+    ],
+    ''
+  );
+  kind.setAttribute('aria-label', tr('音源の種類'));
+  const groups = [...new Set(list.map((s) => s.family))];
+  const family = options(
+    el('select'),
+    [['', tr('すべての分類')], ...groups.map((k) => [k, families[k] || k])],
+    ''
+  );
+  family.setAttribute('aria-label', tr('楽器の分類'));
+  const count = el('small'),
+    notice = el('div', 'quiet');
+  let selected =
+    typeof current.patch === 'string' ? current.patch : current.patch?.preset || current.instrument;
+  const use = button(
+    tr('この音色に変更'),
+    async () => {
+      use.disabled = true;
+      try {
+        const ok = await assign(selected);
+        if (ok) panel.close();
+        else notice.textContent = tr('変更できませんでした。楽譜の設定を確認してください。');
+      } finally {
+        use.disabled = false;
+      }
+    },
+    'primary'
+  );
+  use.id = 'chooseSound';
+  function highlight() {
+    const voice = list.find((v) => v.id === selected);
+    use.disabled = !voice;
+    notice.textContent = voice ? voice.label_ja + '  /  ' + voice.id : tr('試奏する音色を選んでください');
+    for (const b of results.children) b.setAttribute('aria-pressed', b.dataset.id === selected);
+  }
+  function draw() {
+    const words = search.value.trim().toLowerCase().split(/\s+/);
+    const rows = list.filter(
+      (s) =>
+        (!kind.value || kind.value === s.kind) &&
+        (!family.value || s.family === family.value) &&
+        words.every((w) =>
+          [s.id, s.label_ja, s.family, families[s.family], s.kind].join(' ').toLowerCase().includes(w)
+        )
+    );
+    count.textContent = rows.length + ' / ' + list.length;
+    if (!rows.some((s) => s.id === selected)) selected = '';
+    const buttons = rows.map((s) => {
+      const b = button(
+        '',
+        () => {
+          selected = s.id;
+          highlight();
+          const part = { id: 'preview', instrument: s.kind === 'patch' ? 'synth' : s.id };
+          if (s.kind === 'patch') part.patch = s.id;
+          audition(score, part, s.family === 'bass' ? 38 : 62, s.drum);
+        },
+        'voiceChoice',
+        s.id + tr(' を試奏')
+      );
+      b.dataset.id = s.id;
+      b.append(
+        el('strong', '', s.label_ja),
+        el('small', '', s.id),
+        el('span', '', (s.kind === 'patch' ? 'SYN · ' : '') + (families[s.family] || s.family))
+      );
+      return b;
+    });
+    results.replaceChildren(...buttons);
+    if (!rows.length) results.append(el('p', '', tr('一致する音色がありません。分類か検索語を変えてください。')));
+    results.scrollTop = 0;
+    highlight();
+  }
+  search.oninput = kind.onchange = family.onchange = draw;
+  filters.append(search, kind, family, count);
+  const footer = el('div', 'panelFoot');
+  footer.append(notice, use);
+  panel.append(
+    filters,
+    el('p', 'quiet', tr('クリックで1音試奏。打楽器と有音程楽器を切り替えると音符も変わります。')),
+    results,
+    footer
+  );
+  draw();
+  panel.showModal();
+  search.focus();
+}
+
+export function prepareTuning(score) {
+  const choices = [
+    ['equal', tr('十二平均律')],
+    ['just', tr('純正律（固定）')],
+    ['pythagorean', tr('ピタゴラス音律')],
+    ['quarter_comma', tr('1/4コンマ中全音律')],
+  ];
+  if (score.tuning_cents) choices.push(['custom', tr('個別指定を維持')]);
+  options($('temperament'), choices, score.temperament?.system ?? (score.tuning_cents ? 'custom' : 'equal'));
+  const root = score.temperament?.root || 'C';
+  options($('tuningRoot'), [...new Set([...notes, root])], root);
+  $('temperament').onchange = () =>
+    ($('tuningRoot').disabled = ['equal', 'custom'].includes($('temperament').value));
+  $('temperament').onchange();
+}
+export function applyTuning(score) {
+  const system = $('temperament').value;
+  if (system === 'custom') return;
+  delete score.tuning_cents;
+  if (system === 'equal') delete score.temperament;
+  else score.temperament = { system, root: $('tuningRoot').value };
+}
+
+function field(label, input) {
+  const wrap = el('label', '', label);
+  wrap.append(input);
+  return wrap;
+}
+function number(id, value, min, max, step = 1) {
+  return Object.assign(el('input'), { id, type: 'number', min, max, step, value, required: true });
+}
+let previousBrief = { version: 1, style: 'silk', key: 'D', bars: 8, seed: 19 };
+// Keep the last accepted instructions separately from edits to the score.
+export function rememberBrief(brief) {
+  previousBrief = { version: 1, style: 'chamber', key: 'D', bars: 8, seed: 1, ...brief };
+}
+export function composer(bank, apply) {
+  const panel = $('composePanel'),
+    { styles, scales } = bank.composer;
+  heading(panel, 'composeTitle', tr('自動作曲'), 'SKETCH');
+  const fields = el('div', 'composeGrid'),
+    brief = previousBrief;
+  const style = options(
+    el('select'),
+    styles.map((s) => [s.id, s.label_ja]),
+    brief.style
+  );
+  style.id = 'composeStyle';
+  const root = options(el('select'), [...new Set([...notes, brief.key])], brief.key);
+  const scale = options(
+    el('select'),
+    [['', tr('スタイルに合わせる')], ...Object.keys(scales).map((s) => [s, names[s] || s])],
+    brief.scale || ''
+  );
+  const lead = options(
+    el('select'),
+    [
+      ['', tr('スタイルに合わせる')],
+      ...inventory(bank)
+        .filter((s) => !s.drum)
+        .map((s) => [s.id, s.label_ja + ' · ' + s.id]),
+    ],
+    brief.lead || ''
+  );
+  lead.id = 'composeLead';
+  const bars = number('composeBars', brief.bars, 2, 64),
+    seed = number('composeSeed', brief.seed, 0, 4294967295);
+  const tempo = number('composeTempo', brief.bpm || 110, 30, 300, 'any');
+  const density = number('composeDensity', brief.density ?? 0.64, 0, 1, 'any');
+  const swing = number('composeSwing', brief.swing ?? 0, 0, 1, 'any');
+  const title = Object.assign(el('input'), {
+    id: 'composeTitleText',
+    value: brief.title ?? '',
+    placeholder: tr('スタイル名を使う'),
+  });
+  const form = Object.assign(el('input'), { value: brief.form || 'AABA', maxLength: 32 });
+  const progression = Object.assign(el('input'), {
+    value: (brief.progression || []).join(' '),
+    placeholder: tr('例　Dm7 G7 Cmaj7 A7'),
+  });
+  const motif = Object.assign(el('input'), {
+    value: (brief.motif || []).join(' '),
+    placeholder: tr('例　0 2 4 3 1'),
+  });
+  const repeat = Object.assign(el('input'), { type: 'checkbox', checked: !!brief.loop });
+  const hint = el('p', 'quiet'),
+    error = el('p', 'dialogError');
+  error.setAttribute('role', 'alert');
+  const updateStyle = (change) => {
+    const item = styles.find((s) => s.id === style.value);
+    if (change) {
+      tempo.value = item.bpm;
+      swing.value = item.swing;
+    }
+    hint.textContent =
+      tr('1小節 ') +
+      item.beats_per_bar +
+      tr(' 拍 ／ ') +
+      (names[scale.value || item.scale] || item.scale) +
+      ' ／ ' +
+      (lead.value || item.lead) +
+      ' ＋ ' +
+      item.harmony +
+      ' ＋ ' +
+      item.bass;
+  };
+  style.onchange = () => updateStyle(true);
+  scale.onchange = lead.onchange = () => updateStyle(false);
+  updateStyle(true);
+  if (brief.bpm != null) tempo.value = brief.bpm;
+  if (brief.swing != null) swing.value = brief.swing;
+  fields.append(
+    field(tr('スタイル'), style),
+    field(tr('主音'), root),
+    field(tr('音階'), scale),
+    field(tr('メロディーの音色'), lead),
+    field(tr('小節'), bars),
+    field('BPM', tempo),
+    field(tr('構成　1文字で2小節'), form),
+    field(tr('音の密度　0〜1'), density),
+    field(tr('シード'), seed),
+    field(tr('コード　1小節ごと'), progression),
+    field(tr('音型　音階の段数'), motif),
+    field(tr('スウィング　0〜1'), swing),
+    field(tr('曲名'), title),
+    field(tr('ループ'), repeat)
+  );
+  const footer = el('div', 'panelFoot'),
+    player = el('audio');
+  player.controls = true;
+  player.preload = 'none';
+  player.hidden = true;
+  const words = (s) => s.trim().split(/[\s,|]+/);
+  function build() {
+    for (const input of fields.querySelectorAll('input[type=number]'))
+      if (!input.reportValidity()) return null;
+    const data = {
+      version: 1,
+      key: root.value,
+      style: style.value,
+      bars: +bars.value,
+      bpm: +tempo.value,
+      seed: +seed.value,
+      density: +density.value,
+      swing: +swing.value,
+      form: form.value.trim().toUpperCase(),
+      loop: repeat.checked,
+    };
+    if (title.value || brief.title === '') data.title = title.value;
+    if (scale.value) data.scale = scale.value;
+    if (lead.value) data.lead = lead.value;
+    if (progression.value.trim()) data.progression = words(progression.value);
+    if (motif.value.trim()) data.motif = words(motif.value).map(Number);
+    return data;
+  }
+  let token = 0,
+    url = '';
+  function stop() {
+    ++token;
+    player.pause();
+    player.hidden = true;
+    if (url) URL.revokeObjectURL(url);
+    url = '';
+    error.textContent = '';
+    preview.disabled = false;
+    use.disabled = false;
+  }
+  async function generate(action) {
+    const data = build();
+    if (!data) return;
+    stop();
+    const tag = token;
+    preview.disabled = use.disabled = true;
+    try {
+      error.textContent = tr('フレーズを組み立てています…');
+      const reply = await request('compose', data);
+      if (tag !== token) return;
+      error.textContent = '';
+      if (action === 'save') {
+        saveJSON(data, 'composition-brief');
+        return;
+      }
+      if (action === 'apply') {
+        if (await apply(reply.score)) {
+          rememberBrief(data);
+          panel.close();
+        }
+        return;
+      }
+      error.textContent = tr('試聴用の音声を準備しています…');
+      const blob = await request('render', reply.score, true);
+      if (tag !== token) return;
+      player.src = url = URL.createObjectURL(blob);
+      player.hidden = false;
+      error.textContent = '';
+      await player.play();
+    } catch (e) {
+      if (tag === token) error.textContent = e.message;
+    } finally {
+      if (tag === token) preview.disabled = use.disabled = false;
+    }
+  }
+  const preview = button(tr('試聴'), () => generate('play')),
+    use = button(tr('この曲を開く'), () => generate('apply'), 'primary');
+  preview.id = 'previewBrief';
+  use.id = 'applyBrief';
+  footer.append(
+    button(tr('別の種'), () => {
+      stop();
+      seed.value = (Number(seed.value) + 1) >>> 0;
+    }),
+    button(tr('指示を保存'), () => generate('save')),
+    preview,
+    use
+  );
+  fields.oninput = stop;
+  panel.onclose = stop;
+  panel.append(
+    hint,
+    fields,
+    el(
+      'p',
+      'quiet',
+      tr('空欄のコードと音型は自動で決まります。A〜D で構成を指定できます。「この曲を開く」で編集画面に移り、元に戻すこともできます。')
+    ),
+    error,
+    player,
+    footer
+  );
+  panel.showModal();
+}

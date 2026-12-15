@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "title": "Side street",
+  "style": "club",
+  "lead": "waterwheel",
+  "key": "A",
+  "scale": "minor_pentatonic",
+  "bpm": 128,
+  "bars": 8,
+  "form": "ABAC",
+  "motif": [0, 2, 0, 3, 1, 2, 0, 4],
+  "density": 0.78,
+  "seed": 8710,
+  "loop": true
+}

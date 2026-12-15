@@ -1,0 +1,2177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local Agent Composer score v1",
+  "description": "Quarter-note beats, zero-based positions. Run lac validate for timing, UTF-8 byte limits, ranges after transposition, polyphony and cross-field rules.",
+  "$ref": "#/$defs/score",
+  "$defs": {
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "sample_rate": {
+          "enum": [44100, 48000, 96000]
+        },
+        "bpm": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 300
+        },
+        "beats": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 2048
+        },
+        "tail": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "a4": {
+          "type": "number",
+          "minimum": 390,
+          "maximum": 490
+        },
+        "tuning_cents": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "minItems": 12,
+          "maxItems": 12
+        },
+        "swing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "humanize_ms": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "chords": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2048
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-G][#b]?(maj|m|5|dim|aug|sus2|sus4|6|m6|7|maj7|m7|dim7|m7b5|7sus4|add9|madd9|9|maj9|m9|7b9|13)?(/[A-G][#b]?)?$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "items": false
+          },
+          "minItems": 1,
+          "maxItems": 2048
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/part"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "temperament": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "system": {
+              "enum": ["equal", "just", "pythagorean", "quarter_comma"]
+            },
+            "root": {
+              "type": "string",
+              "pattern": "^[A-G][#b]?$"
+            }
+          },
+          "required": ["system"]
+        }
+      },
+      "required": ["version", "bpm", "beats", "parts"],
+      "if": {
+        "required": ["loop"],
+        "properties": {
+          "loop": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tail": {
+            "const": 0
+          }
+        }
+      },
+      "not": {
+        "required": ["temperament", "tuning_cents"]
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+        },
+        "instrument": {
+          "enum": [
+            "piano",
+            "felt",
+            "tines",
+            "organ",
+            "vibes",
+            "marimba",
+            "celesta",
+            "nylon",
+            "harp",
+            "upright",
+            "pizzicato",
+            "strings",
+            "cello",
+            "flute",
+            "clarinet",
+            "brass",
+            "pad",
+            "lead",
+            "pulse",
+            "sub",
+            "synth",
+            "koto",
+            "oud",
+            "sitar",
+            "erhu",
+            "bamboo",
+            "panpipe",
+            "duduk",
+            "kalimba",
+            "bonang",
+            "kick",
+            "snare",
+            "hat",
+            "open_hat",
+            "shaker",
+            "rim",
+            "clap",
+            "ride",
+            "tom",
+            "brush",
+            "taiko",
+            "tabla",
+            "frame_drum",
+            "lute",
+            "lyre",
+            "shamisen",
+            "kora",
+            "harpsichord",
+            "santur",
+            "gamba",
+            "ney",
+            "sho",
+            "ocarina",
+            "udu",
+            "darbuka",
+            "vox_solo",
+            "vox_air",
+            "vox_machine",
+            "violin",
+            "viola",
+            "contrabass",
+            "tremolo_strings",
+            "muted_strings",
+            "chamber_strings",
+            "hardanger",
+            "soprano_sax",
+            "alto_sax",
+            "tenor_sax",
+            "baritone_sax",
+            "oboe",
+            "english_horn",
+            "bassoon",
+            "bass_clarinet",
+            "trumpet",
+            "trombone",
+            "tuba",
+            "muted_trumpet",
+            "horn",
+            "brass_section",
+            "piccolo",
+            "recorder",
+            "shakuhachi",
+            "tin_whistle",
+            "bansuri",
+            "xiao",
+            "hulusi",
+            "accordion",
+            "harmonica",
+            "bandoneon",
+            "harmonium",
+            "glockenspiel",
+            "music_box",
+            "xylophone",
+            "tubular_bell",
+            "timpani",
+            "agogo",
+            "steel_pan",
+            "temple_bell",
+            "singing_bowl",
+            "gender",
+            "balafon",
+            "ranat",
+            "saron",
+            "glass_harp",
+            "handpan",
+            "log_drum",
+            "steel_guitar",
+            "jazz_guitar",
+            "clean_guitar",
+            "muted_guitar",
+            "drive_guitar",
+            "fuzz_guitar",
+            "pinch_harmonic",
+            "round_bass",
+            "pick_bass",
+            "fretless",
+            "slap_bass",
+            "pop_bass",
+            "banjo",
+            "mandolin",
+            "ukulele",
+            "twelve_string",
+            "bouzouki",
+            "pipa",
+            "guzheng",
+            "veena",
+            "charango",
+            "balalaika",
+            "qanun",
+            "bright_grand",
+            "electric_grand",
+            "saloon_piano",
+            "reed_piano",
+            "clavinet",
+            "clavichord",
+            "percussion_organ",
+            "rock_organ",
+            "pipe_organ",
+            "portative",
+            "flute_stop",
+            "theatre_organ",
+            "drawbar_soul",
+            "vox_humana",
+            "celeste_stop",
+            "concert_kick",
+            "floor_tom",
+            "pedal_hat",
+            "mid_tom",
+            "rack_tom",
+            "crash",
+            "high_tom",
+            "china",
+            "ride_bell",
+            "tambourine",
+            "splash",
+            "cowbell",
+            "dark_crash",
+            "vibraslap",
+            "flat_ride",
+            "low_bongo",
+            "mute_conga",
+            "open_conga",
+            "high_timbale",
+            "low_timbale",
+            "agogo_high",
+            "agogo_low",
+            "cabasa",
+            "maracas",
+            "whistle_short",
+            "whistle_long",
+            "guiro_short",
+            "guiro_long",
+            "claves",
+            "wood_high",
+            "wood_low",
+            "cuica_mute",
+            "cuica_open",
+            "triangle_mute",
+            "triangle_open",
+            "electro_snare",
+            "deep_tom",
+            "high_bongo",
+            "low_conga",
+            "sub_kick",
+            "analog_snare",
+            "metal_hat",
+            "glitch_tick",
+            "surdo",
+            "riq",
+            "djembe",
+            "tapan",
+            "castanets",
+            "cajon"
+          ]
+        },
+        "patch": {
+          "$ref": "#/$defs/patch"
+        },
+        "pattern": {
+          "enum": [
+            "hold",
+            "comp",
+            "bossa",
+            "waltz",
+            "arp",
+            "ripple",
+            "strum",
+            "root",
+            "bass",
+            "walk",
+            "ostinato",
+            "four",
+            "backbeat",
+            "offbeat",
+            "eighths",
+            "sixteenths",
+            "skip",
+            "clave",
+            "swing_ride",
+            "brushes"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32768
+        },
+        "cycle": {
+          "type": "number",
+          "minimum": 0.0625,
+          "maximum": 2048
+        },
+        "octave": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2048
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2048
+        },
+        "transpose": {
+          "type": "integer",
+          "minimum": -48,
+          "maximum": 48
+        },
+        "velocity": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 12
+        },
+        "pan": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "room": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "tone": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "swing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "humanize_ms": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "automation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cutoff": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2048
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 30,
+                    "maximum": 20000
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": false
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "delay": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2048
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": false
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "gain_db": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2048
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -60,
+                    "maximum": 12
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": false
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "macro1": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2048
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": false
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "macro2": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2048
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": false
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "pan": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2048
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": false
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "resonance": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2048
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.98
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": false
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "room": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2048
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": false
+              },
+              "minItems": 1,
+              "maxItems": 512
+            }
+          }
+        },
+        "expression": {
+          "$ref": "#/$defs/expression"
+        },
+        "program": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        "inserts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/insert"
+          },
+          "maxItems": 6
+        }
+      },
+      "required": ["id", "instrument"],
+      "oneOf": [
+        {
+          "required": ["notes"],
+          "properties": {
+            "pattern": false,
+            "octave": false
+          }
+        },
+        {
+          "required": ["pattern"],
+          "properties": {
+            "notes": false,
+            "cycle": false
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "instrument": {
+                "enum": [
+                  "kick",
+                  "snare",
+                  "hat",
+                  "open_hat",
+                  "shaker",
+                  "rim",
+                  "clap",
+                  "ride",
+                  "tom",
+                  "brush",
+                  "taiko",
+                  "tabla",
+                  "frame_drum",
+                  "udu",
+                  "darbuka",
+                  "concert_kick",
+                  "floor_tom",
+                  "pedal_hat",
+                  "mid_tom",
+                  "rack_tom",
+                  "crash",
+                  "high_tom",
+                  "china",
+                  "ride_bell",
+                  "tambourine",
+                  "splash",
+                  "cowbell",
+                  "dark_crash",
+                  "vibraslap",
+                  "flat_ride",
+                  "low_bongo",
+                  "mute_conga",
+                  "open_conga",
+                  "high_timbale",
+                  "low_timbale",
+                  "agogo_high",
+                  "agogo_low",
+                  "cabasa",
+                  "maracas",
+                  "whistle_short",
+                  "whistle_long",
+                  "guiro_short",
+                  "guiro_long",
+                  "claves",
+                  "wood_high",
+                  "wood_low",
+                  "cuica_mute",
+                  "cuica_open",
+                  "triangle_mute",
+                  "triangle_open",
+                  "electro_snare",
+                  "deep_tom",
+                  "high_bongo",
+                  "low_conga",
+                  "sub_kick",
+                  "analog_snare",
+                  "metal_hat",
+                  "glitch_tick",
+                  "surdo",
+                  "riq",
+                  "djembe",
+                  "tapan",
+                  "castanets",
+                  "cajon"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "notes": {
+                "items": {
+                  "$ref": "#/$defs/hit"
+                }
+              },
+              "pattern": {
+                "enum": [
+                  "four",
+                  "backbeat",
+                  "offbeat",
+                  "eighths",
+                  "sixteenths",
+                  "skip",
+                  "clave",
+                  "swing_ride",
+                  "brushes"
+                ]
+              },
+              "transpose": false,
+              "octave": false,
+              "program": false
+            }
+          },
+          "else": {
+            "properties": {
+              "notes": {
+                "items": {
+                  "$ref": "#/$defs/note"
+                }
+              },
+              "pattern": {
+                "enum": [
+                  "hold",
+                  "comp",
+                  "bossa",
+                  "waltz",
+                  "arp",
+                  "ripple",
+                  "strum",
+                  "root",
+                  "bass",
+                  "walk",
+                  "ostinato"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "instrument": {
+                "const": "synth"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "patch": false,
+              "automation": {
+                "properties": {
+                  "macro1": false,
+                  "macro2": false,
+                  "cutoff": false,
+                  "resonance": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "instrument": {
+                "enum": [
+                  "kick",
+                  "snare",
+                  "hat",
+                  "open_hat",
+                  "shaker",
+                  "rim",
+                  "clap",
+                  "ride",
+                  "tom",
+                  "brush",
+                  "taiko",
+                  "tabla",
+                  "frame_drum",
+                  "udu",
+                  "darbuka",
+                  "concert_kick",
+                  "floor_tom",
+                  "pedal_hat",
+                  "mid_tom",
+                  "rack_tom",
+                  "crash",
+                  "high_tom",
+                  "china",
+                  "ride_bell",
+                  "tambourine",
+                  "splash",
+                  "cowbell",
+                  "dark_crash",
+                  "vibraslap",
+                  "flat_ride",
+                  "low_bongo",
+                  "mute_conga",
+                  "open_conga",
+                  "high_timbale",
+                  "low_timbale",
+                  "agogo_high",
+                  "agogo_low",
+                  "cabasa",
+                  "maracas",
+                  "whistle_short",
+                  "whistle_long",
+                  "guiro_short",
+                  "guiro_long",
+                  "claves",
+                  "wood_high",
+                  "wood_low",
+                  "cuica_mute",
+                  "cuica_open",
+                  "triangle_mute",
+                  "triangle_open",
+                  "electro_snare",
+                  "deep_tom",
+                  "high_bongo",
+                  "low_conga",
+                  "sub_kick",
+                  "analog_snare",
+                  "metal_hat",
+                  "glitch_tick",
+                  "surdo",
+                  "riq",
+                  "djembe",
+                  "tapan",
+                  "castanets",
+                  "cajon"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expression": {
+                "$ref": "#/$defs/percussionLimits"
+              },
+              "notes": {
+                "items": {
+                  "prefixItems": [
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    {
+                      "$ref": "#/$defs/percussionLimits"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "instrument": {
+                "enum": [
+                  "piano",
+                  "felt",
+                  "tines",
+                  "organ",
+                  "vibes",
+                  "marimba",
+                  "celesta",
+                  "nylon",
+                  "harp",
+                  "upright",
+                  "pizzicato",
+                  "strings",
+                  "cello",
+                  "pad",
+                  "lead",
+                  "pulse",
+                  "sub",
+                  "synth",
+                  "koto",
+                  "oud",
+                  "sitar",
+                  "erhu",
+                  "kalimba",
+                  "bonang",
+                  "lute",
+                  "lyre",
+                  "shamisen",
+                  "kora",
+                  "harpsichord",
+                  "santur",
+                  "gamba",
+                  "violin",
+                  "viola",
+                  "contrabass",
+                  "tremolo_strings",
+                  "muted_strings",
+                  "chamber_strings",
+                  "hardanger",
+                  "glockenspiel",
+                  "music_box",
+                  "xylophone",
+                  "tubular_bell",
+                  "timpani",
+                  "agogo",
+                  "steel_pan",
+                  "temple_bell",
+                  "singing_bowl",
+                  "gender",
+                  "balafon",
+                  "ranat",
+                  "saron",
+                  "glass_harp",
+                  "handpan",
+                  "log_drum",
+                  "steel_guitar",
+                  "jazz_guitar",
+                  "clean_guitar",
+                  "muted_guitar",
+                  "drive_guitar",
+                  "fuzz_guitar",
+                  "pinch_harmonic",
+                  "round_bass",
+                  "pick_bass",
+                  "fretless",
+                  "slap_bass",
+                  "pop_bass",
+                  "banjo",
+                  "mandolin",
+                  "ukulele",
+                  "twelve_string",
+                  "bouzouki",
+                  "pipa",
+                  "guzheng",
+                  "veena",
+                  "charango",
+                  "balalaika",
+                  "qanun",
+                  "bright_grand",
+                  "electric_grand",
+                  "saloon_piano",
+                  "reed_piano",
+                  "clavinet",
+                  "clavichord",
+                  "percussion_organ",
+                  "rock_organ",
+                  "pipe_organ",
+                  "portative",
+                  "flute_stop",
+                  "theatre_organ",
+                  "drawbar_soul",
+                  "vox_humana",
+                  "celeste_stop"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expression": {
+                "$ref": "#/$defs/instrumentLimits"
+              },
+              "notes": {
+                "items": {
+                  "prefixItems": [
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    {
+                      "$ref": "#/$defs/instrumentLimits"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "instrument": {
+                "enum": [
+                  "flute",
+                  "clarinet",
+                  "brass",
+                  "bamboo",
+                  "panpipe",
+                  "duduk",
+                  "ney",
+                  "sho",
+                  "ocarina",
+                  "soprano_sax",
+                  "alto_sax",
+                  "tenor_sax",
+                  "baritone_sax",
+                  "oboe",
+                  "english_horn",
+                  "bassoon",
+                  "bass_clarinet",
+                  "trumpet",
+                  "trombone",
+                  "tuba",
+                  "muted_trumpet",
+                  "horn",
+                  "brass_section",
+                  "piccolo",
+                  "recorder",
+                  "shakuhachi",
+                  "tin_whistle",
+                  "bansuri",
+                  "xiao",
+                  "hulusi",
+                  "accordion",
+                  "harmonica",
+                  "bandoneon",
+                  "harmonium"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expression": {
+                "$ref": "#/$defs/windLimits"
+              },
+              "notes": {
+                "items": {
+                  "prefixItems": [
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    {
+                      "$ref": "#/$defs/windLimits"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "note": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2048
+        },
+        {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 21,
+              "maximum": 108
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-G][#b]?[0-8]$"
+            }
+          ]
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2048
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        {
+          "enum": ["normal", "short", "accent", "mute", "tenuto"]
+        },
+        {
+          "$ref": "#/$defs/expression"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 6,
+      "items": false
+    },
+    "hit": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2048
+        },
+        {
+          "const": "x"
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2048
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        {
+          "enum": ["normal", "short", "accent", "mute", "tenuto"]
+        },
+        {
+          "$ref": "#/$defs/expression"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 6,
+      "items": false
+    },
+    "preset": {
+      "enum": [
+        "abyss",
+        "acid_line",
+        "ah_chorus",
+        "air_stream",
+        "amber",
+        "atlas_pad",
+        "aurora",
+        "bamboo_pop",
+        "banjo_bit",
+        "bass_round",
+        "bass_wire",
+        "beacon",
+        "bit_lead",
+        "bite",
+        "blue_neon",
+        "bowed_sub",
+        "brass_stab",
+        "breakers",
+        "call_signal",
+        "carillon",
+        "cathedral",
+        "chamber_air",
+        "chip_flute",
+        "choir",
+        "clockwork",
+        "coil",
+        "copper_slide",
+        "crosswind",
+        "crystal_eh",
+        "dawn_mist",
+        "double_pipe",
+        "drone_bag",
+        "drop_gate",
+        "dune_horn",
+        "echo_bowl",
+        "edge_sync",
+        "ee_duo",
+        "five_lights",
+        "fm_glass",
+        "fm_keys",
+        "foil",
+        "fret_scrape",
+        "frozen_viol",
+        "fuzz_cube",
+        "glass_organ",
+        "granite",
+        "hit_section",
+        "hollow_prayer",
+        "hush_bass",
+        "impact",
+        "init",
+        "inverse_metal",
+        "knot",
+        "lighthouse",
+        "long_bow",
+        "long_echo",
+        "low_tide",
+        "mellow_horns",
+        "mica",
+        "mist",
+        "morning_chime",
+        "night_ferry",
+        "night_whistle",
+        "northern_arc",
+        "old_copper",
+        "oo_cloud",
+        "ovation",
+        "paired_fifths",
+        "paper_harp",
+        "paper_lute",
+        "petal",
+        "piston",
+        "pixel_bell",
+        "poly_cloud",
+        "porcelain",
+        "pulse_diver",
+        "pulse_taiko",
+        "radio_mouth",
+        "radio_tines",
+        "rain_veil",
+        "ray",
+        "reed_dust",
+        "reed_laser",
+        "reed_snap",
+        "relay_click",
+        "relay_gate",
+        "ribbon",
+        "river_keys",
+        "robot_call",
+        "rotor",
+        "rubato",
+        "rubber",
+        "rubber_tom",
+        "salt_flute",
+        "saw_strings",
+        "shard",
+        "silver_string",
+        "sky_pipe",
+        "slow_sweep",
+        "snap_clav",
+        "soft_pluck",
+        "spark_grid",
+        "spiral",
+        "spirits",
+        "split_keys",
+        "star_map",
+        "stardust",
+        "sun_brass",
+        "sun_zither",
+        "sunbird",
+        "sunrise",
+        "synth_drum",
+        "thin_ice",
+        "toy_cabinet",
+        "tremolo",
+        "triplet_steps",
+        "two_floors",
+        "velour",
+        "velvet_ep",
+        "velvet_oh",
+        "water_drop",
+        "waterwheel",
+        "wax",
+        "wine_glass",
+        "wire_fret",
+        "wire_section",
+        "wire_thumb",
+        "worn_tape"
+      ]
+    },
+    "patch": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/preset"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preset": {
+              "$ref": "#/$defs/preset"
+            },
+            "osc": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/osc"
+              },
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "amp": {
+              "$ref": "#/$defs/adsr"
+            },
+            "env": {
+              "$ref": "#/$defs/adsr"
+            },
+            "filter": {
+              "$ref": "#/$defs/filter"
+            },
+            "lfo1": {
+              "$ref": "#/$defs/lfo"
+            },
+            "lfo2": {
+              "$ref": "#/$defs/lfo"
+            },
+            "unison": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            },
+            "detune": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "spread": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "noise": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "drive": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "chorus": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "glide_ms": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "macro1": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "macro2": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "routes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/route"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "morph": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "ring": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      ]
+    },
+    "osc": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wave": {
+          "enum": [
+            "sine",
+            "triangle",
+            "saw",
+            "pulse",
+            "bell",
+            "reed",
+            "hollow",
+            "formant",
+            "drawbar",
+            "arc",
+            "chime",
+            "nasal",
+            "fifth",
+            "spike",
+            "comb",
+            "octaves"
+          ]
+        },
+        "level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "semi": {
+          "type": "number",
+          "minimum": -36,
+          "maximum": 36
+        },
+        "cents": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "pulse": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.95
+        },
+        "phase": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "pan": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "wave_to": {
+          "enum": [
+            "sine",
+            "triangle",
+            "saw",
+            "pulse",
+            "bell",
+            "reed",
+            "hollow",
+            "formant",
+            "drawbar",
+            "arc",
+            "chime",
+            "nasal",
+            "fifth",
+            "spike",
+            "comb",
+            "octaves"
+          ]
+        }
+      },
+      "required": ["wave"]
+    },
+    "adsr": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attack": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "decay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "sustain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "release": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8
+        }
+      }
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": ["lp12", "lp24", "bp", "hp", "notch", "vowel"]
+        },
+        "cutoff": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 20000
+        },
+        "key": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "env": {
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "velocity": {
+          "type": "number",
+          "minimum": -4,
+          "maximum": 4
+        },
+        "resonance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.98
+        }
+      }
+    },
+    "lfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "enum": ["sine", "triangle", "saw", "square", "random"]
+        },
+        "hz": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 40
+        },
+        "beats": {
+          "anyOf": [
+            {
+              "const": 0
+            },
+            {
+              "type": "number",
+              "minimum": 0.03125,
+              "maximum": 64
+            }
+          ]
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "phase": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "enum": ["lfo1", "lfo2", "env", "amp", "velocity", "key", "random", "macro1", "macro2"]
+        },
+        "to": {
+          "enum": ["pitch", "cutoff", "resonance", "pulse", "level", "pan", "fm", "detune", "morph", "ring"]
+        },
+        "amount": {
+          "type": "number",
+          "minimum": -48,
+          "maximum": 48
+        }
+      },
+      "required": ["from", "to", "amount"]
+    },
+    "expression": {
+      "description": "Use a named preset, plain, or explicit note-relative curves. Per-note values replace the part expression. Allowed keys are listed per instrument by catalog.",
+      "oneOf": [
+        {
+          "enum": [
+            "plain",
+            "breathy",
+            "fall",
+            "flutter",
+            "hu",
+            "ma",
+            "nei",
+            "press",
+            "scoop",
+            "sha",
+            "shake",
+            "so",
+            "straight",
+            "swell",
+            "taper",
+            "vowels"
+          ]
+        },
+        {
+          "$ref": "#/$defs/gesture"
+        }
+      ]
+    },
+    "gesture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bend": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": -1200,
+                "maximum": 1200
+              }
+            ],
+            "items": false
+          }
+        },
+        "pressure": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              }
+            ],
+            "items": false
+          }
+        },
+        "breath": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            ],
+            "items": false
+          }
+        },
+        "vibrato": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cents": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "delay": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.95
+            },
+            "hz": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 12
+            }
+          },
+          "required": ["cents"]
+        },
+        "phones": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "enum": ["a", "e", "i", "o", "u", "m", "n", "s", "sh", "f", "h"]
+              }
+            ],
+            "items": false
+          }
+        }
+      },
+      "minProperties": 1
+    },
+    "percussionLimits": {
+      "not": {
+        "enum": [
+          "breathy",
+          "fall",
+          "flutter",
+          "hu",
+          "ma",
+          "nei",
+          "press",
+          "scoop",
+          "sha",
+          "shake",
+          "so",
+          "straight",
+          "vowels"
+        ]
+      },
+      "properties": {
+        "bend": false,
+        "vibrato": false,
+        "breath": false,
+        "phones": false
+      }
+    },
+    "instrumentLimits": {
+      "not": {
+        "enum": ["breathy", "flutter", "hu", "ma", "nei", "sha", "so", "vowels"]
+      },
+      "properties": {
+        "breath": false,
+        "phones": false
+      }
+    },
+    "windLimits": {
+      "not": {
+        "enum": ["hu", "ma", "nei", "sha", "so", "vowels"]
+      },
+      "properties": {
+        "phones": false
+      }
+    },
+    "insert": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "autopan"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.66
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 1
+            },
+            "rate_hz": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 20,
+              "default": 0.44
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "chorus"
+            },
+            "delay_ms": {
+              "type": "number",
+              "minimum": 6,
+              "maximum": 36,
+              "default": 15
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.66
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.36
+            },
+            "rate_hz": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 20,
+              "default": 0.44
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "compressor"
+            },
+            "attack_ms": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 200,
+              "default": 12
+            },
+            "makeup_db": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 18,
+              "default": 2
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 1
+            },
+            "ratio": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 4
+            },
+            "release_ms": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 500,
+              "default": 95
+            },
+            "threshold_db": {
+              "type": "number",
+              "minimum": -50,
+              "maximum": 0,
+              "default": -19
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "crusher"
+            },
+            "bits": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 16,
+              "default": 7
+            },
+            "hold": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64,
+              "default": 5
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.54
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "drive"
+            },
+            "drive_db": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 32,
+              "default": 12
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.65
+            },
+            "tone_hz": {
+              "type": "number",
+              "minimum": 400,
+              "maximum": 20000,
+              "default": 4800
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "eq"
+            },
+            "db": {
+              "type": "number",
+              "minimum": -18,
+              "maximum": 18,
+              "default": 4
+            },
+            "hz": {
+              "type": "number",
+              "minimum": 40,
+              "maximum": 18000,
+              "default": 1700
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 1
+            },
+            "q": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 8,
+              "default": 0.707
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "flanger"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.66
+            },
+            "feedback": {
+              "type": "number",
+              "minimum": -0.85,
+              "maximum": 0.85,
+              "default": 0.35
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.48
+            },
+            "rate_hz": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 20,
+              "default": 0.44
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "highpass"
+            },
+            "hz": {
+              "type": "number",
+              "minimum": 25,
+              "maximum": 16000,
+              "default": 135
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 1
+            },
+            "q": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 8,
+              "default": 0.707
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "lowpass"
+            },
+            "hz": {
+              "type": "number",
+              "minimum": 25,
+              "maximum": 20000,
+              "default": 3100
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 1
+            },
+            "q": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 8,
+              "default": 0.707
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "phaser"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.66
+            },
+            "feedback": {
+              "type": "number",
+              "minimum": -0.85,
+              "maximum": 0.85,
+              "default": 0.35
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.5
+            },
+            "rate_hz": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 20,
+              "default": 0.44
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "rotary"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.66
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.78
+            },
+            "rate_hz": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 12,
+              "default": 4.9
+            },
+            "split_hz": {
+              "type": "number",
+              "minimum": 200,
+              "maximum": 2400,
+              "default": 810
+            }
+          },
+          "required": ["type"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "tremolo"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.66
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 1
+            },
+            "rate_hz": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 20,
+              "default": 5.3
+            }
+          },
+          "required": ["type"]
+        }
+      ]
+    }
+  }
+}

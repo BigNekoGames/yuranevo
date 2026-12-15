@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="studio-key" content="__LOCAL_KEY__" />
+    <title>Yuranevo · Local Agent Composer</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="panels.css" />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" fill="currentColor" /></symbol>
+      <symbol id="stop" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+      </symbol>
+      <symbol id="undo" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6m-6-6h11q7 0 7 8" /></symbol>
+      <symbol id="redo" viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10q-7 0-7 8" /></symbol>
+      <symbol id="open" viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h8v3M3 19l3-8h16l-3 8Z" /></symbol>
+      <symbol id="save" viewBox="0 0 24 24"><path d="M4 14v6h16v-6M12 3v12m-5-5 5 5 5-5" /></symbol>
+      <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v9M7 5a9 9 0 1 0 10 0" /></symbol>
+      <symbol id="loop" viewBox="0 0 24 24"><path d="M4 11V6h15l-3-3m3 3-3 3m4 4v5H5l3 3m-3-3 3-3" /></symbol>
+    </svg>
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <span
+          >Yuranevo<small>LAC &nbsp; / &nbsp; <b id="version">LOCAL</b></small></span
+        >
+      </div>
+      <div class="group history">
+        <button id="back" class="icon" title="元に戻す (Ctrl+Z)" aria-label="元に戻す">
+          <svg><use href="#undo" /></svg>
+        </button>
+        <button id="forward" class="icon" title="やり直す (Ctrl+Shift+Z)" aria-label="やり直す">
+          <svg><use href="#redo" /></svg>
+        </button>
+      </div>
+      <div class="group tools">
+        <button id="language" type="button" lang="en">English</button>
+        <button id="new">新規</button>
+        <button id="compose" class="accent">自動作曲</button>
+        <select id="examples" aria-label="サンプル曲">
+          <option value="">サンプル曲</option>
+        </select>
+        <button id="load" title="JSON 楽譜、作曲指示、MIDI を開く">
+          <svg><use href="#open" /></svg>開く
+        </button>
+        <input id="file" type="file" accept=".json,.mid,.midi,application/json,audio/midi" hidden />
+        <button id="saveScore" title="楽譜を JSON で保存">
+          <svg><use href="#save" /></svg>保存
+        </button>
+        <select id="export" aria-label="書き出し">
+          <option value="">書き出し ↓</option>
+          <option value="render">WAV・24 bit</option>
+          <option value="midi">MIDI</option>
+          <option value="midi_bends">MIDI・音程変化付き</option>
+          <option value="stems">全パート ZIP</option>
+          <option value="arrange">展開済み JSON</option>
+        </select>
+        <button id="close" class="icon" title="Yuranevo を終了" aria-label="Yuranevo を終了">
+          <svg><use href="#power" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="transport panel" aria-label="再生と曲の設定">
+        <div class="song">
+          <label for="title">PROJECT</label><input id="title" aria-label="曲名" maxlength="100" />
+        </div>
+        <div class="buttons">
+          <button id="listen" class="primary icon" aria-label="再生" title="再生 / 停止 (Space)">
+            <svg><use href="#play" /></svg>
+          </button>
+          <button class="icon" id="repeat" title="つなぎ目のないループ" aria-label="ループ">
+            <svg><use href="#loop" /></svg>
+          </button>
+        </div>
+        <button class="icon" id="settings" title="曲の設定" aria-label="曲の設定">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h1m4 0h11" />
+            <circle cx="10" cy="6" r="2" />
+            <circle cx="16" cy="12" r="2" />
+            <circle cx="7" cy="18" r="2" />
+          </svg>
+        </button>
+        <label>BPM<input id="bpm" type="number" min="30" max="300" step="1" /></label>
+        <label>拍数<input id="beats" type="number" min=".25" max="2048" step=".25" /></label>
+        <div class="overview">
+          <canvas id="map" aria-label="全体の楽譜・クリックで移動"></canvas><i id="marker"></i>
+        </div>
+        <div class="clock"><strong id="time">0:00.0</strong><span id="length"> / 0:00.0</span></div>
+      </section>
+
+      <section class="work">
+        <aside class="panel">
+          <div class="head">
+            <h2>パート <small id="partCount"></small></h2>
+            <button id="add" class="plain" title="新しいパートを追加">＋ 追加</button>
+          </div>
+          <div id="parts"></div>
+          <div class="asideFooter">
+            <button id="duplicate">複製</button><button id="remove">削除</button
+            ><button id="unmute">全音を戻す</button>
+          </div>
+        </aside>
+
+        <section class="panel workspace">
+          <div class="bar">
+            <nav aria-label="編集する内容">
+              <button data-tab="notes">ピアノロール</button>
+              <button data-tab="sound">音づくり</button>
+              <button data-tab="fx">エフェクト</button>
+              <button data-tab="motion">音の変化</button>
+              <button data-tab="json">JSON</button>
+            </nav>
+            <div class="quickTools">
+              <button id="browse" class="accent">音色を探す</button>
+              <button id="guide" class="plain">使い方 <span>?</span></button>
+            </div>
+          </div>
+          <div class="partSettings" id="partSettings">
+            <label>パート名<input id="partId" maxlength="32" /></label>
+            <label>音色<select id="sound"></select></label>
+            <label>演奏<select id="pattern"></select></label>
+            <label id="register">オクターブ<input id="octave" type="number" min="1" max="6" /></label>
+            <div id="mixer"></div>
+          </div>
+          <div id="notesTab" class="tab">
+            <div class="rollOptions">
+              <label id="chordLabel"
+                >コード <input id="chords" placeholder="0 Am | 4 F | 8 C | 12 G"
+              /></label>
+              <label
+                >グリッド<select id="grid">
+                  <option value="1">1/4</option>
+                  <option value=".5" selected>1/8</option>
+                  <option value=".25">1/16</option>
+                  <option value=".3333333333333333">1/8T</option>
+                  <option value=".125">1/32</option>
+                </select></label
+              >
+              <button id="partGesture" title="選択パートの標準の表現">パート表現</button>
+              <button id="zoomOut" title="縮小">−</button><button id="zoomIn" title="拡大">＋</button>
+            </div>
+            <div id="rollScroll" tabindex="0" aria-label="音符をクリックして追加・移動・長さを編集">
+              <div id="rollSpace">
+                <canvas id="roll"></canvas>
+                <div id="cursor"></div>
+              </div>
+            </div>
+            <div id="eventBar"></div>
+          </div>
+          <div id="soundTab" class="tab" hidden></div>
+          <div id="fxTab" class="tab" hidden></div>
+          <div id="motionTab" class="tab" hidden></div>
+          <div id="jsonTab" class="tab" hidden>
+            <div class="jsonBar">
+              <span>UTF-8 · Score v1</span><button id="apply" class="primary">検証して反映</button
+              ><button id="revert">変更を破棄</button>
+            </div>
+            <textarea aria-label="楽譜 JSON" id="json" spellcheck="false"></textarea>
+          </div>
+        </section>
+      </section>
+      <section class="keyboard panel" aria-label="試奏">
+        <div class="keyPanel">
+          <span>試奏 <small id="keyName"></small></span>
+          <div class="group">
+            <button id="down" title="1オクターブ下げる">−</button><span id="registerName"></span
+            ><button id="up" title="1オクターブ上げる">＋</button>
+          </div>
+        </div>
+        <div id="keys"></div>
+        <div class="step">
+          <button id="record" title="鍵盤を押すごとに音符を1つ入力">● ステップ入力</button
+          ><small id="position"></small>
+        </div>
+      </section>
+      <footer>
+        <div id="status" role="status">音源を準備中…</div>
+        <div id="quality"></div>
+      </footer>
+    </main>
+    <dialog id="preferences">
+      <form id="editSettings">
+        <h2>曲の設定</h2>
+        <div class="config">
+          <label>シード<input id="seed" type="number" min="0" max="4294967295" step="1" required /></label>
+          <label
+            >サンプルレート<select id="sampleRate">
+              <option value="44100">44.1 kHz</option>
+              <option value="48000">48 kHz</option>
+              <option value="96000">96 kHz</option>
+            </select></label
+          >
+          <label
+            >スウィング（0〜1）<input id="swing" type="number" min="0" max="1" step=".01" required
+          /></label>
+          <label
+            >タイミングの揺れ（ms）<input id="jitter" type="number" min="0" max="40" step=".1" required
+          /></label>
+          <label
+            >基準 A4（Hz）<input id="tuning" type="number" min="390" max="490" step=".1" required
+          /></label>
+          <label>音律<select id="temperament"></select></label
+          ><label>音律の主音<select id="tuningRoot"></select></label>
+          <label>余韻（秒）<input id="tail" type="number" min="0" max="10" step="any" required /></label>
+          <label
+            >尺合わせ<select id="fitMode">
+              <option value="">テンポを維持</option>
+              <option value="seconds">秒数を指定</option>
+              <option value="frames">映像に合わせる</option>
+            </select></label
+          >
+          <label id="durationField" hidden
+            >全体の秒数<input type="number" id="fitSeconds" min=".01" max="600" step="any"
+          /></label>
+          <label id="framesField" hidden
+            >映像フレーム数<input type="number" id="videoFrames" min="1" max="144000" step="1"
+          /></label>
+          <label id="fpsField" hidden
+            >フレームレート<select id="videoFPS">
+              <option>24</option>
+              <option>25</option>
+              <option>30</option>
+              <option>50</option>
+              <option>60</option>
+              <option>120</option>
+              <option value="24000/1001">23.976</option>
+              <option value="30000/1001">29.97</option>
+              <option value="60000/1001">59.94</option>
+            </select></label
+          >
+        </div>
+        <p>尺合わせは余韻を含む長さに合わせてテンポを変えます。ループの余韻は次の周回に持ち越します。</p>
+        <p class="timingError" id="fitError" role="alert"></p>
+        <div class="configActions">
+          <button type="button" id="cancelSettings">キャンセル</button
+          ><button type="submit" class="primary">適用</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="help">
+      <form method="dialog"><button class="plain">閉じる ×</button></form>
+      <h2>はじめの一曲</h2>
+      <p>
+        ▶
+        またはスペースキーで再生。初回と編集後は、合成が終わるまで少し待ちます。上のタイムラインをクリックすると途中から聴けます。
+      </p>
+      <h3>音を変える</h3>
+      <p>
+        左でパートを選び、音色を切り替えます。M は消音、S はそのパートだけの試聴です。M と S
+        は書き出しに影響しません。下の鍵盤やパソコンの A W S E D F … で試奏できます。
+      </p>
+      <h3>メロディーと伴奏</h3>
+      <p>
+        空いたマスをクリックして音を追加。ドラッグで移動、右端で長さを変更、右クリックまたは Delete
+        で削除。上の目盛りを押すと入力位置を移せます。自動伴奏は「音符に展開」すると編集できます。
+      </p>
+      <p>コード欄は「開始拍 コード名」を | で区切ります。例　0 Am7 | 4 Dm7 | 8 G7 | 12 Cmaj7</p>
+      <h3>シンセと保存</h3>
+      <p>
+        「音づくり」でプリセットを選び、「音の変化」で時間に沿って調整します。つまみを変えたら鍵盤で試奏。作業を残すには「保存」で
+        JSON をダウンロードしてください。終了すると保存していない編集は消えます。
+      </p>
+    </dialog>
+    <dialog id="libraryPanel" class="workDialog" aria-labelledby="libraryTitle"></dialog>
+    <dialog id="composePanel" class="workDialog" aria-labelledby="composeTitle"></dialog>
+    <dialog id="expressionPanel" class="workDialog" aria-labelledby="expressionTitle"></dialog>
+    <script type="module" src="studio.js"></script>
+  </body>
+</html>

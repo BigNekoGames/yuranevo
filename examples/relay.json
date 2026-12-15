@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "title": "Pocket Relay",
+  "bpm": 128,
+  "beats": 16,
+  "loop": true,
+  "seed": 2307,
+  "chords": [
+    [0,"Am7"], [4,"Fmaj7"], [8,"Cadd9"], [12,"Gsus4"], [14,"G"]
+  ],
+  "parts": [
+    {
+      "id": "pluck",
+      "instrument": "synth",
+      "patch": {"preset":"clockwork","chorus":0.14},
+      "gain_db": -0.4,
+      "pattern": "arp",
+      "octave": 4,
+      "delay": 0.19,
+      "pan": 0.23,
+      "room": 0.16,
+      "automation": {
+        "macro1": [
+          [0,0.15], [7.5,0.8], [11,0.56], [16,0.15]
+        ]
+      }
+    },
+    {
+      "id": "call",
+      "instrument": "synth",
+      "patch": {
+        "preset": "bit_lead",
+        "filter": {"cutoff":4600},
+        "amp": {"release":0.115}
+      },
+      "room": 0.17,
+      "delay": 0.14,
+      "pan": -0.17,
+      "gain_db": -4.4,
+      "notes": [
+        [0,"E5",0.42,0.81,"accent"], [0.75,"C5",0.22,0.53], [1,"A4",0.41,0.84], [1.75,"E5",0.16,0.65],
+        [2,"G5",0.53,0.74], [2.75,"E5",0.45,0.67], [3.5,"C5",0.34,0.72], [4,"A4",0.78,0.79],
+        [5,"C5",0.38,0.73], [5.5,"E5",0.39,0.64], [6,"F5",0.46,0.79], [6.75,"C5",0.33,0.66],
+        [7.5,"A4",0.29,0.61], [8,"G4",0.39,0.81], [8.75,"C5",0.21,0.51], [9,"E5",0.53,0.76],
+        [9.75,"G5",0.2,0.54], [10,"A5",0.44,0.77], [10.75,"G5",0.51,0.69], [11.5,"E5",0.32,0.61],
+        [12,"D5",0.8,0.79], [13,"C5",0.49,0.72], [13.75,"D5",0.22,0.64], [14,"B4",0.42,0.75],
+        [14.5,"G4",0.38,0.52], [15,"B4",0.36,0.62], [15.5,"D5",0.35,0.71]
+      ]
+    },
+    {
+      "id": "pulse",
+      "instrument": "synth",
+      "patch": {
+        "preset": "bass_wire",
+        "drive": 0.36,
+        "glide_ms": 14,
+        "filter": {"resonance":0.39}
+      },
+      "octave": 2,
+      "pattern": "ostinato",
+      "gain_db": 0.1,
+      "room": 0.03,
+      "automation": {
+        "cutoff": [
+          [0,260], [4,810], [8,295], [12,1130], [16,260]
+        ]
+      }
+    },
+    {"id":"body","instrument":"sub","pattern":"root","octave":1,"gain_db":-9.5,"room":0},
+    {"id":"kick","instrument":"kick","pattern":"four","room":0,"gain_db":-5.7},
+    {"id":"beat","instrument":"snare","pattern":"backbeat","room":0.16,"gain_db":-7,"pan":0.09},
+    {
+      "id": "metal",
+      "instrument": "hat",
+      "pattern": "eighths",
+      "velocity": 1.27,
+      "gain_db": 0.2,
+      "room": 0.08,
+      "pan": -0.38
+    },
+    {"id":"tick","instrument":"rim","pattern":"clave","gain_db":-8.5,"room":0.11,"pan":0.54}
+  ]
+}

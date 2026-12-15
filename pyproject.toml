@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yuranevo"
+version = "0.2.0"
+description = "Python client for the local Yuranevo composition and synthesis engine"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "docs/python.en.md"
+dependencies = []
+
+[tool.setuptools]
+packages = ["yuranevo"]

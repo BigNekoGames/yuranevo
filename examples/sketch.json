@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "title": "Four steps",
+  "bpm": 112,
+  "beats": 8,
+  "seed": 32,
+  "chords": [
+    [0,"Fmaj7"], [4,"Cadd9"]
+  ],
+  "parts": [
+    {
+      "id": "tune",
+      "instrument": "vibes",
+      "notes": [
+        [0,"A4",1,0.74], [1,"C5",0.5,0.68], [1.5,"E5",1.5,0.83], [3.5,"D5",0.5,0.63],
+        [4,"G4",1.4,0.71], [5.5,"E4",0.5,0.55], [6,"C5",2,0.8]
+      ]
+    },
+    {"id":"keys","instrument":"felt","pattern":"arp","octave":3,"pan":-0.3,"gain_db":-5},
+    {"id":"low","instrument":"upright","pattern":"root","gain_db":-3}
+  ]
+}

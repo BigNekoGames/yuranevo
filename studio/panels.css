@@ -1,0 +1,343 @@
+:root {
+  --soft: #a6b4c3;
+}
+button.accent {
+  color: var(--mint);
+  border-color: #466a60;
+  background: #1c332e;
+}
+button.accent:hover {
+  background: #27473f;
+}
+.panelHead,
+.panelFoot,
+.chips,
+.gestureActions,
+.expressionTop,
+.quickTools {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.panelHead,
+.panelFoot {
+  justify-content: space-between;
+}
+.panelHead {
+  margin-bottom: 16px;
+}
+.panelHead .eyebrow {
+  color: var(--mint);
+  font: 600 11px var(--mono);
+  letter-spacing: 0.14em;
+}
+.panelHead h2 {
+  margin-top: 5px;
+}
+.panelFoot {
+  position: sticky;
+  bottom: -1px;
+  padding: 14px 0 1px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  flex-wrap: wrap;
+}
+.workDialog {
+  width: 752px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 22px 24px;
+  box-shadow: 0 22px 80px #0007;
+}
+.workDialog .quiet,
+.workDialog .dialogError {
+  font-size: 12px;
+  color: var(--soft);
+  line-height: 1.55;
+  margin: 9px 0;
+}
+.dialogError:not(:empty) {
+  color: #ffd3ad;
+  overflow-wrap: anywhere;
+}
+.workDialog audio {
+  width: 100%;
+  height: 38px;
+}
+#libraryPanel {
+  width: 855px;
+}
+.soundFilters {
+  display: grid;
+  grid-template-columns: minmax(140px, 2fr) 1fr 1fr max-content;
+  gap: 9px;
+  align-items: center;
+}
+.soundFilters > *,
+.composeGrid > *,
+.composeGrid :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.soundFilters small {
+  font-family: var(--mono);
+  text-align: center;
+  color: var(--mint);
+}
+.soundResults {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+  height: clamp(130px, 46dvh, 450px);
+  overflow: auto;
+  padding: 4px 7px 4px 1px;
+}
+.soundResults .voiceChoice {
+  display: grid;
+  justify-content: stretch;
+  grid-template-columns: auto max-content;
+  grid-template-rows: 24px 17px;
+  white-space: normal;
+  column-gap: 5px;
+  row-gap: 1px;
+  align-items: center;
+  height: auto;
+  min-height: 64px;
+  border: 1px solid #39434d;
+  padding: 9px 13px;
+  background: #222a32;
+  text-align: left;
+}
+.voiceChoice strong {
+  grid-column: 1/-1;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.voiceChoice span {
+  font-size: 10px;
+  color: var(--soft);
+  text-align: right;
+}
+.voiceChoice small {
+  font: 12px var(--mono);
+  color: #a6b9cd;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.soundResults .voiceChoice:hover {
+  border-color: #82939f;
+  background: #303943;
+}
+.soundResults .voiceChoice[aria-pressed='true'],
+.chips .selected {
+  border-color: var(--mint);
+  background: #213e36;
+  color: var(--mint);
+}
+.soundResults .voiceChoice[aria-pressed='true'] small {
+  color: #bbe4d8;
+}
+.composeGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 13px 14px;
+  margin: 18px 0;
+}
+.composeGrid input[type='checkbox'] {
+  width: 22px;
+  accent-color: var(--mint);
+  margin: 2px 0;
+}
+#composePanel .panelFoot button:nth-last-child(2) {
+  margin-left: auto;
+}
+.chips,
+.gestureActions,
+.expressionTop {
+  flex-wrap: wrap;
+}
+.chips {
+  margin: 12px 0 14px;
+}
+.chips button {
+  flex: 1;
+  min-width: 80px;
+}
+#gesturePreset {
+  min-width: 196px;
+}
+.gestureBody {
+  background: #151b20;
+  padding: 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+}
+.gestureGraph {
+  width: 100%;
+  height: 155px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.pointRows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.pointRow {
+  display: flex;
+  gap: 5px;
+  align-items: end;
+  min-width: 0;
+}
+.pointRow label {
+  min-width: 0;
+  flex: 1;
+}
+.pointRow :is(input, select) {
+  min-width: 0;
+  width: 100%;
+}
+.pointRow button {
+  width: 28px;
+}
+.gestureActions {
+  margin-top: 15px;
+}
+#fxTab {
+  padding: 14px 16px;
+}
+#fxTab .rack {
+  margin: 12px 0;
+}
+#fxTab .sectionTitle h3 {
+  margin-right: auto;
+}
+#fxTab .controls {
+  grid-template-columns: repeat(auto-fit, minmax(137px, 1fr));
+}
+#fxTab .helper {
+  font-size: 12px;
+}
+#partGesture {
+  padding-inline: 10px;
+}
+#partGesture.active {
+  background: #26453a;
+  color: var(--mint);
+}
+#notesTab #eventBar label input {
+  width: 65px;
+}
+@media (min-width: 1191px) {
+  .strip:not(.route) {
+    grid-template-columns: 89px 89px repeat(6, minmax(64px, 1fr)) 32px;
+  }
+}
+@media (max-width: 1120px) {
+  header {
+    gap: 12px;
+    padding-inline: 14px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  #examples {
+    width: 106px;
+  }
+  .quickTools {
+    gap: 3px;
+  }
+  #guide {
+    font-size: 0;
+    width: 29px;
+    padding: 1px;
+  }
+  #guide span {
+    font-size: 13px;
+  }
+}
+@media (max-width: 960px) {
+  .workspace .bar {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .workspace nav {
+    overflow-x: auto;
+    min-width: 0;
+  }
+  .workspace nav button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 700px) {
+  .workDialog {
+    padding: 15px;
+  }
+  .soundResults,
+  .pointRows,
+  .composeGrid,
+  .soundFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .soundResults .voiceChoice {
+    padding: 7px 9px;
+  }
+  .soundFilters #soundQuery {
+    grid-column: 1/-1;
+  }
+  .soundFilters small {
+    display: none;
+  }
+  .voiceChoice span {
+    display: none;
+  }
+  .voiceChoice small {
+    grid-column: 1/-1;
+  }
+  #eventBar,
+  .chips {
+    gap: 6px;
+  }
+  #guide {
+    display: none;
+  }
+  .workspace .bar {
+    overflow-x: auto;
+  }
+  .quickTools {
+    flex-shrink: 0;
+  }
+  .rollOptions {
+    flex-wrap: wrap;
+  }
+  #chordLabel {
+    flex-basis: 100%;
+  }
+  #fxTab .sectionTitle {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 420px) {
+  .composeGrid,
+  .pointRows {
+    grid-template-columns: 1fr;
+  }
+  .voiceChoice strong {
+    font-size: 12px;
+  }
+  .gestureGraph {
+    height: 110px;
+  }
+}
+.timingError:not(:empty) {
+  color: #ffb298;
+  overflow-wrap: anywhere;
+}
+#editSettings {
+  float: none;
+}

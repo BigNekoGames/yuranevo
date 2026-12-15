@@ -1,0 +1,117 @@
+"""Exercise the optional UI server through a temporary loopback socket."""
+
+import http.client
+import importlib.util
+import io
+import json
+import threading
+import unittest
+import wave
+import zipfile
+
+from common import ROOT, song
+
+spec = importlib.util.spec_from_file_location("local_studio", ROOT / "studio" / "studio.py")
+studio = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(studio)
+
+
+class Studio(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = studio.Studio()
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.thread.join(5)
+        cls.server.server_close()
+
+    def exchange(self, path, payload=None, headers=None, expected=200):
+        client = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=10)
+        self.addCleanup(client.close)
+        head = {
+            "Content-Type": "application/json",
+            "X-Studio-Key": self.server.key,
+            "Origin": self.server.origin,
+        }
+        head.update(headers or {})
+        data = (
+            payload
+            if isinstance(payload, bytes)
+            else json.dumps(payload).encode()
+            if payload is not None
+            else None
+        )
+        client.request("POST" if data else "GET", path, body=data, headers=head)
+        response = client.getresponse()
+        self.assertEqual(response.status, expected)
+        return response.read()
+
+    def test_assets_and_library(self):
+        page = self.exchange("/")
+        self.assertIn(self.server.key.encode(), page)
+        self.assertNotIn(b"__LOCAL_KEY__", page)
+        for url in studio.ASSETS:
+            self.assertTrue(self.exchange(url))
+        library = json.loads(self.exchange("/api/library"))
+        self.assertIn("sketch", library["examples"])
+        self.assertIn("choir", library["catalog"]["synth"]["presets"])
+
+    def test_bilingual_editor_assets(self):
+        page = self.exchange("/").decode()
+        self.assertIn("Yuranevo", page)
+        self.assertIn('id="language"', page)
+        catalog = self.exchange("/i18n.js").decode()
+        for key in ("Piano roll", "Effects", "Automation", "Browse sounds", "Save", "Export"):
+            self.assertIn(json.dumps(key), catalog)
+        self.assertIn("bindLanguage", self.exchange("/studio.js").decode())
+
+    def test_only_local_studio_and_known_routes(self):
+        self.exchange("/../README.md", expected=404)
+        self.exchange("/", headers={"Host": "wrong.invalid"}, expected=403)
+        self.exchange("/api/validate", song(), {"Origin": "null"}, 403)
+        self.exchange("/api/validate", song(), {"X-Studio-Key": ""}, 403)
+        self.exchange("/api/delete", song(), expected=404)
+        bad = json.loads(self.exchange("/api/arrange", song(bpm=0), expected=422))
+        self.assertEqual(bad["error"]["path"], "/bpm")
+
+    def test_play_and_export(self):
+        result = json.loads(self.exchange("/api/arrange", song()))
+        self.assertEqual(result["events"], 2)
+        audio = self.exchange("/api/render", song())
+        with wave.open(io.BytesIO(audio)) as f:
+            self.assertEqual((f.getsampwidth(), f.getnchannels(), f.getnframes()), (3, 2, 60000))
+        self.assertTrue(self.exchange("/api/midi", song()).startswith(b"MThd"))
+        self.exchange("/api/key", song(), expected=422)
+        note = song()
+        note["parts"][0]["notes"].pop()
+        self.assertTrue(self.exchange("/api/key", note).startswith(b"RIFF"))
+        with zipfile.ZipFile(io.BytesIO(self.exchange("/api/stems", song()))) as outputs:
+            self.assertEqual(outputs.read("mix.wav"), audio)
+            self.assertEqual(json.loads(outputs.read("score.json")), song())
+            self.assertIn("parts/01_tune.wav", outputs.namelist())
+
+    def test_compose_and_midi_input(self):
+        reply = json.loads(self.exchange("/api/compose", {"version": 1, "style": "sand", "bars": 2}))
+        self.assertEqual(reply["beats"], 7)
+        source = reply["score"]
+        source["parts"][0]["expression"] = "shake"
+        midi = self.exchange("/api/midi_bends", source)
+        self.assertTrue(midi.startswith(b"MThd"))
+        self.exchange("/api/import", midi, expected=403)
+        headers = {"Content-Type": "audio/midi"}
+        self.exchange("/api/compose", midi, headers, 403)
+        result = json.loads(self.exchange("/api/import", midi, headers))
+        self.assertEqual(result["events"], reply["events"])
+        self.assertEqual(result["midi"]["skipped_notes"], 0)
+        self.assertEqual(result["midi"]["format"], 1)
+        self.exchange("/api/import", b"Bad input", headers, 422)
+
+    def test_timing(self):
+        reply = json.loads(self.exchange("/api/fit", {"score": song(), "frames": 48, "fps": 24}))
+        self.assertEqual(reply["frames"], 96000)
+        for bad in [[], {"score": song(), "out": "bad"}, {"score": song(), "seconds": "-o"}]:
+            self.exchange("/api/fit", bad, expected=422)
