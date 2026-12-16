@@ -35,6 +35,9 @@ struct Brief {
     std::string form, title, scale;
     bool classic = false, previous = false;
     bool modern() const { return !classic && !previous; }
+    std::map<std::string, std::vector<int>> grid;
+    std::string method = "sectional";
+    bool live = false;
     std::string ending = "resolve";
     int band = 0;
     uint32_t melody_seed, harmony_seed, rhythm_seed, arrangement_seed;
@@ -70,7 +73,9 @@ void texture(const Brief& b, int bar, double energy, std::string& chords, std::s
 Arr roles();
 Arr arrangements();
 Obj track(const Sound& s, const char* id, double gain, double pan, double room);
+void write_dialogue(const Brief& b, const Changes& changes, Arr& parts, Obj& info);
 void orchestrate(const Brief& b, const Changes& changes, Arr& parts, Obj& info);
+Arr idiomatic_harmony(const Brief& b);
 Arr harmony(const Brief& b);
 Arr develop(const Brief& b, const Changes& changes);
 } // namespace lac::writer

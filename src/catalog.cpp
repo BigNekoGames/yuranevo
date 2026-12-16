@@ -77,6 +77,15 @@ const std::vector<Instrument>& instruments() {
 const std::vector<Pattern>& patterns() {
     static const std::vector<Pattern> all = {
         {"hold", "harmony", "Sustained, close voice-led chords"},
+        {"shuffle", "harmony", "Swung eighth chords"},
+        {"chops", "harmony", "Short sixteenth-note cuts"},
+        {"skank", "harmony", "Clipped offbeat chords"},
+        {"partido", "harmony", "Syncopated two-bar guitar"},
+        {"montuno", "harmony", "Alternating two-bar piano accents"},
+        {"tresillo", "harmony", "Three plus three plus two eighths"},
+        {"jig_step", "harmony", "Two dotted quarter pulses in 6/8"},
+        {"rasgueo", "harmony", "Rolled chords with a rapid upstroke"},
+        {"interlock", "harmony", "Interlocking offbeat guitar"},
         {"comp", "harmony", "Syncopated piano stabs, four beats"},
         {"bossa", "harmony", "Anticipated chord rhythm, eight beats"},
         {"waltz", "harmony", "Beats two and three, three beats"},

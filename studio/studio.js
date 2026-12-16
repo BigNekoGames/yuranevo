@@ -625,6 +625,8 @@ function bind() {
   $('settings').onclick = () => {
     $('seed').value = score.seed ?? 1;
     $('sampleRate').value = expanded.sample_rate;
+    $('performance').value = score.performance || 'classic';
+    $('performance').disabled = !bank.composer.performances;
     $('swing').value = score.swing ?? 0;
     $('jitter').value = score.humanize_ms ?? 0;
     $('tuning').value = score.a4 ?? 440;
@@ -656,6 +658,8 @@ function bind() {
     }
     const next = snapshot();
     const s = next.score;
+    if ($('performance').value === 'live') s.performance = 'live';
+    else delete s.performance;
     applyTuning(s);
     Object.assign(s, {
       seed: +$('seed').value,

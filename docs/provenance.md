@@ -4,6 +4,12 @@
 
 Copyright (c) 2026 Big Neko Games
 
+## v0.6.0
+
+スタイルの進行・発音位置・奏法、作例 Crossing at Four、共鳴処理は本プロジェクト用に作成しました。追加サンプル、モデル、外部音源、依存パッケージはありません。ジャンル名は選曲の手掛かりです。第三者の楽曲、楽譜、録音、解説文を取り込んでいません。
+
+The style tables, articulation rules, Crossing at Four and waveguide code were written for this project. No new dependencies, recordings, datasets or model weights are required.
+
 ## 収録物
 
 | 対象 | 制作方法 |

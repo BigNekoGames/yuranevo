@@ -1,5 +1,19 @@
 // Only UI literals are translated. Score data and instrument IDs never pass through this table.
 const translations = {
+  "スタイル検索": "Find a style",
+  "楽器名・スタイル名・ID": "Instrument ID or style",
+  "作曲法": "Composition method",
+  "区間ごとの展開": "Sectional",
+  "ゼクエンツ（反復進行）": "Sequence",
+  "反復リフ": "Ostinato",
+  "主題と変奏": "Theme and variations",
+  "追奏": "Canon",
+  "掛け合い": "Call and response",
+  "音を足して展開": "Additive",
+  "通作": "Through-composed",
+  "演奏音源": "Performance",
+  "従来音源": "Classic",
+  "共鳴音源": "Live resonance",
   "部分編集": "Revise",
   "元に戻す (Ctrl+Z)": "Undo (Ctrl+Z)",
   "元に戻す": "Undo",
@@ -497,6 +511,8 @@ export function bindLanguage(refresh) {
 }
 
 const names = {
+  dnb: 'Drum and bass', edm: 'EDM', idm: 'IDM', jpop: 'J-pop', uk_garage: 'UK garage',
+  swing_musette: 'Manouche jazz', gagaku: 'Gagaku-inspired', gamelan: 'Gamelan-inspired',
   vibes: 'Vibraphone', tines: 'Electric piano', felt: 'Felt piano', nylon: 'Nylon guitar',
   upright: 'Upright bass', synth: 'Synthesizer', eq: 'Parametric EQ', highpass: 'High-pass',
   lowpass: 'Low-pass', drive: 'Overdrive', crush: 'Bitcrusher', hat: 'Hi-hat', vox_air: 'Air voice'

@@ -1,5 +1,6 @@
 #include "library.hpp"
 #include "resonance.hpp"
+#include "waveguide.hpp"
 
 namespace lac {
 namespace {
@@ -63,6 +64,8 @@ class Orchestra final : public Voice {
     Coeff cutoff;
     double attack, initial, excitation, level_drift = 1., drift = 0, grain = 0;
     bool tremolo, hardanger, muted;
+    Waveguide resonator;
+    double flow = 1., lip_state = 0., air_level = 0.;
 
     double weight(int h) const {
         double f = freq * h;
@@ -177,6 +180,20 @@ class Orchestra final : public Voice {
         } else
             level_drift =
                 1. + .032 * sin_cycles(1.13 * time + initial) + .014 * sin_cycles(3.32 * time);
+        if (resonator.active()) {
+            resonator.tune(pitch);
+            // Faster pressure rise on accented notes, a gentler release
+            // just before the gate, and a second colour ramp for brass.
+            double relax = smooth((gate - age) / (.084 * rate));
+            flow = (.68 + .32 * strength) * (.81 + .19 * relax);
+            air_level = .12 + .78 * (1. - strength) + .32 * (1. - relax);
+            if (spec.source == Lip)
+                color *= (.48 + .57 * smooth(time / (.19 - .085 * velocity))) * flow;
+            else if (spec.source == Bow)
+                color *= (.86 + .16 * strength) * flow;
+            else
+                color *= flow;
+        }
         cutoff = Coeff::make(std::max(color, 1.34 * freq * pitch), 1.37, rate);
     }
 
@@ -185,6 +202,8 @@ class Orchestra final : public Voice {
         : Voice(t), spec(sections[t.part.sound->variant]), modes(rate), initial(rng.bipolar()),
           excitation(1) {
         std::string_view name = spec.sound.name;
+        if (t.score.live)
+            resonator.start(rate, freq, spec.source == Bow ? .099 : spec.source == Lip ? .042 : .028);
         tremolo = name == "tremolo_strings";
         hardanger = name == "hardanger";
         muted = name == "muted_trumpet";
@@ -232,6 +251,26 @@ class Orchestra final : public Voice {
             double flutter = (spec.source == Bow ? .36 : spec.source == Single ? .27 : .09) * grain;
             double bloom = spec.source == Lip ? .13 * std::exp(-double(age) / (.12 * rate)) : 0.;
             wave = wave * ((1. - .4 * air) * (level_drift + flutter + bloom));
+            if (resonator.active()) {
+                // The bridge is driven by bow grain. In a pipe, input air
+                // also excites the bore; a lip transient opens with pressure.
+                double input = .5 * (wave.l + wave.r);
+                if (spec.source == Bow) {
+                    double ring = resonator.tick(input + .34 * grain);
+                    wave = wave * .81 + Frame{.38, .32} * ring;
+                    noise *= .58 + air_level;
+                } else {
+                    double force = input + noise * (.62 + air_level);
+                    if (spec.source == Lip) {
+                        lip_state += (force - lip_state) * std::min(.95, 9500. / rate);
+                        force = .7 * force + .3 * lip_state;
+                    }
+                    double bore = resonator.tick(force);
+                    wave = wave * (spec.source == Lip ? .69 : .78) + Frame{.45, .46} * bore;
+                    noise *= .49 + 1.25 * air_level + air;
+                }
+                g *= flow;
+            }
             out[i] += Frame{wave.l + noise, wave.r + noise} * (g * level * pressure());
         }
     }

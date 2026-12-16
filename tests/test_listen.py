@@ -14,7 +14,7 @@ spec.loader.exec_module(listen)
 class Listening(Case):
     def test_compare_styles_by_bar(self):
         outputs = list(listen.style_examples(self.cli("catalog")))
-        self.assertEqual(len(outputs), 16)
+        self.assertEqual(len(outputs), 128)
         template = outputs[0][0]
         meters = set()
         for brief, score, meter, description in outputs:
@@ -25,7 +25,7 @@ class Listening(Case):
                 numerator, denominator = map(int, meter.split("/"))
                 self.assertEqual(score["beats"], brief["bars"] * numerator * 4 / denominator)
                 meters.add(meter)
-        self.assertEqual(meters, {"3/4", "4/4", "5/4", "7/8"})
+        self.assertEqual(meters, {"3/4", "4/4", "5/4", "7/8", "6/8"})
 
     def test_offline_downloads_match_files_and_escape_titles(self):
         row = {

@@ -27,10 +27,17 @@ void plan(Brief& b) {
         throw Error("generator", "/generator", "Choose develop, develop03 or classic");
     b.classic = mode == "classic";
     b.previous = mode == "develop03";
+    b.live = b.modern() && b.style.idiomatic;
+    if (f.has("performance")) {
+        auto performance = f.str("performance");
+        if (performance != "classic" && performance != "live")
+            throw Error("performance", "/performance", "Use classic or live");
+        b.live = performance == "live";
+    }
     b.melody_seed = b.harmony_seed = b.rhythm_seed = b.arrangement_seed = b.seed;
     if (!b.modern())
-        for (auto key : {"seeds", "ending", "ensemble", "temperature", "temperatures"})
-            f.forbid(key, "This control requires the 0.4 develop generator");
+        for (auto key : {"seeds", "ending", "ensemble", "temperature", "temperatures", "method", "grid"})
+            f.forbid(key, "This control requires the develop generator");
     if (f.has("seeds")) {
         Fields seeds(f.get("seeds"), "/seeds", {"melody", "harmony", "rhythm", "arrangement"});
         auto read = [&](const char* key) {
@@ -51,6 +58,29 @@ void plan(Brief& b) {
             b.harmony_heat.value = levels.num("harmony", b.temperature, 0, 1);
             b.rhythm_heat.value = levels.num("rhythm", b.temperature, 0, 1);
             b.arrangement_heat.value = levels.num("arrangement", b.temperature, 0, 1);
+        }
+        b.method = f.has("method") ? f.str("method") : b.style.method;
+        if (std::find(std::begin(methods), std::end(methods), b.method) == std::end(methods))
+            throw Error("method", "/method", "Choose a method from lac styles");
+        if (f.has("grid")) {
+            Fields grid(f.get("grid"), "/grid", {"call", "answer", "low", "mid", "high"});
+            if (grid.members->empty())
+                throw Error("size", "/grid", "Provide at least one rhythm lane");
+            const int width = int(4 * b.style.bar);
+            for (const auto& [name, row] : *grid.members) {
+                auto path = "/grid/" + name;
+                if ((name == "low" && !*b.style.low) || (name == "mid" && !*b.style.mid) ||
+                    (name == "high" && !*b.style.high))
+                    throw Error("grid", path, "This style has no such percussion part");
+                auto& lane = b.grid[name];
+                for (const auto& hit : array(row, path, 1, width)) {
+                    auto pos = path + "/" + std::to_string(lane.size());
+                    int step = int(number(hit, pos, 0, width - 1, true));
+                    if (!lane.empty() && step <= lane.back())
+                        throw Error("grid", pos, "Grid steps must be strictly increasing");
+                    lane.push_back(step);
+                }
+            }
         }
         choose_band(b);
         b.ending = f.has("ending") ? f.str("ending") : "auto";

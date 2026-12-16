@@ -8,7 +8,7 @@
 #include <string_view>
 
 namespace lac {
-constexpr const char* version = "0.5.0";
+constexpr const char* version = "0.6.0";
 constexpr double pi = 3.14159265358979323846;
 
 enum class Kind {
@@ -121,7 +121,7 @@ struct Score {
     int rate = 48000;
     double bpm = 120, beats = 0, tail = 0;
     uint32_t seed = 1;
-    bool loop = false;
+    bool loop = false, live = false;
     double a4 = 440;
     Tuning tuning{};
     int voices = 0;

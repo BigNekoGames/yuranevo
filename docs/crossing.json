@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "Crossing at Four",
+  "style": "funk",
+  "method": "call_response",
+  "key": "D",
+  "bars": 8,
+  "seed": 507,
+  "ensemble": 0,
+  "performance": "live",
+  "motif": [
+    0,
+    2,
+    4,
+    3,
+    1
+  ],
+  "grid": {
+    "call": [
+      0,
+      3,
+      6,
+      9,
+      12
+    ],
+    "answer": [
+      2,
+      5,
+      8,
+      14
+    ],
+    "low": [
+      0,
+      7,
+      10
+    ],
+    "mid": [
+      4,
+      12
+    ],
+    "high": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14
+    ]
+  },
+  "ending": "resolve"
+}

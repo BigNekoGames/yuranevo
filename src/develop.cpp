@@ -139,6 +139,79 @@ Steps contour(const Brief& b, const Section& s, int local) {
     return motif;
 }
 
+// Shape a melody in scale degrees, before voice leading fits the result
+// to the actual chords. Fixed cells keep their rhythm across transpositions.
+void develop_cell(const Brief& b, const Section& section, int local, Steps& motif, Steps& grid) {
+    int bar = section.first + local;
+    bool closing = !b.loop && bar == b.bars - 1;
+    if (b.method == "sequence" || b.method == "ostinato" || b.method == "additive") {
+        bool riff = b.method == "ostinato";
+        motif = subject(b, riff ? 0 : section.family);
+        if (!closing) {
+            grid = attacks(b, b.sections.front(), 0); // shared attack positions
+        }
+        if (b.method == "additive" && !closing) {
+            // Even a sparse opening can grow. Add at most one attack
+            // per bar, keeping earlier positions during each build.
+            const auto& source = phrases.at(b.style.id).call;
+            size_t count = std::min(source.size(), size_t(2 + bar % 8));
+            grid.assign(source.begin(), source.begin() + count);
+        }
+        if (riff) {
+            motif.resize(std::min<size_t>(4, motif.size()));
+            if (motif.size() > 2)
+                motif[2] = motif.front();
+            if (bar % 4 == 3)
+                motif.back() += 2;
+        } else if (b.method == "sequence") {
+            for (auto& step : motif)
+                step += (section.family % 2 ? 1 : -1) * (bar % 4);
+        }
+    } else if (b.method == "variations") {
+        motif = subject(b, 0);
+        int axis = motif.front();
+        switch ((bar / 2) % 4) {
+        case 1:
+            for (auto& step : motif)
+                step = 2 * axis - step;
+            break;
+        case 2:
+            std::reverse(motif.begin(), motif.end());
+            break;
+        case 3:
+            if (!closing && grid.size() > 2) {
+                Steps slower;
+                for (size_t i = 0; i < grid.size(); i += 2)
+                    slower.push_back(grid[i]);
+                grid = std::move(slower);
+            }
+            break;
+        }
+    } else if (b.method == "through") {
+        // Each new bar has a fresh subject or develops another rotation
+        // of the requested motif. Carry the previous pitch into connect().
+        motif = subject(b, bar);
+        if (!b.motif.empty())
+            std::rotate(motif.begin(), motif.begin() + bar % motif.size(), motif.end());
+        if (!closing) {
+            auto changing = section;
+            changing.family = bar;
+            grid = attacks(b, changing, local);
+        }
+    } else if (b.method == "call_response") {
+        motif = subject(b, section.family);
+        if (bar % 2) {
+            std::reverse(motif.begin(), motif.end());
+            for (auto& step : motif)
+                step -= 2;
+        } else if (!closing && grid.size() > 2)
+            grid.pop_back();
+    }
+    const auto custom = b.grid.find(bar % 2 ? "answer" : "call");
+    if (!closing && custom != b.grid.end())
+        grid = custom->second;
+}
+
 struct Target {
     int pitch;
     bool strong, final;
@@ -213,6 +286,39 @@ Steps connect(const Brief& b, const Section& s, const std::vector<Target>& notes
     return result;
 }
 
+// Reserve the attack for instrument-specific gestures. The generated
+// automation is ordinary score data, editable in any client.
+bool play_technique(Arr& row, const Brief& b, int step, double length, bool first) {
+    std::string_view play = b.style.technique;
+    if (!b.modern() || play == "natural" || b.lead.family == "voice")
+        return false;
+    auto gesture = [&](const char* name) {
+        row.emplace_back("tenuto");
+        row.emplace_back(name);
+    };
+    if (play == "second")
+        row.emplace_back(step >= 4 && step < 8 ? "accent" : "normal");
+    else if (play == "dotted")
+        row.emplace_back(step % 6 == 0 ? "tenuto" : "short");
+    else if (play == "short" || play == "tenuto" || play == "mute")
+        row.emplace_back(first && play == "mute" ? "accent" : b.style.technique);
+    else if (play == "bend" && length >= .61)
+        gesture("press");
+    else if (play == "slide" && first)
+        gesture("scoop");
+    else if (play == "tap" || (play == "turn" && length >= .58)) {
+        Arr pitch = play == "tap" ? Arr{Arr{0,-500}, Arr{.065,0}}
+                                  : Arr{Arr{0,0}, Arr{.11,200}, Arr{.21,0}, Arr{.32,-100}, Arr{.43,0}};
+        row.emplace_back(play == "tap" ? "short" : "tenuto");
+        row.emplace_back(Obj{{"bend", std::move(pitch)}});
+    } else if ((play == "scoop" && first) ||
+               ((play == "swell" || play == "shake" || play == "fall" || play == "taper") && length >= .65))
+        gesture(b.style.technique);
+    else
+        return false;
+    return true;
+}
+
 void articulation(Arr& note, const Brief& b, double length, size_t number, bool accent) {
     if (b.lead.family == "voice") {
         constexpr const char* syllables[] = {"ma", "nei", "hu", "so", "ma", "sha", "nei", "hu"};
@@ -239,6 +345,8 @@ Arr develop(const Brief& b, const Changes& changes) {
             bool close = bar == b.bars - 1 && !b.loop;
             auto grid = attacks(b, section, local);
             auto motif = contour(b, section, local);
+            if (b.modern())
+                develop_cell(b, section, local, motif, grid);
             std::vector<Target> targets;
             double start = bar * b.style.bar;
             for (size_t k = 0; k < grid.size(); ++k) {
@@ -253,7 +361,7 @@ Arr develop(const Brief& b, const Changes& changes) {
                     degree = *std::max_element(motif.begin(), motif.end()) + 1;
                 // A longer destination can sustain the answer without
                 // requiring the entire short call to be repeated.
-                if (!final && k + 1 == grid.size() && local % 2 && b.motif.empty())
+                if (b.method == "sectional" && !final && k + 1 == grid.size() && local % 2 && b.motif.empty())
                     degree -= 1;
                 targets.push_back(
                     {degree_pitch(b, degree, section.root), strong, final, &changes[harmony]});
@@ -281,7 +389,17 @@ Arr develop(const Brief& b, const Changes& changes) {
                 if (section.name == "outro")
                     level -= .14 * (local + 1) / section.bars;
                 Arr row{start + pos, melody[k], duration, std::round(level * 1000) / 1000};
-                articulation(row, b, duration, notes.size(), k == 0 && local % 2 == 0);
+                if (b.modern() && std::string_view(b.style.technique) == "tremolo" &&
+                    b.lead.family != "voice" && !close && duration >= .44) {
+                    int strikes = int(std::ceil(duration / .25));
+                    double step = duration / strikes;
+                    for (int j = 0; j < strikes; ++j)
+                        notes.emplace_back(Arr{start + pos + j * step, melody[k], step * .9,
+                                               level * (j % 2 ? .73 : .92), "short"});
+                    continue;
+                }
+                if (!play_technique(row, b, grid[k], duration, k == 0))
+                    articulation(row, b, duration, notes.size(), k == 0 && local % 2 == 0);
                 notes.emplace_back(std::move(row));
             }
         }

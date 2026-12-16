@@ -8,6 +8,8 @@ Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON br
 
 You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.
 
+**v0.6.0 development build** · Browse the [128 styles](docs/styles.md) by technique and accompaniment. Try the [writing methods and sound guide](docs/methods.en.md) with the [call and response example](docs/crossing.json). Compare eight ways to develop a motif or switch between classic sound and live resonance on the same score. The public download below is v0.5.0.
+
 In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 MiB on Linux** and **4.96 to 10.79 MiB on Windows**. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. [Measurement details by track](docs/linux.md)
 
 [Agent guide](docs/agent-guide.md) · [Python](docs/python.en.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [320 sounds](docs/sounds.md) · [MIT License](LICENSE) · [Disclaimer](DISCLAIMER.md#english)
@@ -221,7 +223,7 @@ python -B tools/listen.py out/listening
 ```
 
 
-Open the generated index.html. The three commands build a selection of seven tracks and 15 sounds (~45 MB), a comparison across 16 styles (~42 MB), and the full 15 examples and 320 sounds (~485 MB).
+Open the generated index.html. The three commands build a selection of seven tracks and 15 sounds (~45 MB), a comparison across 128 styles, and the full 15 examples and 320 sounds (~485 MB).
 
 ## Edit a score in the optional GUI
 
@@ -237,7 +239,7 @@ Compare [original](media/audio/sketch.mp3) → [steel pan](media/audio/studio-ed
 
 ## Scope and documentation
 
-128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 16 styles, 16 scales and 24 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.
+128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 128 styles, 8 writing methods, 17 scales and 33 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.
 
 Read the [English agent guide and runnable client](docs/agent-guide.md). Further references in Japanese cover [Yuranevo](docs/studio.md), [composition and timing](docs/compose.md), [score fields](docs/score.md), [sound design](docs/synth.md), [expression](docs/expression.md), [engine internals](docs/engine.md), [verification](docs/verification-v02.md), [comparison](docs/comparison.md) and [provenance](docs/provenance.md).
 

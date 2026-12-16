@@ -36,7 +36,8 @@ Brief::Brief(const Json& input)
                          "bars",      "bpm",       "swing",      "seed",        "density",
                          "lead",      "form",      "motif",      "progression", "loop",
                          "generator", "variation", "complexity", "structure",   "arrangement",
-                         "seeds", "ensemble", "ending", "temperature", "temperatures"}),
+                         "seeds", "ensemble", "ending", "temperature", "temperatures",
+                         "method", "grid", "performance"}),
       style(select_style(choice(fields, "style", "chamber"))),
       lead(find_sound(choice(fields, "lead", style.lead), "/lead")),
       root(pitch_class(choice(fields, "key", "D"), "/key")),
@@ -208,7 +209,7 @@ Obj track(const Sound& s, const char* id, double gain, double pan, double room) 
 
 namespace {
 Arr percussion(const Brief& b, int lane) {
-    if (b.modern() && b.arrangement != "steady")
+    if (b.modern() && (b.arrangement != "steady" || b.style.idiomatic || !b.grid.empty()))
         return groove(b, lane);
     Arr notes;
     std::string_view style = b.style.id;
@@ -271,7 +272,7 @@ Json write(const Brief& b, Obj& info) {
     lead["notes"] = b.classic ? melody(b, changes) : develop(b, changes);
     lead["delay"] = .115;
     std::string_view style = b.style.id;
-    bool electric = b.modern() && style == "rock";
+    bool electric = b.modern() && (style == "rock" || style == "metal" || style == "punk");
     if (electric) {
         lead["gain_db"] = -2.8;
         lead["inserts"] = Arr{Obj{{"type", "highpass"}, {"hz", 143}},
@@ -341,11 +342,30 @@ Json write(const Brief& b, Obj& info) {
                               : i == 1 ? -.12
                                        : 0.,
                               .1);
-            drum["notes"] = percussion(b, i);
+            auto hits = percussion(b, i);
+            if (hits.empty())
+                continue;
+            drum["notes"] = std::move(hits);
             parts.emplace_back(std::move(drum));
         }
     if (b.arrangement != "steady")
         orchestrate(b, changes, parts, info);
+    if (b.method == "canon" || b.method == "call_response")
+        write_dialogue(b, changes, parts, info);
+    if (b.modern() && std::string_view(b.style.technique) == "octave") {
+        auto doubling = track(b.lead, "octave", -9., -.19, .15);
+        Arr notes;
+        for (const auto& event : *parts.front().as<Obj>()->at("notes").as<Arr>()) {
+            auto row = *event.as<Arr>();
+            row[1] = *row[1].as<double>() + 12;
+            notes.emplace_back(std::move(row));
+        }
+        doubling["notes"] = std::move(notes);
+        if (info.count("ensemble"))
+            std::get<Arr>(info.at("ensemble").value).emplace_back(Obj{
+                {"id","octave"}, {"sound", doubling.count("patch") ? doubling.at("patch") : doubling.at("instrument")}});
+        parts.emplace_back(std::move(doubling));
+    }
     return Obj{{"version", 1},
                {"title", b.title},
                {"bpm", b.bpm},
@@ -373,6 +393,8 @@ Json compose(const Json& brief, Obj& info) {
             {"beats_per_bar", b.style.bar},
             {"progression_repeats", !b.progression.empty() && int(b.progression.size()) < b.bars}};
     report["arrangement"] = b.arrangement;
+    report["method"] = b.modern() ? b.method : "legacy";
+    report["performance"] = b.live ? "live" : "classic";
     report["seed"] = double(b.seed);
     if (b.modern()) {
         report["seeds"] = Obj{{"melody", double(b.melody_seed)}, {"harmony", double(b.harmony_seed)},
@@ -386,9 +408,11 @@ Json compose(const Json& brief, Obj& info) {
         report["band"] = b.band;
     }
     auto score = writer::write(b, report);
+    if (b.live)
+        std::get<Obj>(score.value)["performance"] = "live";
     // Keep the bar grid for editing in scores outside the default 4/4.
     if (b.modern() && b.style.bar != 4) {
-        int unit = b.style.bar == 3.5 ? 8 : 4;
+        int unit = b.style.bar == 3.5 || std::string_view(b.style.pattern) == "jig_step" ? 8 : 4;
         std::get<Obj>(score.value)["meter"] = Arr{Json(Arr{0, int(b.style.bar * unit / 4), unit})};
     }
     Arr warnings;
@@ -404,10 +428,18 @@ Json compose(const Json& brief, Obj& info) {
     return score;
 }
 Obj composer_catalog() {
-    Arr styles;
+    Arr styles, methods;
+    for (auto method : writer::methods)
+        methods.emplace_back(method);
     for (auto& s : writer::styles)
         styles.emplace_back(Obj{{"id", s.id},
                                 {"label_ja", s.label},
+                                {"method", s.method},
+                                {"performance", s.idiomatic ? "live" : "classic"},
+                                {"technique", s.technique},
+                                {"pattern", s.pattern},
+                                {"line", s.line},
+                                {"drums", Arr{s.low, s.mid, s.high}},
                                 {"scale", s.scale},
                                 {"beats_per_bar", s.bar},
                                 {"bpm", s.bpm},
@@ -423,6 +455,8 @@ Obj composer_catalog() {
         scales[id] = std::move(semitones);
     }
     return {{"styles", std::move(styles)},
+            {"methods", std::move(methods)},
+            {"performances", Arr{"classic","live"}},
             {"scales", std::move(scales)},
             {"sections", writer::roles()},
             {"arrangements", writer::arrangements()},

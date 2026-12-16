@@ -198,7 +198,8 @@ def style_examples(bank):
         score = invoke(["compose", "-"], brief)["score"]
         players = " ＋ ".join(instruments[style[k]] for k in ("lead", "harmony", "bass"))
         bar = style["beats_per_bar"]
-        meter = "7/8" if bar == 3.5 else f"{int(bar)}/4"
+        _, numerator, denominator = score.get("meter", [[0, int(bar), 4]])[0]
+        meter = f"{numerator}/{denominator}"
         explanation = f"{players}。主音 D、同じ音型を {style['scale']} で展開した4小節です。"
         yield brief, score, meter, explanation
 
@@ -312,7 +313,7 @@ if __name__ == "__main__":
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
-        "--styles", action="store_true", help="Compare 16 generated four-bar loops by style"
+        "--styles", action="store_true", help="Compare all generated four-bar loops by style"
     )
     mode.add_argument(
         "--featured", action="store_true", help="Seven new cues and fifteen selected sounds"

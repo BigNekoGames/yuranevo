@@ -189,6 +189,8 @@ Arr harmony(const Brief& b) {
             symbols.emplace_back(Arr{i * b.style.bar, b.progression[i % b.progression.size()]});
         return symbols;
     }
+    if (b.modern() && b.scale == b.style.scale && b.style.idiomatic)
+        return idiomatic_harmony(b);
     auto path = route(b);
     for (int i = 0; i < b.bars; ++i) {
         auto rng = stream(b.harmony_seed, 71, i);

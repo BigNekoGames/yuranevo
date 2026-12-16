@@ -1,4 +1,6 @@
-# Agent guide · engine 0.5.0 · score v1
+# Agent guide · engine 0.6.0 · score v1
+
+Query `lac styles` for the [style index](styles.md), methods, rhythms and available drum lanes. See [methods and performance](methods.en.md) for the [editable example](crossing.json). Select the form, chord movement, motif and rests before changing seed or temperature. For revisions, preserve a saved score and record the engine version, resolved brief and seed. Use each style as a starting point and check historical details separately.
 
 To preserve approved passages, start from a saved score. Use [revise, diagnose and search](revision.en.md) with one-based inclusive bar ranges. Inspect `revision`, compare attacks outside the selection and preview both boundaries. Keep prior source files for rollback.
 

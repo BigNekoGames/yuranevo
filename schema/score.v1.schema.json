@@ -8,6 +8,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "performance": {
+          "enum": ["classic", "live"]
+        },
         "version": {
           "const": 1
         },
@@ -387,6 +390,15 @@
         "pattern": {
           "enum": [
             "hold",
+            "shuffle",
+            "chops",
+            "skank",
+            "partido",
+            "montuno",
+            "tresillo",
+            "jig_step",
+            "rasgueo",
+            "interlock",
             "comp",
             "bossa",
             "waltz",
@@ -712,6 +724,15 @@
                   "base",
                   "rest",
                   "hold",
+                  "shuffle",
+                  "chops",
+                  "skank",
+                  "partido",
+                  "montuno",
+                  "tresillo",
+                  "jig_step",
+                  "rasgueo",
+                  "interlock",
                   "comp",
                   "bossa",
                   "waltz",
@@ -880,6 +901,15 @@
               "pattern": {
                 "enum": [
                   "hold",
+                  "shuffle",
+                  "chops",
+                  "skank",
+                  "partido",
+                  "montuno",
+                  "tresillo",
+                  "jig_step",
+                  "rasgueo",
+                  "interlock",
                   "comp",
                   "bossa",
                   "waltz",

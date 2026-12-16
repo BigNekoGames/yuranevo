@@ -248,6 +248,31 @@ export function composer(bank, apply) {
     brief.style
   );
   style.id = 'composeStyle';
+  const choice = tr('スタイルに合わせる');
+  const methodNames = {
+    sectional: tr('区間ごとの展開'), sequence: tr('ゼクエンツ（反復進行）'),
+    call_response: tr('掛け合い'), ostinato: tr('反復リフ'), variations: tr('主題と変奏'),
+    canon: tr('追奏'), additive: tr('音を足して展開'), through: tr('通作')
+  };
+  const method = options(el('select'), [['', choice],
+    ...(bank.composer.methods || []).map(id => [id, methodNames[id] || id])], brief.method || '');
+  method.id = 'composeMethod';
+  const performance = options(el('select'), [['', choice], ['classic', tr('従来音源')], ['live', tr('共鳴音源')]],
+    brief.performance || '');
+  performance.id = 'composePerformance';
+  const search = el('input');
+  search.type = 'search';
+  search.id = 'styleSearch';
+  search.placeholder = tr('楽器名・スタイル名・ID');
+  // Filter by the visible name or the stable CLI identifier. Keep the
+  // selected style available until the user explicitly chooses another.
+  search.oninput = () => {
+    const term = search.value.toLowerCase().trim();
+    const matches = styles.filter(s => s.id === style.value ||
+      [s.label_ja, s.id, s.lead, s.harmony, s.bass, s.method, s.pattern, s.technique]
+        .join(' ').toLowerCase().includes(term));
+    options(style, matches.map(s => [s.id, s.label_ja]), style.value);
+  };
   const root = options(el('select'), [...new Set([...notes, brief.key])], brief.key);
   const scale = options(
     el('select'),
@@ -361,6 +386,11 @@ export function composer(bank, apply) {
   error.setAttribute('role', 'alert');
   const updateStyle = (change) => {
     const item = styles.find((s) => s.id === style.value);
+    if (item.method) {
+      method.options[0].textContent = choice + ' · ' + methodNames[item.method];
+      performance.options[0].textContent = choice + ' · ' +
+        (item.performance === 'live' && generator.value === 'develop' ? tr('共鳴音源') : tr('従来音源'));
+    }
     if (change) {
       tempo.value = item.bpm;
       swing.value = item.swing;
@@ -383,7 +413,10 @@ export function composer(bank, apply) {
   if (brief.bpm != null) tempo.value = brief.bpm;
   if (brief.swing != null) swing.value = brief.swing;
   fields.append(
+    field(tr('スタイル検索'), search),
     field(tr('スタイル'), style),
+    field(tr('作曲法'), method),
+    field(tr('演奏音源'), performance),
     field(tr('主音'), root),
     field(tr('音階'), scale),
     field(tr('メロディーの音色'), lead),
@@ -449,6 +482,9 @@ export function composer(bank, apply) {
   function updatePlan() {
     const classic = generator.value === 'classic';
     const modern = supportsTakes && generator.value === 'develop';
+    method.disabled = !modern || !bank.composer.methods;
+    performance.disabled = !bank.composer.performances;
+    updateStyle(false);
     overrides.hidden = trio.disabled = !modern;
     custom.hidden = tip.hidden = temperature.disabled = compareBy.disabled = !modern || !thermal;
     for (const [, input] of heatInputs) input.disabled = temperature.disabled;
@@ -503,6 +539,9 @@ export function composer(bank, apply) {
       loop: repeat.checked,
     };
     if (supportsDevelopment) data.generator = generator.value;
+    if (!method.disabled && method.value) data.method = method.value;
+    if (!performance.disabled && performance.value) data.performance = performance.value;
+    if (!method.disabled && brief.grid && style.value === brief.style) data.grid = structuredClone(brief.grid);
     if (!arrangement.disabled) data.arrangement = arrangement.value;
     if (plan.length) data.structure = plan;
     else if (form.value.trim()) data.form = form.value.trim().toUpperCase();

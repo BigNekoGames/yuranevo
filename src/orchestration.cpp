@@ -28,7 +28,120 @@ const std::map<std::string_view, Colours> colours = {{"chamber", {"clarinet", "c
                                                      {"club", {"clavinet", "poly_cloud"}},
                                                      {"chip", {"celesta", "pulse"}},
                                                      {"ambient", {"glass_harp", "muted_strings"}},
-                                                     {"vocal", {"flute", "strings"}}};
+                                                     {"vocal", {"flute", "strings"}},
+    {"blues",     {"jazz_guitar", "rock_organ"}},
+    {"funk",      {"trumpet", "brass_section"}},
+    {"reggae",    {"drawbar_soul", "harmonium"}},
+    {"ska",       {"trumpet", "rock_organ"}},
+    {"samba",     {"steel_pan", "flute_stop"}},
+    {"salsa",     {"trombone", "brass_section"}},
+    {"tango",     {"violin", "chamber_strings"}},
+    {"jig",       {"tin_whistle", "muted_strings"}},
+    {"baroque",   {"viola", "chamber_strings"}},
+    {"gospel",    {"tines", "oo_cloud"}},
+    {"flamenco",  {"mandolin", "muted_strings"}},
+    {"highlife",  {"trumpet", "organ"}},
+    {"dnb",       {"soft_pluck", "amber"}},
+    {"trap",      {"music_box", "dawn_mist"}},
+    {"metal",     {"drive_guitar", "rock_organ"}},
+    {"minimal",   {"celesta", "strings"}},
+    {"gagaku",        {"shakuhachi", "sho"}},
+    {"minyo",         {"koto", "bamboo"}},
+    {"okinawa",       {"koto", "bamboo"}},
+    {"gamelan",       {"bonang", "singing_bowl"}},
+    {"hindustani",    {"bansuri", "harmonium"}},
+    {"arabesque",     {"qanun", "muted_strings"}},
+    {"klezmer",       {"qanun", "muted_strings"}},
+    {"balkan",        {"qanun", "muted_strings"}},
+    {"bluegrass",     {"mandolin", "violin"}},
+    {"country",       {"mandolin", "violin"}},
+    {"celtic_reel",   {"tin_whistle", "muted_strings"}},
+    {"calypso",       {"drawbar_soul", "harmonium"}},
+    {"cumbia",        {"trombone", "brass_section"}},
+    {"merengue",      {"trombone", "brass_section"}},
+    {"afrobeat",      {"trumpet", "organ"}},
+    {"afro_cuban",    {"vibes", "jazz_guitar"}},
+    {"ragtime",       {"vibes", "jazz_guitar"}},
+    {"bebop",         {"vibes", "jazz_guitar"}},
+    {"cool_jazz",     {"vibes", "jazz_guitar"}},
+    {"jazz_fusion",   {"trumpet", "brass_section"}},
+    {"acid_jazz",     {"trumpet", "brass_section"}},
+    {"soul",          {"tines", "oo_cloud"}},
+    {"neo_soul",      {"music_box", "pad"}},
+    {"disco",         {"trumpet", "brass_section"}},
+    {"punk",          {"muted_guitar", "rock_organ"}},
+    {"prog_rock",     {"muted_guitar", "rock_organ"}},
+    {"surf_rock",     {"muted_guitar", "rock_organ"}},
+    {"shoegaze",      {"muted_guitar", "rock_organ"}},
+    {"post_rock",     {"muted_guitar", "rock_organ"}},
+    {"grunge",        {"muted_guitar", "rock_organ"}},
+    {"rockabilly",    {"jazz_guitar", "rock_organ"}},
+    {"city_pop",      {"trumpet", "brass_section"}},
+    {"jpop",          {"mandolin", "violin"}},
+    {"synthpop",      {"pulse", "pad"}},
+    {"hiphop",        {"music_box", "pad"}},
+    {"trip_hop",      {"music_box", "pad"}},
+    {"deep_house",    {"clavinet", "poly_cloud"}},
+    {"acid_house",    {"clavinet", "poly_cloud"}},
+    {"techno",        {"clavinet", "poly_cloud"}},
+    {"trance",        {"clavinet", "poly_cloud"}},
+    {"dubstep",       {"pulse", "pad"}},
+    {"uk_garage",     {"clavinet", "poly_cloud"}},
+    {"synthwave",     {"pulse", "pad"}},
+    {"idm",           {"pulse", "pad"}},
+    {"nocturne",      {"flute", "strings"}},
+    {"sarabande",     {"viola", "chamber_strings"}},
+    {"chamber_canon", {"viola", "chamber_strings"}},
+    {"cinematic",     {"clarinet", "chamber_strings"}},
+    {"chaconne",        {"viola", "chamber_strings"}},
+    {"passacaglia",     {"viola", "chamber_strings"}},
+    {"minuet",          {"flute", "strings"}},
+    {"mazurka",         {"flute", "strings"}},
+    {"polonaise",       {"viola", "chamber_strings"}},
+    {"musette",         {"flute", "strings"}},
+    {"siciliana",       {"tin_whistle", "muted_strings"}},
+    {"pavane",          {"viola", "chamber_strings"}},
+    {"march",           {"clarinet", "chamber_strings"}},
+    {"bolero",          {"violin", "chamber_strings"}},
+    {"milonga",         {"violin", "chamber_strings"}},
+    {"fado",            {"mandolin", "muted_strings"}},
+    {"swing_musette",   {"vibes", "jazz_guitar"}},
+    {"stride",          {"vibes", "jazz_guitar"}},
+    {"boogie",          {"jazz_guitar", "rock_organ"}},
+    {"hard_bop",        {"vibes", "jazz_guitar"}},
+    {"modal_jazz",      {"vibes", "jazz_guitar"}},
+    {"jazz_waltz",      {"flute", "strings"}},
+    {"big_band",        {"vibes", "jazz_guitar"}},
+    {"smooth_jazz",     {"trumpet", "brass_section"}},
+    {"delta_blues",     {"jazz_guitar", "rock_organ"}},
+    {"electric_blues",  {"jazz_guitar", "rock_organ"}},
+    {"swing_revival",   {"vibes", "jazz_guitar"}},
+    {"latin_jazz",      {"trombone", "brass_section"}},
+    {"hard_rock",       {"muted_guitar", "rock_organ"}},
+    {"thrash",          {"drive_guitar", "rock_organ"}},
+    {"doom",            {"drive_guitar", "rock_organ"}},
+    {"power_metal",     {"drive_guitar", "rock_organ"}},
+    {"funk_rock",       {"muted_guitar", "rock_organ"}},
+    {"math_rock",       {"muted_guitar", "rock_organ"}},
+    {"dream_pop",       {"muted_guitar", "rock_organ"}},
+    {"tremolo_surf",    {"muted_guitar", "rock_organ"}},
+    {"honky_tonk",      {"mandolin", "violin"}},
+    {"western_swing",   {"mandolin", "violin"}},
+    {"hawaiian",        {"drawbar_soul", "harmonium"}},
+    {"choro",           {"steel_pan", "flute_stop"}},
+    {"mambo",           {"trombone", "brass_section"}},
+    {"cha_cha",         {"trombone", "brass_section"}},
+    {"bachata",         {"trombone", "brass_section"}},
+    {"reggaeton",       {"music_box", "pad"}},
+    {"dub",             {"drawbar_soul", "harmonium"}},
+    {"dancehall",       {"drawbar_soul", "harmonium"}},
+    {"drill",           {"music_box", "dawn_mist"}},
+    {"breakbeat",       {"soft_pluck", "amber"}},
+    {"jungle",          {"soft_pluck", "amber"}},
+    {"electro_swing",   {"vibes", "jazz_guitar"}},
+    {"minimal_techno",  {"clavinet", "poly_cloud"}},
+    {"ambient_house",   {"clavinet", "poly_cloud"}},
+};
 
 double level(const Brief& b, const Section& s, int local) {
     if (s.energy >= 0.)
@@ -145,6 +258,13 @@ std::vector<Bar> make_plan(const Brief& b) {
                 else if (turn < .66 && std::string_view(b.style.pattern) != "waltz")
                     chords = std::string_view(b.style.pattern) == "arp" ? "hold" : "arp";
             }
+            // Preserve each dance rhythm through texture and fill changes.
+            if (b.modern() && b.style.idiomatic && !close && energy >= .28) {
+                if (chords != "rest" && (energy > .48 || i % 2 == 0))
+                    chords = "base";
+                if (energy >= .48)
+                    bass = "base";
+            }
             bars.push_back({energy, fill, close, reply, sustain, chords, bass});
         }
     }
@@ -258,6 +378,60 @@ Arr answers(const Brief& b, const std::vector<Bar>& bars, const Changes& changes
 }
 } // namespace
 
+// Partition calls and answers, or add a delayed lower imitation. At a
+// chord boundary the follower adjusts to a chord tone to avoid long clashes.
+void write_dialogue(const Brief& b, const Changes& changes, Arr& parts, Obj& info) {
+    auto& line = std::get<Arr>(std::get<Obj>(parts.front().value).at("notes").value);
+    bool imitate = b.method == "canon";
+    const auto& coloursForStyle = colours.at(b.style.id);
+    const auto& sound = imitate ? b.lead : find_sound(coloursForStyle.answer, "/style");
+    auto second = track(sound, imitate ? "canon" : "response", imitate ? -6.2 : -3.1, -.33, .21);
+    Arr notes, kept;
+    size_t index = 0;
+    for (const auto& event : line) {
+        auto row = *event.as<Arr>();
+        double at = *row[0].as<double>();
+        if (!imitate) {
+            if (int(at / b.style.bar) % 2 == 0) {
+                kept.push_back(event);
+                continue;
+            }
+            // A syllable or instrument-specific gesture cannot be transferred.
+            row.resize(4);
+        } else {
+            at += b.style.bar;
+            if (at >= b.beats())
+                break;
+            row[0] = at;
+            int key = int(*row[1].as<double>()) - 12;
+            while (index + 1 < changes.size() && changes[index + 1].at <= at)
+                ++index;
+            auto& chord = changes[index];
+            if (at == chord.at || *row[2].as<double>() >= .9) {
+                int best = 12;
+                for (int step : chord.intervals) {
+                    int delta = (chord.root + step - key + 126) % 12 - 6;
+                    if (std::abs(delta) < std::abs(best))
+                        best = delta;
+                }
+                key += best;
+            }
+            row[1] = key;
+            row[2] = std::min(*row[2].as<double>(), b.beats() - at);
+        }
+        notes.emplace_back(std::move(row));
+    }
+    if (!imitate)
+        line = std::move(kept);
+    if (notes.empty())
+        return;
+    second["notes"] = std::move(notes);
+    if (info.count("ensemble"))
+        std::get<Arr>(info.at("ensemble").value).emplace_back(Obj{
+            {"id", second.at("id")}, {"sound", second.count("patch") ? second.at("patch") : second.at("instrument")}});
+    parts.emplace_back(std::move(second));
+}
+
 void orchestrate(const Brief& b, const Changes& changes, Arr& parts, Obj& info) {
     auto bars = make_plan(b);
     const auto& colour = colours.at(b.style.id);
@@ -288,7 +462,7 @@ void orchestrate(const Brief& b, const Changes& changes, Arr& parts, Obj& info) 
     }
     info["bars"] = std::move(plan);
     const auto& melody = *parts.front().as<Obj>()->at("notes").as<Arr>();
-    auto reply = answers(b, bars, changes, melody);
+    auto reply = b.method == "call_response" || b.method == "canon" ? Arr{} : answers(b, bars, changes, melody);
     Arr result;
     for (auto& entry : parts) {
         auto& part = std::get<Obj>(entry.value);
@@ -300,7 +474,9 @@ void orchestrate(const Brief& b, const Changes& changes, Arr& parts, Obj& info) 
                 continue;
             bass.apply(part);
         } else if (id != "theme") {
-            auto hits = drums(b, bars, *part.at("notes").as<Arr>(), id);
+            auto& raw = *part.at("notes").as<Arr>();
+            auto hits = b.grid.count(id) || (id == "mid" && std::string_view(b.style.id) == "salsa")
+                            ? raw : drums(b, bars, raw, id);
             if (hits.empty())
                 continue;
             part["notes"] = std::move(hits);

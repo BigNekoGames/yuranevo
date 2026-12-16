@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yuranevo · 0.2</title>
+<title>Yuranevo · 0.6.0</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:0 4vw 5em;font:16px/1.7 system-ui,sans-serif;color:#192b2b;background:#fafaf6}
 nav{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#fafaf6;z-index:3;padding:14px 0;border-bottom:1px solid #aac7be}
@@ -16,6 +16,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;b
 <p>v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは <strong>Linux 4.96〜10.00 MiB</strong>、<strong>Windows 4.96〜10.79 MiB</strong>。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。<a href="docs/linux.md">測定条件と曲別の結果</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-ja">免責事項</a></p>
 </div><h2>すぐに使う（推奨）</h2>
+<p><strong>v0.6.0 開発版</strong>では、<a href="docs/styles.md">128スタイルの早見表</a>から奏法や伴奏で選べます。<a href="docs/methods.md">作曲法と音源のガイド</a>と<a href="docs/crossing.json">掛け合いの作例</a>を使って、同じ音型を別の作曲法で展開したり、同じ楽譜で共鳴音源と従来音源を聴き比べたりできます。以下の公開版はv0.5.0です。</p>
 <p><strong><a href="https://github.com/BigNekoGames/yuranevo/releases/tag/v0.5.0">GitHub Releases</a></strong> で <strong>v0.5.0 → Assets</strong> を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。</p>
 <ul>
 <li><strong>Windows x64</strong> — <code>Yuranevo-v0.5.0-Windows-x64.zip</code> を右クリックし、<strong>すべて展開</strong> を選びます。</li>
@@ -354,7 +355,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 python -B tools/listen.py out/styles --styles
 python -B tools/listen.py out/listening
 </code></pre>
-<p>最初のコマンドは新しい7曲と15音色を収めた約45 MBの試聴室を作ります。2つ目は同じ音型を16スタイルで作曲する約42 MBの比較ページです。小節の位置を保ったまま切り替え、作曲指示も取り出せます。3つ目は全15曲と全320音色で約485 MBです。必要なものだけ選べます。生成先の <code>index.html</code> を開くと、オフラインで再生、検索、WAV・楽譜の保存、曲の MIDI の取得ができます。この試聴室の生成先は Git の対象外です。</p>
+<p>最初のコマンドは新しい7曲と15音色を収めた約45 MBの試聴室を作ります。2つ目は同じ音型を128スタイルで作曲する比較ページです。小節の位置を保ったまま切り替え、作曲指示も取り出せます。3つ目は全15曲と全320音色で約485 MBです。必要なものだけ選べます。生成先の <code>index.html</code> を開くと、オフラインで再生、検索、WAV・楽譜の保存、曲の MIDI の取得ができます。この試聴室の生成先は Git の対象外です。</p>
 <table>
 <thead>
 <tr>
@@ -476,7 +477,7 @@ python -B tools/listen.py out/listening
 <p>鍵盤だけを聴き、ベースを足して伴奏を確認します。主旋律をスティールパンにして E5 を F5 に移し、複製したパートに竹笛を重ねます。竹笛だけでコーラスと残響の前後を聴き比べ、「音の変化」で左右の動きを描きます。最後に全4パートを再生し、JSON と24ビット WAV を保存します。</p>
 <p><a href="media/audio/sketch.mp3">原曲</a><audio controls preload="none" aria-label="原曲" src="media/audio/sketch.mp3"></audio> → <a href="media/audio/studio-edit.mp3">音色と音高の変更</a><audio controls preload="none" aria-label="音色と音高の変更" src="media/audio/studio-edit.mp3"></audio> → <a href="media/audio/layers.mp3">全4パート</a><audio controls preload="none" aria-label="全4パート" src="media/audio/layers.mp3"></audio> の順に聴き比べられます。<a href="media/scores/studio-edit.json">途中の楽譜</a> は上の JSON の練習と同じ内容です。</p>
 <h2>できることと制約</h2>
-<p>固定の有音程楽器128、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は16スタイル、16音階、24の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。</p>
+<p>固定の有音程楽器128、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は128スタイル、8つの作曲法、17音階、33の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。</p>
 <pre><code class="language-powershell">python -B -m unittest discover -s tests -v
 </code></pre>
 <p>Linux では <code>python3 -B -m unittest discover -s tests -v</code> を使います。テストは CLI を別プロセスで起動し、出力を読み直します。聴感の評価には試聴室を使ってください。</p>
@@ -506,6 +507,7 @@ python -B tools/listen.py out/listening
 <p>In v0.2.0, across three renders per track, peak RAM ranged from <strong>4.96 to 10.00 MiB on Linux</strong> and <strong>4.96 to 10.79 MiB on Windows</strong>. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. <a href="docs/linux.md">Measurement details by track</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.en.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-en">Disclaimer</a></p>
 </div><h2>Quick start (recommended)</h2>
+<p><strong>v0.6.0 development build</strong> · Browse the <a href="docs/styles.md">128 styles</a> by technique and accompaniment. Try the <a href="docs/methods.en.md">writing methods and sound guide</a> with the <a href="docs/crossing.json">call and response example</a>. Compare eight ways to develop a motif or switch between classic sound and live resonance on the same score. The public download below is v0.5.0.</p>
 <p>Open <strong><a href="https://github.com/BigNekoGames/yuranevo/releases/tag/v0.5.0">GitHub Releases</a></strong> and look under <strong>v0.5.0 → Assets</strong>. Both packages include the command-line engine. You can compose music without installing a compiler or Python.</p>
 <ul>
 <li><strong>Windows x64</strong> — Download <code>Yuranevo-v0.5.0-Windows-x64.zip</code>, right-click it and choose <strong>Extract All</strong>.</li>
@@ -842,14 +844,14 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 python -B tools/listen.py out/styles --styles
 python -B tools/listen.py out/listening
 </code></pre>
-<p>Open the generated index.html. The three commands build a selection of seven tracks and 15 sounds (~45 MB), a comparison across 16 styles (~42 MB), and the full 15 examples and 320 sounds (~485 MB).</p>
+<p>Open the generated index.html. The three commands build a selection of seven tracks and 15 sounds (~45 MB), a comparison across 128 styles, and the full 15 examples and 320 sounds (~485 MB).</p>
 <h2>Edit a score in the optional GUI</h2>
 <p>The editor needs Python 3.10 or newer and a web browser. On <strong>Windows</strong>, double-click <code>Yuranevo.cmd</code> and select <strong>English</strong> in the header. On <strong>Linux</strong>, run <code>./Yuranevo.sh --lang en</code> in the prebuilt package or <code>python3 -B studio/studio.py --lang en</code> in a source build. If WSL does not open a browser, add <code>--no-browser</code> and open the printed <code>http://127.0.0.1</code> URL in a browser on the same PC. Yuranevo serves only on loopback while open. Choose <strong>Compose</strong> to compose, <strong>Open</strong> to open a score, <strong>Instrument</strong> to change an instrument, and Space to play or stop. Drag a note to change its pitch or start time, or drag its right edge to resize it. <strong>Save</strong> saves JSON. <strong>Export</strong> exports audio or MIDI.</p>
 <video controls preload="metadata" playsinline poster="media/studio-en.jpg" src="media/studio-en.mp4"></video><p><strong><a href="media/studio-en.mp4">Watch the English walkthrough with sound</a></strong> · <a href="examples/sketch.json">Source score</a> · <a href="media/scores/layers.json">Final score</a></p>
 <p>Solo the keys, bring in the bass, then change the lead to steel pan and drag E5 to F5. Duplicate the part and use bamboo flute for the new layer. Compare the dry flute with chorus and reverb, draw its left-to-right pan in Automation and hear the four parts together. The last step saves JSON and exports a 24-bit WAV.</p>
 <p>Compare <a href="media/audio/sketch.mp3">original</a><audio controls preload="none" aria-label="original" src="media/audio/sketch.mp3"></audio> → <a href="media/audio/studio-edit.mp3">steel pan</a><audio controls preload="none" aria-label="steel pan" src="media/audio/studio-edit.mp3"></audio> → <a href="media/audio/layers.mp3">four layers</a><audio controls preload="none" aria-label="four layers" src="media/audio/layers.mp3"></audio>. The <a href="media/scores/studio-edit.json">short edit</a> matches the JSON exercise above.</p>
 <h2>Scope and documentation</h2>
-<p>128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 16 styles, 16 scales and 24 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.</p>
+<p>128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 128 styles, 8 writing methods, 17 scales and 33 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.</p>
 <p>Read the <a href="docs/agent-guide.md">English agent guide and runnable client</a>. Further references in Japanese cover <a href="docs/studio.md">Yuranevo</a>, <a href="docs/compose.md">composition and timing</a>, <a href="docs/score.md">score fields</a>, <a href="docs/synth.md">sound design</a>, <a href="docs/expression.md">expression</a>, <a href="docs/engine.md">engine internals</a>, <a href="docs/verification-v02.md">verification</a>, <a href="docs/comparison.md">comparison</a> and <a href="docs/provenance.md">provenance</a>.</p>
 <p>To run the tests, use <code>python -B -m unittest discover -s tests -v</code> on Windows or <code>python3 -B -m unittest discover -s tests -v</code> on Linux.</p>
 <h2>License</h2>

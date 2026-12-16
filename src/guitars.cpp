@@ -1,5 +1,6 @@
 #include "library.hpp"
 #include "resonance.hpp"
+#include "waveguide.hpp"
 
 namespace lac {
 namespace {
@@ -48,6 +49,9 @@ class StringVoice final : public Voice {
     FilterState speaker[2];
     double transient = 1, loss, angle;
     bool bass;
+    Waveguide string;
+    bool palm = false;
+    double damping = 1., loss_palm = 1.;
     void excite() {
         double location = model.pick * (1. + .045 * rng.bipolar());
         double attack_spectrum = std::pow(.32, 1. - tone);
@@ -106,6 +110,11 @@ class StringVoice final : public Voice {
           loss(exp_decay(.009 + .008 * model.edge, rate)), angle(rng.bipolar()),
           bass(std::string_view(model.sound.family) == "bass") {
         excite();
+        if (t.score.live) {
+            palm = t.note.art == Art::Mute || model.sound.program == 28;
+            loss_palm = exp_decay(palm ? .086 : .52, rate);
+            string.start(rate, freq, palm ? .018 : bass ? .12 : .16);
+        }
         wire.reserve_pitch(1.064 * (moving_pitch() ? gesture->max_pitch_ratio() : 1.));
         pick.tune((bass ? 1230. : 2150.) + tone * 2640, .96, rate);
         cabinet = Coeff::make(std::max(1.43 * freq, model.body * (1.1 + 1.45 * tone)), 1.12, rate);
@@ -119,10 +128,21 @@ class StringVoice final : public Voice {
                                    : model.scoop * std::exp(-t * (model.scoop < 0 ? 21. : 48.));
                 if (model.drive > 2. && (!gesture || !gesture->custom_vibrato))
                     drift += 14. * smooth(t / .31) * sin_cycles(5.17 * t + angle);
-                wire.bend_pitch(pitch_ratio() * std::exp2(drift / 1200.));
+                double ratio = pitch_ratio() * std::exp2(drift / 1200.);
+                wire.bend_pitch(ratio);
+                if (string.active())
+                    string.tune(ratio);
             }
             Frame y = wire.next();
             double attack = transient * pick.sample(rng.bipolar()) * model.edge;
+            if (string.active()) {
+                // Pick force excites the return path. Palm contact damps
+                // both the upper partials and the travelling wave.
+                double return_wave = string.tick(.5 * (y.l + y.r) + attack * 2.);
+                y = y * (palm ? damping : .83) + Frame{.47, .42} * (return_wave * damping);
+                attack *= palm ? 1.17 : .85;
+                damping *= loss_palm;
+            }
             transient *= loss;
             double a = smooth(age / ((bass ? .0021 : .0013) * rate));
             if (age >= gate) {

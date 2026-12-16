@@ -261,6 +261,15 @@ std::vector<Note> generate(const Changes& changes, const Pattern& pattern, int o
         } else {
             // Place syncopations on the part's grid, independent of changes.
             static const std::map<std::string_view, Rhythm> rhythm = {
+                {"shuffle", {4, {{0,.68}, {.5,.46}, {1,.77}, {1.5,.42}, {2,.68}, {2.5,.43}, {3,.77}, {3.5,.4}}}},
+                {"chops", {4, {{0,.7}, {.75,.46}, {1.5,.64}, {1.75,.39}, {2.25,.58}, {2.75,.49}, {3.5,.69}}}},
+                {"skank", {4, {{.5,.69}, {1.5,.77}, {2.5,.65}, {3.5,.77}}}},
+                {"partido", {8, {{0,.7}, {.75,.45}, {1.5,.68}, {2.25,.5}, {3,.64}, {3.5,.42}, {4.5,.57}, {5,.61}, {5.75,.46}, {6.5,.68}, {7.25,.52}}}},
+                {"montuno", {8, {{0,.63}, {.5,.48}, {1.5,.7}, {2.5,.55}, {3,.61}, {3.5,.45}, {4.5,.56}, {5,.61}, {6,.68}, {6.5,.47}, {7.5,.6}}}},
+                {"tresillo", {4, {{0,.78}, {1.5,.69}, {3,.77}}}},
+                {"jig_step", {3, {{0,.79}, {1,.43}, {1.5,.71}, {2.5,.45}}}},
+                {"rasgueo", {4, {{0,.8}, {.75,.48}, {1,.62}, {1.5,.68}, {2,.78}, {2.75,.4}, {3,.71}, {3.25,.42}, {3.5,.53}, {3.75,.39}}}},
+                {"interlock", {4, {{.25,.56}, {1,.65}, {1.75,.48}, {2.5,.61}, {3.25,.52}, {3.75,.4}}}},
                 {"comp", {4, {{0, .72}, {1.5, .55}, {2.5, .65}, {3.75, .39}}}},
                 {"bossa",
                  {8, {{0, .7}, {1.5, .56}, {2.5, .64}, {4, .65}, {5, .51}, {6.5, .64}, {7.5, .42}}}},
@@ -276,6 +285,13 @@ std::vector<Note> generate(const Changes& changes, const Pattern& pattern, int o
                     bool up = h.at != std::floor(h.at);
                     double stroke = name == "strum" ? (up ? -.021 : .032) : .006;
                     double len = name == "waltz" ? .68 : name == "strum" ? .48 : h.vel < .5 ? .2 : .72;
+                    if (name == "skank" || name == "chops")
+                        len = .15;
+                    else if (name == "rasgueo") {
+                        stroke = up ? -.032 : .054;
+                        len = .22;
+                    } else if (name == "montuno" || name == "partido" || name == "interlock" || name == "shuffle")
+                        len = .33;
                     block(pos, len, h.vel, stroke);
                 }
             }

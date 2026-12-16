@@ -43,7 +43,7 @@ class Composition(Case):
         self.assertEqual(schema["style"]["enum"], [s["id"] for s in catalog["styles"]])
         self.assertEqual(schema["scale"]["enum"], list(catalog["scales"]))
         self.assertEqual(len(schema["lead"]["enum"]), 256)
-        self.assertEqual((len(catalog["styles"]), len(catalog["scales"])), (16, 16))
+        self.assertEqual((len(catalog["styles"]), len(catalog["scales"])), (128, 17))
         phrases = set()
         for style in catalog["styles"]:
             with self.subTest(style=style["id"]):

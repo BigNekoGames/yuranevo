@@ -35,7 +35,8 @@
 |---|---|---|
 | `version` | 1、必須 | 作曲指示の版 |
 | `title` | UTF-8、256バイト以内 | 省略時はスタイルの日本語名 |
-| `style` | 下表の ID | 編成、小節の長さ、発音の候補、標準テンポ、和声と伴奏を選ぶ。初期値 `chamber` |
+| `method` / `grid` / `performance` | [作曲法とスタイル](methods.md) | 音型の展開、発音位置、共鳴音源を選ぶ |
+| `style` | [全128スタイル](styles.md) の ID | 編成、小節の長さ、発音の候補、標準テンポ、和声と伴奏を選ぶ。初期値 `chamber` |
 | `lead` | 有音程の[音色 ID](sounds.md) | 主旋律を別の音色で演奏する。シンセの場合もパッチ名を直接書く |
 | `key` | `D`、`F#`、`Bb` など | 主音。初期値 D |
 | `scale` | 下記の ID | 主旋律の材料。省略時はスタイルの音階 |
@@ -170,7 +171,7 @@ $batch.pairs
 - **結果を読む場合**　標準出力の `composition` に方式、小節あたりの拍数、各区間の開始小節（1始まり）と主音が入ります。指定した進行が短く反復する場合は `progression_repeats` が真です。楽譜の `chords` は0拍目から始まり、1小節に複数の和音が入ることもあります。
 - **旧版を使う場合**　旧版 v0.2.0 に新しいキーは渡せません。作成済みの楽譜 v1 はそのまま再生できます。旧方式との比較は[検証記録](verification-v03.md)にあります。
 
-表の楽器は `ensemble: 0` の基本編成です。選ばれた番号は `composition.band` に入ります。
+以下は旧16スタイルです。[全スタイル早見表](styles.md)には追加分も掲載しています。表の楽器は `ensemble: 0` の基本編成です。選ばれた番号は `composition.band` に入ります。
 
 | ID | 拍子 | BPM | 主役 | 主な伴奏 |
 |---|---|---:|---|---|
@@ -191,7 +192,7 @@ $batch.pairs
 | `ambient` | 4/4 | 68 | グラス | 持続する和音、打楽器なし |
 | `vocal` | 4/4 | 98 | 合成声 | 鍵盤の分散和音 |
 
-使える音階は `major`、`minor`、`harmonic_minor`、`melodic_minor`、`dorian`、`phrygian`、`lydian`、`mixolydian`、`pentatonic`、`minor_pentatonic`、`blues`、`whole_tone`、`octatonic`、`lantern`、`dusk`、`oasis`。`lac styles` の `scales` に各音の半音差があります。後ろの3つは創作用の名前です。音階で音を選び、[調律](expression.md)で各音の周波数を調整します。
+使える音階は `major`、`minor`、`harmonic_minor`、`melodic_minor`、`dorian`、`phrygian`、`lydian`、`mixolydian`、`pentatonic`、`minor_pentatonic`、`blues`、`whole_tone`、`octatonic`、`ryukyu`、`lantern`、`dusk`、`oasis`。`lac styles` の `scales` に各音の半音差があります。後ろの3つは創作用の名前です。音階で音を選び、[調律](expression.md)で各音の周波数を調整します。
 
 ## 映像の長さに合わせる
 

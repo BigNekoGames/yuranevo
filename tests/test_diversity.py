@@ -36,7 +36,7 @@ class Variations(Case):
 
     def test_each_style_has_three_selectable_trios(self):
         styles = self.cli("styles")
-        self.assertEqual(len(styles["styles"]), 16)
+        self.assertEqual(len(styles["styles"]), 128)
         for item in styles["styles"]:
             trios = set()
             for band in range(3):
