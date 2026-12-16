@@ -399,6 +399,7 @@ function setInstrument(name, preset = 'fm_keys') {
     }
     if (changed) {
       delete p.octave;
+      delete p.phrases;
       delete p.transpose;
       if (p.pattern) p.pattern = drum(name) ? 'four' : 'arp';
       else p.notes.forEach((n) => (n[1] = drum(name) ? 'x' : 'C4'));
@@ -445,6 +446,7 @@ function setPattern(value) {
       delete p.notes;
       delete p.cycle;
       delete p.octave;
+      delete p.phrases;
       p.pattern = value;
       if (!drum(p.instrument)) s.chords ??= [[0, 'Cmaj7']];
     },

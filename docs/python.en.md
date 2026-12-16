@@ -49,7 +49,7 @@ notes = timed.arrange()
 notes.save("expanded.json")
 ```
 
-With the 0.3 development build, try `cue = Song.compose(style="bossa", seed=17, variation=0.7, structure=[{"section":"theme","bars":8},{"section":"reprise","bars":4}])`. Read `cue.info["composition"]["sections"]` for the plan. See [brief controls](agent-guide.md).
+With v0.3.0, try `cue = Song.compose(style="bossa", seed=17, arrangement="full", variation=0.7, structure=[{"section":"theme","bars":8},{"section":"reprise","bars":4}])`. Read `cue.info["composition"]["sections"]` for the plan. See [brief controls](agent-guide.md).
 
 `Song.compose(brief)` also accepts a dictionary. Both `fit` and `arrange` preserve the original and return new songs. For video, use a frame count and rate, e.g. `cue.fit(frames=300, fps="30000/1001")`. Once expanded, the notes can be edited independently of the chord progression.
 

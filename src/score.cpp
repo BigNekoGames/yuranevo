@@ -26,6 +26,7 @@ Changes read_changes(const Fields& f, double beats) {
 std::vector<Note> explicit_notes(const Fields& f, const Instrument& sound, double start, double end,
                                  const std::shared_ptr<const Expression>& fallback) {
     f.forbid("octave", "Octave is for pitched patterns");
+    f.forbid("phrases", "Use phrases with a pattern");
     const double cycle = f.num("cycle", end - start, .0625, end - start);
     auto path = f.path + "/notes";
     auto& rows = array(f.get("notes"), path, 1, event_limit);
@@ -66,25 +67,76 @@ std::vector<Note> explicit_notes(const Fields& f, const Instrument& sound, doubl
     return events;
 }
 
+// Pattern cues stay attached to the harmony until arrange expands the score.
+// Beat positions are relative to the part. A change of pattern restarts the grid.
+const Pattern& pattern_named(const std::string& name, const std::string& path) {
+    for (auto& p : patterns())
+        if (name == p.name)
+            return p;
+    throw Error("pattern", path, "Unknown pattern, see catalog");
+}
+
 std::vector<Note> backing(const Fields& f, const Changes& changes, bool drum, double start,
                           double end) {
     f.forbid("cycle", "Use cycle with explicit notes only");
-    auto id = f.str("pattern");
-    auto path = f.path + "/pattern";
-    for (auto& pat : patterns()) {
-        if (id != pat.name)
-            continue;
-        std::string_view type = pat.type;
-        if (drum != (type == "drums"))
-            throw Error("pattern", path, "Pattern and instrument types differ");
-        if (!drum && changes.empty())
-            throw Error("required", "/chords", "Pitched patterns need chords");
-        if (drum)
-            f.forbid("octave", "Drums have fixed pitches");
-        int octave = int(f.num("octave", type == "bass" ? 2 : 3, 1, 6, true));
-        return generate(changes, pat, octave, start, end, path);
+    const auto name = f.str("pattern"), patternPath = f.path + "/pattern";
+    const auto& base = pattern_named(name, patternPath);
+    std::string_view type = base.type;
+    if (drum != (type == "drums"))
+        throw Error("pattern", f.path + "/pattern", "Pattern and instrument types differ");
+    if (!drum && changes.empty())
+        throw Error("required", "/chords", "Pitched patterns need chords");
+    if (drum)
+        f.forbid("octave", "Drums have fixed pitches");
+    int octave = int(f.num("octave", type == "bass" ? 2 : 3, 1, 6, true));
+    if (!f.has("phrases"))
+        return generate(changes, base, octave, start, end, f.path + "/pattern");
+
+    struct Cue {
+        double beat;
+        const Pattern* pattern;
+        double gain;
+    };
+    std::vector<Cue> cues;
+    const auto path = f.path + "/phrases";
+    for (auto& entry : array(f.get("phrases"), path, 1, 256)) {
+        auto pos = path + "/" + std::to_string(cues.size());
+        const auto& row = array(entry, pos, 2, 3);
+        double beat = number(row[0], pos + "/0", 0, end - start);
+        if (beat >= end - start || (cues.empty() ? beat != 0 : beat <= cues.back().beat))
+            throw Error("time", pos + "/0", "Cues start at zero and increase before the part ends");
+        auto id = string(row[1], pos + "/1");
+        const Pattern* pat = nullptr;
+        if (id != "rest") {
+            pat = id == "base" ? &base : &pattern_named(id, pos + "/1");
+            if (type != pat->type)
+                throw Error("pattern", pos + "/1", "Cue and base pattern need the same role");
+        }
+        double gain = row.size() == 3 ? number(row[2], pos + "/2", .01, 2) : 1.;
+        cues.push_back({beat, pat, gain});
     }
-    throw Error("pattern", path, "Unknown pattern; run catalog");
+    std::vector<Note> result;
+    for (size_t i = 0; i < cues.size(); ++i) {
+        auto& cue = cues[i];
+        if (!cue.pattern)
+            continue;
+        // Dynamics alone must not restart a two-bar groove or reset the voicing.
+        size_t next = i + 1, volume = i;
+        while (next < cues.size() && cues[next].pattern == cue.pattern)
+            ++next;
+        double stop = next < cues.size() ? start + cues[next].beat : end;
+        auto notes = generate(changes, *cue.pattern, octave, start + cue.beat, stop, path);
+        if (notes.size() > event_limit - result.size())
+            throw Error("limit", path, "Too many generated notes");
+        for (auto& note : notes) {
+            while (volume + 1 < next && note.at >= start + cues[volume + 1].beat)
+                ++volume;
+            note.velocity = std::min(1., note.velocity * cues[volume].gain);
+            result.push_back(std::move(note));
+        }
+        i = next - 1;
+    }
+    return result;
 }
 
 uint32_t stream(uint32_t seed, const std::string& id) {
@@ -101,7 +153,7 @@ Part read_part(const Json& j, const std::string& p, const Score& score, const Ch
     Fields f(j, p, {"id",    "instrument", "notes",      "cycle",    "pattern", "octave",
                     "start", "end",        "transpose",  "velocity", "gain_db", "pan",
                     "room",  "delay",      "tone",       "width",    "swing",   "humanize_ms",
-                    "patch", "automation", "expression", "program",  "inserts"});
+                    "patch", "automation", "expression", "program",  "inserts", "phrases"});
     Part part{};
     part.id = f.str("id");
     if (part.id.empty() || part.id.size() > 32 || !letter(part.id[0]) ||

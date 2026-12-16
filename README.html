@@ -10,16 +10,16 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;b
 @media(max-width:650px){body{font-size:15px}nav b{font-size:10px}button{padding:9px 12px}table:has(audio) thead{display:none}table:has(audio) tr{display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ccdcd4;padding:9px 0}table:has(audio) td{border:none;font-size:14px;padding:5px}table td:has(audio){width:100%}td:first-child:has(a[href*="youtube.com"]){font-weight:700}td:first-child:has(a[href*="youtube.com"])::before{content:"▶ YouTube  ";color:#0c5148}td:last-child{margin-left:auto}}
 </style>
 <nav><b>LOCAL AGENT COMPOSER / 0.2</b><div role="tablist" aria-label="Language"><button role="tab" aria-controls="ja" id="tab-ja" aria-selected="true">日本語</button><button role="tab" aria-controls="en" id="tab-en" aria-selected="false">English</button></div></nav>
-<h1>Yuranevo</h1><section id="ja" role="tabpanel" aria-labelledby="tab-ja" lang="ja" ><div class="hero"><p><strong>CPUだけで作曲・音声合成。15曲のテストで、CLIのピークRAMは約5〜11 MiB。</strong></p><p><a href="Listen.html#ja">26曲を連続再生 ↗</a></p>
+<h1>Yuranevo</h1><section id="ja" role="tabpanel" aria-labelledby="tab-ja" lang="ja" ><div class="hero"><p><strong>CPUだけで作曲・音声合成。v0.2.0 の15曲のテストで、CLIのピークRAMは約5〜11 MiB。</strong></p><p><a href="Listen.html#ja">26曲を連続再生 ↗</a></p>
 <p>Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、320音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。</p>
 <p>ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。</p>
-<p>同梱15曲を各3回レンダリングしたときのピークRAMは <strong>Linux 4.96〜10.00 MiB</strong>、<strong>Windows 4.96〜10.79 MiB</strong>。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。<a href="docs/linux.md">測定条件と曲別の結果</a></p>
+<p>v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは <strong>Linux 4.96〜10.00 MiB</strong>、<strong>Windows 4.96〜10.79 MiB</strong>。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。<a href="docs/linux.md">測定条件と曲別の結果</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-ja">免責事項</a></p>
 </div><h2>すぐに使う（推奨）</h2>
-<p><strong><a href="https://github.com/BigNekoGames/yuranevo/releases">GitHub Releases</a></strong> で <strong>v0.2.0 → Assets</strong> を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。</p>
+<p><strong><a href="https://github.com/BigNekoGames/yuranevo/releases">GitHub Releases</a></strong> で <strong>v0.3.0 → Assets</strong> を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。</p>
 <ul>
-<li><strong>Windows x64</strong> — <code>Yuranevo-v0.2.0-Windows-x64.zip</code> を右クリックし、<strong>すべて展開</strong> を選びます。</li>
-<li><strong>Linux x64</strong>（WSL2 上の Ubuntu 24.04 で検証）— <code>Yuranevo-v0.2.0-Linux-x64.tar.gz</code> を保存した場所で <code>tar -xzf Yuranevo-v0.2.0-Linux-x64.tar.gz</code> を実行します。</li>
+<li><strong>Windows x64</strong> — <code>Yuranevo-v0.3.0-Windows-x64.zip</code> を右クリックし、<strong>すべて展開</strong> を選びます。</li>
+<li><strong>Linux x64</strong>（WSL2 上の Ubuntu 24.04 で検証）— <code>Yuranevo-v0.3.0-Linux-x64.tar.gz</code> を保存した場所で <code>tar -xzf Yuranevo-v0.3.0-Linux-x64.tar.gz</code> を実行します。</li>
 </ul>
 <p>同じリリースの <code>SHA256SUMS.txt</code> でダウンロードしたファイルの SHA-256 を照合できます。展開後は <code>START_HERE.txt</code> があるフォルダーを開いてください。</p>
 <p><strong>配布ファイルが見つからない場合</strong>は<a href="#%E3%82%BD%E3%83%BC%E3%82%B9%E3%81%8B%E3%82%89%E3%83%93%E3%83%AB%E3%83%89%E3%81%99%E3%82%8B">ソースからビルド</a>してください。<strong>Code → Download ZIP</strong> と <strong>Source code</strong> には実行ファイルが含まれません。</p>
@@ -65,7 +65,7 @@ song.render(&quot;music.wav&quot;)
 g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 </code></pre>
 <p>ビルドに成功したら、同じフォルダーで<a href="#%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%81%A7%E6%9C%80%E5%88%9D%E3%81%AE%E4%B8%80%E6%9B%B2%E3%82%92%E4%BD%9C%E3%82%8B">最初の一曲を作る手順</a>に進みます。</p>
-<p><strong>0.3 開発版の自動作曲</strong>では、主題の変奏、転調、再現部を指定できます。GUI または <code>lac compose</code> で<a href="docs/after-hours.json">56小節のジャズ</a>を試せます。<a href="docs/compose.md">作曲指示の書き方</a> · <a href="docs/verification-v03.md">旧方式との比較</a>。公開版 v0.2.0 の指示を再現するには開発版で <code>"generator":"classic"</code> を指定します。</p>
+<p><strong>v0.3.0の自動作曲</strong>では、主題の変奏、転調、再現部を指定できます。区間に合わせて伴奏や編成も変化します。GUI または <code>lac compose</code> で<a href="docs/after-hours.json">56小節のジャズ</a>を試せます。<a href="docs/compose.md">作曲指示の書き方</a> · <a href="docs/verification-v03.md">旧方式との比較</a>。v0.2.0 の指示を再現するには <code>"generator":"classic"</code> を指定します。</p>
 <h2>試聴と楽譜</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="YouTube で全28本を聴く" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">YouTube で全28本を聴く</a></strong></p>
@@ -498,16 +498,16 @@ python -B tools/listen.py out/listening
 <p>外部の AI エージェントや連携サービスを使う際は、送信されるデータ、アクセス権限、利用料金をご確認ください。未公開の楽曲や機密情報の取り扱いに注意し、元の楽譜や音声はバックアップしてください。</p>
 <h3>責任の制限</h3>
 <p>適用法令で認められる最大限の範囲で、Big Neko Games、Yuranevo の開発者、著作権者および貢献者は、Yuranevo の使用または使用不能に伴う請求や損害について、一切の責任を負いません。出力物の作成、利用、公開、配布、販売に伴う請求や損害についても同様です。これには、第三者の権利侵害に関する請求や紛争、配信停止、収益化の制限、逸失利益、データの消失および外部サービスの利用料金が含まれます。</p>
-<p>法令上、免除または制限できない責任は、この免責の対象外です。この案内は <a href="LICENSE">MIT ライセンス</a> を変更するものではなく、追加のライセンス条件を課すものでもありません。</p></section><section id="en" role="tabpanel" aria-labelledby="tab-en" lang="en" hidden><div class="hero"><p><strong>CPU-only composition and synthesis. The CLI used about 5–11 MiB of peak RAM across 15 example tracks.</strong></p><p><a href="Listen.html#en">Play all 26 tracks ↗</a></p>
+<p>法令上、免除または制限できない責任は、この免責の対象外です。この案内は <a href="LICENSE">MIT ライセンス</a> を変更するものではなく、追加のライセンス条件を課すものでもありません。</p></section><section id="en" role="tabpanel" aria-labelledby="tab-en" lang="en" hidden><div class="hero"><p><strong>CPU-only composition and synthesis. The CLI used about 5–11 MiB of peak RAM across 15 example tracks in v0.2.0.</strong></p><p><a href="Listen.html#en">Play all 26 tracks ↗</a></p>
 <p>Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON brief or score to compose and arrange music with 320 sounds, then export 24-bit stereo WAV, stems or MIDI. The engine needs no GPU, external model or network connection.</p>
 <p>You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.</p>
-<p>Across three renders per track, peak RAM ranged from <strong>4.96 to 10.00 MiB on Linux</strong> and <strong>4.96 to 10.79 MiB on Windows</strong>. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. <a href="docs/linux.md">Measurement details by track</a></p>
+<p>In v0.2.0, across three renders per track, peak RAM ranged from <strong>4.96 to 10.00 MiB on Linux</strong> and <strong>4.96 to 10.79 MiB on Windows</strong>. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. <a href="docs/linux.md">Measurement details by track</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.en.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-en">Disclaimer</a></p>
 </div><h2>Quick start (recommended)</h2>
-<p>Open <strong><a href="https://github.com/BigNekoGames/yuranevo/releases">GitHub Releases</a></strong> and look under <strong>v0.2.0 → Assets</strong>. Both packages include the command-line engine. You can compose music without installing a compiler or Python.</p>
+<p>Open <strong><a href="https://github.com/BigNekoGames/yuranevo/releases">GitHub Releases</a></strong> and look under <strong>v0.3.0 → Assets</strong>. Both packages include the command-line engine. You can compose music without installing a compiler or Python.</p>
 <ul>
-<li><strong>Windows x64</strong> — Download <code>Yuranevo-v0.2.0-Windows-x64.zip</code>, right-click it and choose <strong>Extract All</strong>.</li>
-<li><strong>Linux x64</strong> (tested on Ubuntu 24.04 under WSL2) — Download <code>Yuranevo-v0.2.0-Linux-x64.tar.gz</code> and run <code>tar -xzf Yuranevo-v0.2.0-Linux-x64.tar.gz</code> on Linux.</li>
+<li><strong>Windows x64</strong> — Download <code>Yuranevo-v0.3.0-Windows-x64.zip</code>, right-click it and choose <strong>Extract All</strong>.</li>
+<li><strong>Linux x64</strong> (tested on Ubuntu 24.04 under WSL2) — Download <code>Yuranevo-v0.3.0-Linux-x64.tar.gz</code> and run <code>tar -xzf Yuranevo-v0.3.0-Linux-x64.tar.gz</code> on Linux.</li>
 </ul>
 <p>Open the extracted folder containing <code>START_HERE.txt</code>. To verify the download, compare the archive’s SHA-256 hash with its entry in <code>SHA256SUMS.txt</code> from the same release.</p>
 <p><strong>If the packages are unavailable</strong>, <a href="#build-from-source">build from source</a>. The <strong>Code → Download ZIP</strong> and <strong>Source code</strong> archives contain no executable.</p>
@@ -553,7 +553,7 @@ song.render(&quot;music.wav&quot;)
 g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 </code></pre>
 <p>After the build succeeds, <a href="#compose-your-first-track-with-an-agent">compose your first track</a> in the same folder.</p>
-<p><strong>The 0.3 development build</strong> supports motif development, key changes and reprises. Open the <a href="docs/after-hours.json">56-bar jazz brief</a> in the editor or run it through <code>lac compose</code>. See the <a href="docs/agent-guide.md">agent guide</a> and <a href="docs/verification-v03.md">comparison</a>. To reproduce a v0.2 brief in the development build, add <code>"generator":"classic"</code>.</p>
+<p><strong>The v0.3.0 engine</strong> supports motif development, key changes, reprises and section-based accompaniment. Open the <a href="docs/after-hours.json">56-bar jazz brief</a> in the editor or run it through <code>lac compose</code>. See the <a href="docs/agent-guide.md">agent guide</a> and <a href="docs/verification-v03.md">comparison</a>. To reproduce a v0.2 brief in v0.3.0, add <code>"generator":"classic"</code>.</p>
 <h2>Listen and edit</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="Play all 28 tracks on YouTube" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">Play all 28 tracks on YouTube</a></strong></p>

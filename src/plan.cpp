@@ -9,6 +9,10 @@ const std::map<std::string, int> families = {{"intro", 0},     {"theme", 0},   {
                                              {"chorus", 1},    {"bridge", 2},  {"solo", 3}};
 } // namespace
 
+Arr arrangements() {
+    return {"adaptive", "sparse", "full", "steady"};
+}
+
 Arr roles() {
     Arr names;
     for (const auto& item : families)
@@ -23,9 +27,14 @@ void plan(Brief& b) {
         throw Error("generator", "/generator", "Choose develop or classic");
     b.classic = mode == "classic";
     if (b.classic) {
-        for (auto key : {"structure", "variation", "complexity"})
+        for (auto key : {"structure", "variation", "complexity", "arrangement"})
             f.forbid(key, "This control requires the develop generator");
     }
+    b.arrangement = b.classic ? "steady" : f.has("arrangement") ? f.str("arrangement") : "adaptive";
+    auto options = arrangements();
+    if (std::none_of(options.begin(), options.end(),
+                     [&](const Json& j) { return b.arrangement == *j.as<std::string>(); }))
+        throw Error("arrangement", "/arrangement", "Choose an arrangement from lac styles");
     b.variation = f.num("variation", .65, 0, 1);
     b.complexity = f.num("complexity", .52, 0, 1);
     int visits[4] = {};
@@ -44,7 +53,7 @@ void plan(Brief& b) {
     const std::string structure_path = "/structure";
     for (auto& row : array(f.get("structure"), structure_path, 1, 64)) {
         auto path = "/structure/" + std::to_string(b.sections.size());
-        Fields section(row, path, {"section", "bars", "key"});
+        Fields section(row, path, {"section", "bars", "key", "energy"});
         auto name = section.str("section");
         auto family = families.find(name);
         if (family == families.end())
@@ -59,6 +68,9 @@ void plan(Brief& b) {
             root = pitch_class(section.str("key"), path + "/key");
         }
         b.sections.push_back({name, total, count, root, family->second, visits[family->second]++});
+        if (b.arrangement == "steady")
+            section.forbid("energy", "Section energy needs a changing arrangement");
+        b.sections.back().energy = section.num("energy", -1., 0., 1.);
         total += count;
     }
     if (total < 2)

@@ -1,6 +1,6 @@
-# 自動作曲の比較 · Composition checks for 0.3 development
+# 自動作曲の比較 · Composition checks for v0.3.0
 
-16スタイルすべてで主音 D、32小節、シード1〜10を使いました。その他は初期値です。Windows 版 v0.2.0 の実行ファイルでも同じ指示を実行し、開発版の `classic` と160曲すべてで楽譜 JSON が一致しました。演奏時間やプロセス情報は比較から除いています。
+16スタイルすべてで主音 D、32小節、シード1〜10を使いました。その他は初期値です。Windows 版 v0.2.0 の実行ファイルでも同じ指示を実行し、v0.3.0 の `classic` と160曲すべてで楽譜 JSON が一致しました。演奏時間やプロセス情報は比較から除いています。
 
 We tested 32 bars in D for every style with seeds 1–10 and otherwise default settings. We compared the full parsed scores against the Windows v0.2.0 executable. All 160 classic scores matched. These checks measure repetition and reproducibility. Listening is still needed to judge musical quality.
 
@@ -18,6 +18,12 @@ We tested 32 bars in D for every style with seeds 1–10 and otherwise default s
 Rhythm means exact local onset positions and durations in the lead part. Pitch comparisons add MIDI numbers. Velocity and articulation are ignored. Chord sequences include inversions and extensions and ignore timestamps. The script also counts distinct timelines with timestamps. Different chord spellings or colours can share a root progression.
 
 Ubuntu 24.04 under WSL2, seeds 1–100 per style, develop only · 1,600 scores, 1,355 chord symbol sequences, 100 distinct chord timelines per style. No exact triple repetition of the opening eight-bar rhythm in this set. This result covers the tested settings. Short custom chord lists are deliberately repeated.
+
+## 伴奏だけの比較 / Isolating accompaniment
+
+`python -B tools/measure_backing.py` では32小節を Dm と G7 の2コードに固定しました。同一シードで `steady` と `adaptive` を切り替え、160組すべてで主旋律の音符が一致しました。最初の8小節の伴奏リズムが続く2区間でも完全一致した曲は固定伴奏で160曲、自動編成で0曲でした。
+
+For each style with seeds 1–10 we fixed a two-chord vamp and compared the same lead under steady and adaptive backing. We expanded each score without swing or humanization. We counted each backing part's attacks on a sixteenth-note grid, ignoring pitch, velocity, duration and simultaneous voice count. The first three eight-bar blocks matched in 160/160 steady scores and 0/160 adaptive scores. Instrument entrances also affect this measure.
 
 ## 再現手順 / Reproduce
 

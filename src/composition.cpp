@@ -18,10 +18,10 @@ std::string spell(int pc) {
 }
 
 Brief::Brief(const Json& input)
-    : fields(input, "",
-             {"version", "title", "key", "scale", "style", "bars", "bpm", "swing", "seed", "density",
-              "lead", "form", "motif", "progression", "loop", "generator", "variation", "complexity",
-              "structure"}),
+    : fields(input, "", {"version",   "title",     "key",        "scale",       "style",
+                         "bars",      "bpm",       "swing",      "seed",        "density",
+                         "lead",      "form",      "motif",      "progression", "loop",
+                         "generator", "variation", "complexity", "structure",   "arrangement"}),
       style(select_style(choice(fields, "style", "chamber"))),
       lead(find_sound(choice(fields, "lead", style.lead), "/lead")),
       root(pitch_class(choice(fields, "key", "D"), "/key")),
@@ -182,7 +182,6 @@ Arr melody(const Brief& b, const Changes& changes) {
 }
 } // namespace
 
-namespace {
 Obj track(const Sound& s, const char* id, double gain, double pan, double room) {
     Obj p = s.fields();
     p["id"] = id;
@@ -192,6 +191,7 @@ Obj track(const Sound& s, const char* id, double gain, double pan, double room) 
     return p;
 }
 
+namespace {
 Arr percussion(const Brief& b, int lane) {
     Arr notes;
     std::string_view style = b.style.id;
@@ -236,7 +236,7 @@ Arr percussion(const Brief& b, int lane) {
     return notes;
 }
 } // namespace
-Json write(const Brief& b) {
+Json write(const Brief& b, Obj& info) {
     Arr symbols, parts;
     Changes changes;
     if (b.classic) {
@@ -295,6 +295,8 @@ Json write(const Brief& b) {
             drum["notes"] = percussion(b, i);
             parts.emplace_back(std::move(drum));
         }
+    if (b.arrangement != "steady")
+        orchestrate(b, changes, parts, info);
     return Obj{{"version", 1},
                {"title", b.title},
                {"bpm", b.bpm},
@@ -316,12 +318,15 @@ Json compose(const Json& brief, Obj& info) {
                                   {"start_bar", s.first + 1},
                                   {"bars", s.bars},
                                   {"key", writer::spell(s.root)}});
-    info["composition"] =
+    Obj report =
         Obj{{"generator", b.classic ? "classic" : "develop"},
             {"sections", std::move(sections)},
             {"beats_per_bar", b.style.bar},
             {"progression_repeats", !b.progression.empty() && int(b.progression.size()) < b.bars}};
-    return writer::write(b);
+    report["arrangement"] = b.arrangement;
+    auto score = writer::write(b, report);
+    info["composition"] = std::move(report);
+    return score;
 }
 Obj composer_catalog() {
     Arr styles;
@@ -345,6 +350,7 @@ Obj composer_catalog() {
     return {{"styles", std::move(styles)},
             {"scales", std::move(scales)},
             {"sections", writer::roles()},
+            {"arrangements", writer::arrangements()},
             {"generators", Arr{"develop", "classic"}},
             {"brief", Obj{{"version", 1}, {"style", "silk"}, {"key", "D"}, {"bars", 8}, {"seed", 19}}}};
 }

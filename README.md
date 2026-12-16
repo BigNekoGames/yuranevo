@@ -2,22 +2,22 @@
 
 **日本語**　|　[English](README.en.md)
 
-**CPUだけで作曲・音声合成。15曲のテストで、CLIのピークRAMは約5〜11 MiB。**
+**CPUだけで作曲・音声合成。v0.2.0 の15曲のテストで、CLIのピークRAMは約5〜11 MiB。**
 
 Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、320音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。
 
 ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。
 
-同梱15曲を各3回レンダリングしたときのピークRAMは **Linux 4.96〜10.00 MiB**、**Windows 4.96〜10.79 MiB**。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。[測定条件と曲別の結果](docs/linux.md)
+v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは **Linux 4.96〜10.00 MiB**、**Windows 4.96〜10.79 MiB**。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。[測定条件と曲別の結果](docs/linux.md)
 
 [Agent guide](docs/agent-guide.md) · [Python](docs/python.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [320 sounds](docs/sounds.md) · [MIT License](LICENSE) · [免責事項](DISCLAIMER.md#日本語)
 
 ## すぐに使う（推奨）
 
-**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** で **v0.2.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
+**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** で **v0.3.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
 
-- **Windows x64** — `Yuranevo-v0.2.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
-- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.2.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.2.0-Linux-x64.tar.gz` を実行します。
+- **Windows x64** — `Yuranevo-v0.3.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
+- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.3.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.3.0-Linux-x64.tar.gz` を実行します。
 
 同じリリースの `SHA256SUMS.txt` でダウンロードしたファイルの SHA-256 を照合できます。展開後は `START_HERE.txt` があるフォルダーを開いてください。
 
@@ -92,7 +92,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 ビルドに成功したら、同じフォルダーで[最初の一曲を作る手順](#エージェントで最初の一曲を作る)に進みます。
 
-**0.3 開発版の自動作曲**では、主題の変奏、転調、再現部を指定できます。GUI または `lac compose` で[56小節のジャズ](docs/after-hours.json)を試せます。[作曲指示の書き方](docs/compose.md) · [旧方式との比較](docs/verification-v03.md)。公開版 v0.2.0 の指示を再現するには開発版で `"generator":"classic"` を指定します。
+**v0.3.0の自動作曲**では、主題の変奏、転調、再現部を指定できます。区間に合わせて伴奏や編成も変化します。GUI または `lac compose` で[56小節のジャズ](docs/after-hours.json)を試せます。[作曲指示の書き方](docs/compose.md) · [旧方式との比較](docs/verification-v03.md)。v0.2.0 の指示を再現するには `"generator":"classic"` を指定します。
 
 ## 試聴と楽譜
 

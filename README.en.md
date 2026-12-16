@@ -2,22 +2,22 @@
 
 [日本語](README.md)　|　**English**
 
-**CPU-only composition and synthesis. The CLI used about 5–11 MiB of peak RAM across 15 example tracks.**
+**CPU-only composition and synthesis. The CLI used about 5–11 MiB of peak RAM across 15 example tracks in v0.2.0.**
 
 Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON brief or score to compose and arrange music with 320 sounds, then export 24-bit stereo WAV, stems or MIDI. The engine needs no GPU, external model or network connection.
 
 You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.
 
-Across three renders per track, peak RAM ranged from **4.96 to 10.00 MiB on Linux** and **4.96 to 10.79 MiB on Windows**. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. [Measurement details by track](docs/linux.md)
+In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 MiB on Linux** and **4.96 to 10.79 MiB on Windows**. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. [Measurement details by track](docs/linux.md)
 
 [Agent guide](docs/agent-guide.md) · [Python](docs/python.en.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [320 sounds](docs/sounds.md) · [MIT License](LICENSE) · [Disclaimer](DISCLAIMER.md#english)
 
 ## Quick start (recommended)
 
-Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** and look under **v0.2.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
+Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** and look under **v0.3.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
 
-- **Windows x64** — Download `Yuranevo-v0.2.0-Windows-x64.zip`, right-click it and choose **Extract All**.
-- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.2.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.2.0-Linux-x64.tar.gz` on Linux.
+- **Windows x64** — Download `Yuranevo-v0.3.0-Windows-x64.zip`, right-click it and choose **Extract All**.
+- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.3.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.3.0-Linux-x64.tar.gz` on Linux.
 
 Open the extracted folder containing `START_HERE.txt`. To verify the download, compare the archive’s SHA-256 hash with its entry in `SHA256SUMS.txt` from the same release.
 
@@ -92,7 +92,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 After the build succeeds, [compose your first track](#compose-your-first-track-with-an-agent) in the same folder.
 
-**The 0.3 development build** supports motif development, key changes and reprises. Open the [56-bar jazz brief](docs/after-hours.json) in the editor or run it through `lac compose`. See the [agent guide](docs/agent-guide.md) and [comparison](docs/verification-v03.md). To reproduce a v0.2 brief in the development build, add `"generator":"classic"`.
+**The v0.3.0 engine** supports motif development, key changes, reprises and section-based accompaniment. Open the [56-bar jazz brief](docs/after-hours.json) in the editor or run it through `lac compose`. See the [agent guide](docs/agent-guide.md) and [comparison](docs/verification-v03.md). To reproduce a v0.2 brief in v0.3.0, add `"generator":"classic"`.
 
 ## Listen and edit
 

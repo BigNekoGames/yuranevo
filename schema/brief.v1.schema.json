@@ -419,6 +419,12 @@
             "type": "string",
             "pattern": "^[A-G][#b]?$",
             "description": "Local tonic. Omit to use the global key."
+          },
+          "energy": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Override accompaniment energy for this section."
           }
         },
         "required": [
@@ -426,6 +432,16 @@
           "bars"
         ]
       }
+    },
+    "arrangement": {
+      "enum": [
+        "adaptive",
+        "sparse",
+        "full",
+        "steady"
+      ],
+      "default": "adaptive",
+      "description": "Control backing changes without rewriting the melody."
     }
   },
   "required": [
@@ -468,6 +484,11 @@
               "required": [
                 "complexity"
               ]
+            },
+            {
+              "required": [
+                "arrangement"
+              ]
             }
           ]
         }
@@ -486,6 +507,31 @@
               "not": {
                 "required": [
                   "key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "arrangement": {
+            "const": "steady"
+          }
+        },
+        "required": [
+          "arrangement"
+        ]
+      },
+      "then": {
+        "properties": {
+          "structure": {
+            "items": {
+              "not": {
+                "required": [
+                  "energy"
                 ]
               }
             }

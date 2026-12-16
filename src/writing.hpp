@@ -8,6 +8,7 @@ namespace lac::writer {
 struct Section {
     std::string name;
     int first, bars, root, family, visit;
+    double energy = -1.; // negative requests the section default
 };
 
 struct Brief {
@@ -23,6 +24,7 @@ struct Brief {
     std::vector<std::string> progression;
     std::string form, title, scale;
     bool classic = false;
+    std::string arrangement;
     double variation, complexity;
     std::vector<Section> sections;
     double beats() const { return bars * style.bar; }
@@ -44,6 +46,9 @@ std::string spell(int pc);
 int degree_pitch(const Brief& b, int degree, int root);
 void plan(Brief& b);
 Arr roles();
+Arr arrangements();
+Obj track(const Sound& s, const char* id, double gain, double pan, double room);
+void orchestrate(const Brief& b, const Changes& changes, Arr& parts, Obj& info);
 Arr harmony(const Brief& b);
 Arr develop(const Brief& b, const Changes& changes);
 } // namespace lac::writer

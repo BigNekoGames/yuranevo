@@ -31,6 +31,7 @@ handwritten score ─────┘                   │       ├───→
 | 区間と主音 | [plan.cpp](../src/plan.cpp) で小節ごとの範囲を確定し、同じ主題に属する区間を分類 |
 | 自動和声 | [harmony.cpp](../src/harmony.cpp) で終止から逆に進行を選び、転回形と経過和音を追加 |
 | 主題と変奏 | [develop.cpp](../src/develop.cpp) で発音位置と音型を選び、和音、狙った旋律、前の音からの移動を考慮して小節単位で音高列を探索 |
+| 伴奏と編成 | [orchestration.cpp](../src/orchestration.cpp) で区間別に伴奏、フィル、応答、持続音を決め、[score.cpp](../src/score.cpp) の `backing` でコード連動のパターンを音符に変換 |
 | MIDI 取り込み、長さの調整 | [smf.cpp](../src/smf.cpp) が形式を読み、[import.cpp](../src/import.cpp) が演奏を解釈。[timing.cpp](../src/timing.cpp) は目標サンプル数から BPM を求める |
 | 音色の検索、試奏、MIDI の対応 | [sounds.cpp](../src/sounds.cpp) の `sounds`、`audition`、`midi_sound` |
 | 曲の調律と1音の変化 | [temperament.cpp](../src/temperament.cpp)、[expression.cpp](../src/expression.cpp)、[gestures.cpp](../src/gestures.cpp) |

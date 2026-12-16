@@ -207,18 +207,22 @@ let previousBrief = { version: 1, style: 'silk', key: 'D', bars: 8, seed: 19 };
 export function rememberBrief(brief) {
   previousBrief = { version: 1, style: 'chamber', key: 'D', bars: 8, seed: 1, ...brief };
 }
-function sectionText({ section, bars, key }) {
-  return section + ':' + bars + (key ? '@' + key : '');
+function sectionText({ section, bars, key, energy }) {
+  return section + ':' + bars + (key ? '@' + key : '') + (energy == null ? '' : '!' + energy);
 }
 
 function parseSections(text, allowed) {
   if (!text.trim()) return [];
   const result = [];
   for (const word of text.trim().split(/[\s,|]+/)) {
-    const match = /^([a-z]+):([1-9]\d?)(?:@([A-G][b#]?))?$/.exec(word);
+    const match = /^([a-z]+):([1-9]\d?)(?:@([A-G][b#]?))?(?:!((?:0|1)(?:\.\d+)?|\.\d+))?$/.exec(word);
     if (!match || !allowed.includes(match[1])) return null;
     const part = { section: match[1], bars: Number(match[2]) };
     if (match[3]) part.key = match[3];
+    if (match[4]) {
+      part.energy = Number(match[4]);
+      if (part.energy > 1) return null;
+    }
     result.push(part);
   }
   return result;
@@ -226,7 +230,7 @@ function parseSections(text, allowed) {
 
 export function composer(bank, apply) {
   const panel = $('composePanel'),
-    { styles, scales, sections = [], generators = [] } = bank.composer;
+    { styles, scales, sections = [], generators = [], arrangements = [] } = bank.composer;
   // A checkout may still have a v0.2 binary until the next local build.
   const supportsDevelopment = generators.includes('develop');
   heading(panel, 'composeTitle', tr('自動作曲'), 'SKETCH');
@@ -272,6 +276,12 @@ export function composer(bank, apply) {
   );
   generator.id = 'composeGenerator';
   generator.disabled = !supportsDevelopment;
+  const arrangement = options(
+    el('select'),
+    [['adaptive', tr('区間に合わせる')], ['sparse', tr('少人数')], ['full', tr('厚め')], ['steady', tr('一定')]],
+    brief.arrangement || 'adaptive'
+  );
+  arrangement.id = 'composeArrangement';
   const complexity = number('composeComplexity', brief.complexity ?? 0.52, 0, 1, 'any');
   const variation = number('composeVariation', brief.variation ?? 0.65, 0, 1, 'any');
   const structure = Object.assign(el('input'), {
@@ -336,6 +346,7 @@ export function composer(bank, apply) {
     field(tr('生成方式'), generator),
     field(tr('和声の複雑さ　0〜1'), complexity),
     field(tr('旋律の変化　0〜1'), variation),
+    field(tr('伴奏の編成'), arrangement),
     sectionField
   );
   const footer = el('div', 'panelFoot'),
@@ -351,6 +362,8 @@ export function composer(bank, apply) {
     'quiet',
     tr('区間を入力すると小節数は合計値になります。使える区間　') + sections.join(', ')
   );
+  if (arrangements.length)
+    available.textContent += '　' + tr('例　theme:8 bridge:4@G!0.4 reprise:8　! は伴奏の強さ（0〜1）です。');
   let manualBars = bars.value;
   function updatePlan() {
     const classic = generator.value === 'classic';
@@ -360,11 +373,14 @@ export function composer(bank, apply) {
     const count = plan?.reduce((sum, item) => sum + item.bars, 0);
     structure.disabled = variation.disabled = available.hidden = classic;
     complexity.disabled = classic || fixed;
+    arrangement.disabled = classic || !arrangements.length;
     if (!bars.disabled) manualBars = bars.value;
     bars.disabled = form.disabled = named;
     bars.value = named ? (count ?? '') : manualBars;
     let problem = '';
-    if (!plan) problem = tr('区間は theme:8 bridge:4@G reprise:8 のように指定します。');
+    if (!plan) problem = tr('区間は theme:8 bridge:4@G!0.4 reprise:8 のように指定します。');
+    else if (arrangement.value === 'steady' && plan.some((s) => s.energy != null))
+      problem = tr('区間の強さを指定する場合は「一定」以外の編成を選んでください。');
     else if (named && (count < 2 || count > 64)) problem = tr('合計は2〜64小節です。');
     else if (fixed && plan.some((s) => s.key)) problem = tr('区間で転調する場合はコードを空欄にしてください。');
     structure.setCustomValidity(problem);
@@ -395,6 +411,7 @@ export function composer(bank, apply) {
       loop: repeat.checked,
     };
     if (supportsDevelopment) data.generator = generator.value;
+    if (!arrangement.disabled) data.arrangement = arrangement.value;
     if (plan.length) data.structure = plan;
     else data.form = form.value.trim().toUpperCase();
     if (!variation.disabled) data.variation = +variation.value;
@@ -468,7 +485,7 @@ export function composer(bank, apply) {
   );
   fields.oninput = (event) => {
     stop();
-    if ([generator, structure, progression, bars].includes(event.target)) updatePlan();
+    if ([generator, structure, progression, bars, arrangement].includes(event.target)) updatePlan();
   };
   panel.onclose = stop;
   panel.append(
