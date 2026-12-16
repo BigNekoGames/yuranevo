@@ -49,7 +49,7 @@ notes = timed.arrange()
 notes.save("expanded.json")
 ```
 
-v0.3.0の例は `cue = Song.compose(style="bossa", seed=17, arrangement="full", variation=0.7, structure=[{"section":"theme","bars":8},{"section":"reprise","bars":4}])` です。`cue.info["composition"]["sections"]` から区間を取得できます。[作曲指示](compose.md)も参照してください。
+区間指定の例は `cue = Song.compose(style="bossa", seed=17, arrangement="full", variation=0.7, structure=[{"section":"theme","bars":8},{"section":"reprise","bars":4}])` です。`cue.info["composition"]["sections"]` から区間を取得できます。[作曲指示](compose.md)も参照してください。
 
 `Song.compose(brief)` は作曲指示の辞書も受け付けます。`fit` と `arrange` は元の曲を保ったまま別の曲を返します。映像合わせには `cue.fit(frames=300, fps="30000/1001")` のような指定もできます。展開後はコード進行に連動せず、音符ごとに編集できます。
 
@@ -61,6 +61,25 @@ v0.3.0の例は `cue = Song.compose(style="bossa", seed=17, arrangement="full", 
 | `song.save(path)` | 検証し、新規作成した JSON のパス |
 | `song.render(path, stems=..., jobs=..., buffer_mib=...)` | 24ビットステレオ WAV と任意のパート別 WAV を保存し、計測結果を辞書で返す |
 | `song.midi(path, bends=True)` | MIDI を保存し、結果を辞書で返す。音色の完全な再現には WAV を使用 |
+
+## 4つの伴奏を比べる
+
+v0.4.0の例です。4案を一括で作り、最初の2案を比べて楽譜と音声を保存します。`vary` は `all`、`melody`、`harmony`、`rhythm`、`arrangement` を選べます。候補番号は1から始まります。再生成するなら各案の `brief` も残してください。[比較値の読み方](compose.md)
+
+```python
+from yuranevo import Engine, Song
+
+engine = Engine()
+batch = engine.candidates({"style": "rock", "seed": 37}, count=4, vary="arrangement")
+a, b = batch["candidates"][:2]
+print(engine.compare(a["score"], b["score"]))
+for take in (a, b):
+    piece = Song.from_dict(take["score"], engine=engine)
+    piece.validate()
+    name = "take-" + str(take["index"])
+    piece.save(name + ".json")
+    piece.render(name + ".wav")
+```
 
 ## エージェントからの利用
 

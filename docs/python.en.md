@@ -49,7 +49,7 @@ notes = timed.arrange()
 notes.save("expanded.json")
 ```
 
-With v0.3.0, try `cue = Song.compose(style="bossa", seed=17, arrangement="full", variation=0.7, structure=[{"section":"theme","bars":8},{"section":"reprise","bars":4}])`. Read `cue.info["composition"]["sections"]` for the plan. See [brief controls](agent-guide.md).
+For sections, try `cue = Song.compose(style="bossa", seed=17, arrangement="full", variation=0.7, structure=[{"section":"theme","bars":8},{"section":"reprise","bars":4}])`. Read `cue.info["composition"]["sections"]` for the plan. See [brief controls](agent-guide.md).
 
 `Song.compose(brief)` also accepts a dictionary. Both `fit` and `arrange` preserve the original and return new songs. For video, use a frame count and rate, e.g. `cue.fit(frames=300, fps="30000/1001")`. Once expanded, the notes can be edited independently of the chord progression.
 
@@ -61,6 +61,25 @@ With v0.3.0, try `cue = Song.compose(style="bossa", seed=17, arrangement="full",
 | `song.save(path)` | Path to a newly created, validated JSON score |
 | `song.render(path, stems=..., jobs=..., buffer_mib=...)` | Write a 24-bit stereo WAV and optional stems. Return mix measurements |
 | `song.midi(path, bends=True)` | Write a MIDI file and return a summary. Use WAV to preserve the exact timbre |
+
+## Compare four arrangements
+
+With v0.4.0, generate four takes and save the first two as scores and audio. Set `vary` to `all`, `melody`, `harmony`, `rhythm` or `arrangement`. Take indices start at 1. Keep each selected `brief` for recomposition. See [how to read similarity](agent-guide.md#read-similarity).
+
+```python
+from yuranevo import Engine, Song
+
+engine = Engine()
+batch = engine.candidates({"style": "rock", "seed": 37}, count=4, vary="arrangement")
+a, b = batch["candidates"][:2]
+print(engine.compare(a["score"], b["score"]))
+for take in (a, b):
+    piece = Song.from_dict(take["score"], engine=engine)
+    piece.validate()
+    name = "take-" + str(take["index"])
+    piece.save(name + ".json")
+    piece.render(name + ".wav")
+```
 
 ## Agent access
 

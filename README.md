@@ -14,6 +14,8 @@ v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは 
 
 ## すぐに使う（推奨）
 
+v0.4.0 の新機能はこのソースをビルドするか、同梱の v0.4.0 実行ファイルで試せます。以下は公開済みの v0.3.0 の入手方法です。
+
 **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** で **v0.3.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
 
 - **Windows x64** — `Yuranevo-v0.3.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
@@ -47,7 +49,7 @@ v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは 
 ./build/lac render first.json -o first.wav
 ```
 
-[作曲指示](tools/sand-brief.json)から、ネイとウードを使う7/8拍子の楽譜 `first.json` を作り、検証して `first.wav` に書き出します。各コマンドは JSON を返します。`ok` が `false` なら `error` の指す箇所を直して再検証します。別テイクには新しい出力名を付けてください。
+[作曲指示](tools/sand-brief.json)から、7/8拍子の楽譜 `first.json` を作り、検証して `first.wav` に書き出します。各コマンドは JSON を返します。`ok` が `false` なら `error` の指す箇所を直して再検証します。別テイクには新しい出力名を付けてください。
 
 以降の Windows 用コマンドを Linux で実行するときは、`.\build\lac.exe` を `./build/lac`、パスの `\` を `/`、`python` を `python3` に置き換えます。
 
@@ -92,7 +94,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 ビルドに成功したら、同じフォルダーで[最初の一曲を作る手順](#エージェントで最初の一曲を作る)に進みます。
 
-**v0.3.0の自動作曲**では、主題の変奏、転調、再現部を指定できます。区間に合わせて伴奏や編成も変化します。GUI または `lac compose` で[56小節のジャズ](docs/after-hours.json)を試せます。[作曲指示の書き方](docs/compose.md) · [旧方式との比較](docs/verification-v03.md)。v0.2.0 の指示を再現するには `"generator":"classic"` を指定します。
+**v0.4.0 開発版**では、同じ指示からGUIで4案、CLI・Pythonで2〜12案を作り、旋律やリズムの類似度を見ながら聴き比べられます。旋律・和声・リズム・編曲に別々のシードを指定できます。[ロックの作曲指示](docs/contrast.json)や[56小節のジャズ](docs/after-hours.json)を「自動作曲」で試せます。[作曲ガイド](docs/compose.md) · [300曲の比較](docs/verification-v04.md)。v0.3の指示を再現するときは `"generator":"develop03"`、v0.2には `"generator":"classic"` を使います。
 
 ## 試聴と楽譜
 
@@ -270,7 +272,7 @@ Yuranevo（ユラネヴォ）は同じ JSON 楽譜を扱う任意のエディタ
 
 ## できることと制約
 
-固定の有音程楽器128、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は16スタイル、16音階、20の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。
+固定の有音程楽器128、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は16スタイル、16音階、24の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。
 
 ```powershell
 python -B -m unittest discover -s tests -v

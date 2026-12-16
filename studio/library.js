@@ -233,6 +233,7 @@ export function composer(bank, apply) {
     { styles, scales, sections = [], generators = [], arrangements = [] } = bank.composer;
   // A checkout may still have a v0.2 binary until the next local build.
   const supportsDevelopment = generators.includes('develop');
+  const supportsTakes = generators.includes('develop03');
   heading(panel, 'composeTitle', tr('自動作曲'), 'SKETCH');
   const fields = el('div', 'composeGrid'),
     brief = previousBrief;
@@ -271,7 +272,9 @@ export function composer(bank, apply) {
   });
   const generator = options(
     el('select'),
-    [['develop', tr('展開あり')], ['classic', tr('旧方式（0.2）')]],
+    [['develop', tr('展開あり')],
+     ...(supportsTakes ? [['develop03', tr('旧方式（0.3）')]] : []),
+     ['classic', tr('旧方式（0.2）')]],
     supportsDevelopment ? brief.generator || 'develop' : 'classic'
   );
   generator.id = 'composeGenerator';
@@ -291,7 +294,7 @@ export function composer(bank, apply) {
   });
   const sectionField = field(tr('区間と小節数（任意）'), structure);
   sectionField.classList.add('sectionField');
-  const form = Object.assign(el('input'), { id: 'composeForm', value: brief.form || 'AABA', maxLength: 32 });
+  const form = Object.assign(el('input'), { id: 'composeForm', value: brief.form || '', placeholder: tr('自動選択'), maxLength: 32 });
   const progression = Object.assign(el('input'), {
     id: 'composeProgression',
     value: (brief.progression || []).join(' '),
@@ -302,6 +305,32 @@ export function composer(bank, apply) {
     placeholder: tr('例　0 2 4 3 1'),
   });
   const repeat = Object.assign(el('input'), { type: 'checkbox', checked: !!brief.loop });
+  const trio = options(el('select'), [
+    ['', tr('自動選択')], ['0', tr('標準編成')],
+    ['1', tr('別編成 1')], ['2', tr('別編成 2')],
+  ], String(brief.ensemble ?? ''));
+  trio.id = 'composeEnsemble';
+  const ending = options(el('select'), [
+    ['auto', tr('自動選択')], ['resolve', tr('主和音に戻る')], ['plagal', tr('変格終止')],
+    ['hold', tr('長く伸ばす')], ['stop', tr('短く止める')], ['open', tr('余韻を残す')],
+  ], brief.ending || 'auto');
+  ending.id = 'composeEnding';
+  const overrides = el('details', 'sectionField');
+  overrides.open = !!brief.seeds;
+  const pins = el('div', 'seedGrid');
+  const domains = [
+    ['melody', tr('旋律のシード')], ['harmony', tr('和声のシード')],
+    ['rhythm', tr('リズムのシード')], ['arrangement', tr('編曲のシード')],
+  ];
+  const seedInputs = domains.map(([name, label]) => {
+    const input = number('seed-' + name, brief.seeds?.[name] ?? '', 0, 4294967295);
+    input.required = false;
+    pins.append(field(label, input));
+    return [name, input];
+  });
+  overrides.append(el('summary', '', tr('個別シード')), el('p', 'quiet', tr('空欄は共通のシードを使います。')), pins);
+  const takes = el('div', 'takeList');
+  takes.id = 'compareTakes';
   const hint = el('p', 'quiet'),
     error = el('p', 'dialogError');
   error.setAttribute('role', 'alert');
@@ -317,7 +346,7 @@ export function composer(bank, apply) {
       tr(' 拍 ／ ') +
       (names[scale.value || item.scale] || item.scale) +
       ' ／ ' +
-      (lead.value || item.lead) +
+      tr('基本編成') + '　' + (lead.value || item.lead) +
       ' ＋ ' +
       item.harmony +
       ' ＋ ' +
@@ -349,6 +378,7 @@ export function composer(bank, apply) {
     field(tr('伴奏の編成'), arrangement),
     sectionField
   );
+  if (supportsTakes) fields.append(field(tr('楽器編成'), trio), field(tr('曲の終わり方'), ending), overrides);
   const footer = el('div', 'panelFoot'),
     player = el('audio');
   player.controls = true;
@@ -367,6 +397,11 @@ export function composer(bank, apply) {
   let manualBars = bars.value;
   function updatePlan() {
     const classic = generator.value === 'classic';
+    const modern = supportsTakes && generator.value === 'develop';
+    overrides.hidden = trio.disabled = !modern;
+    ending.disabled = !modern || repeat.checked;
+    form.placeholder = modern ? tr('自動選択') : 'AABA';
+    for (const [, input] of seedInputs) input.disabled = !modern;
     const fixed = !!progression.value.trim();
     const named = !classic && !!structure.value.trim();
     const plan = named ? parseSections(structure.value, sections) : [];
@@ -413,7 +448,12 @@ export function composer(bank, apply) {
     if (supportsDevelopment) data.generator = generator.value;
     if (!arrangement.disabled) data.arrangement = arrangement.value;
     if (plan.length) data.structure = plan;
-    else data.form = form.value.trim().toUpperCase();
+    else if (form.value.trim()) data.form = form.value.trim().toUpperCase();
+    if (!trio.disabled && trio.value !== '') data.ensemble = Number(trio.value);
+    if (!ending.disabled && ending.value !== 'auto') data.ending = ending.value;
+    for (const [name, input] of seedInputs) {
+      if (!input.disabled && input.value !== '') (data.seeds ??= {})[name] = Number(input.value);
+    }
     if (!variation.disabled) data.variation = +variation.value;
     if (!complexity.disabled) data.complexity = +complexity.value;
     if (title.value || brief.title === '') data.title = title.value;
@@ -434,6 +474,54 @@ export function composer(bank, apply) {
     error.textContent = '';
     preview.disabled = false;
     use.disabled = false;
+  }
+  function showTakes(bundle, active) {
+    takes.replaceChildren(
+      el('b', '', tr('選択中の案との類似度')),
+      el('p', 'quiet', tr('全体') + '  ·  ' + tr('旋律・リズム・和声・ドラムの順'))
+    );
+    const percent = (value) => value == null ? '–' : Math.round(value * 100) + '%';
+    for (const take of bundle.candidates) {
+      const row = el('div', 'takeRow');
+      const selected = take.index === active;
+      const pick = button(selected ? tr('選択中') : tr('選択'), () => {
+        stop();
+        seed.value = take.brief.seed;
+        showTakes(bundle, take.index);
+      }, selected ? 'accent' : '');
+      pick.disabled = selected;
+      const meta = el('div');
+      const players = take.score.parts.slice(0, 3).map(p => p.patch || p.instrument);
+      meta.append(el('b', '', tr('候補') + ' ' + take.index + '  ·  ' + tr('シード') + ' ' + take.brief.seed),
+                  el('div', 'quiet', players.join(' / ')));
+      let values = '—';
+      if (!selected) {
+        const pair = bundle.pairs.find(p => p.left === Math.min(active, take.index) &&
+                                             p.right === Math.max(active, take.index));
+        const s = pair.similarity;
+        values = percent(s.overall) + '  ·  ' +
+          [s.melody, s.rhythm, s.harmony, s.drums].map(percent).join(' / ');
+      }
+      row.append(meta, el('span', 'takeValues', values), pick);
+      takes.append(row);
+    }
+    takes.append(el('p', 'quiet', tr('選んだ案を下のボタンで試聴・保存できます。')));
+  }
+  async function compareTakes() {
+    const data = build();
+    if (!data) return;
+    stop();
+    const tag = token;
+    error.textContent = tr('案を作成中…');
+    try {
+      const bundle = await request('candidates', data);
+      if (tag !== token) return;
+      error.textContent = '';
+      showTakes(bundle, 1);
+      takes.scrollIntoView({ block: 'start' });
+    } catch (e) {
+      if (tag === token) error.textContent = e.message;
+    }
   }
   async function generate(action) {
     const data = build();
@@ -474,8 +562,14 @@ export function composer(bank, apply) {
     use = button(tr('この曲を開く'), () => generate('apply'), 'primary');
   preview.id = 'previewBrief';
   use.id = 'applyBrief';
+  if (supportsTakes) {
+    const compare = button(tr('4案を比較'), compareTakes, 'accent');
+    compare.id = 'makeTakes';
+    footer.append(compare);
+  }
   footer.append(
     button(tr('別の種'), () => {
+      takes.replaceChildren();
       stop();
       seed.value = (Number(seed.value) + 1) >>> 0;
     }),
@@ -485,7 +579,8 @@ export function composer(bank, apply) {
   );
   fields.oninput = (event) => {
     stop();
-    if ([generator, structure, progression, bars, arrangement].includes(event.target)) updatePlan();
+    takes.replaceChildren();
+    if ([generator, structure, progression, bars, arrangement, repeat].includes(event.target)) updatePlan();
   };
   panel.onclose = stop;
   panel.append(
@@ -493,6 +588,7 @@ export function composer(bank, apply) {
     fields,
     available,
     advice,
+    takes,
     error,
     player,
     footer

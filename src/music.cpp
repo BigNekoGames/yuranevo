@@ -194,6 +194,43 @@ std::vector<Note> generate(const Changes& changes, const Pattern& pattern, int o
                 }
                 add(a + k, n, std::min(.89, b - a - k), k % 2 ? .69 : .83);
             }
+        } else if (name == "power" || name == "pedal") {
+            // Keep the two parts locked while respecting inversions on bass.
+            int key = base + c.root;
+            int upper = key + c.intervals[std::min<size_t>(2, c.intervals.size() - 1)];
+            for (double t = a; t < b; t += 4) {
+                for (int tick : {0, 3, 4, 6, 10, 12, 14}) {
+                    double pos = t + tick * .25;
+                    if (pos >= b)
+                        break;
+                    bool mute = tick == 3 || tick == 4 || tick == 10 || tick == 14;
+                    auto art = mute ? Art::Mute : Art::Normal;
+                    auto len = std::min(b - pos, mute ? .22 : tick == 12 ? .44 : .65);
+                    if (name == "pedal") {
+                        add(pos, tick == 14 ? fifth : root, len, mute ? .63 : .84);
+                    } else {
+                        add(pos, key, len, mute ? .65 : .82, art);
+                        if (!mute)
+                            add(pos + .012, upper, len - .012, .69);
+                    }
+                }
+            }
+        } else if (name == "push") {
+            for (double t = a; t < b; t += 4) {
+                for (int tick : {0, 6, 11, 14}) {
+                    double pos = t + tick * .25;
+                    if (pos >= b)
+                        break;
+                    int key = tick == 6 ? fifth : tick == 11 ? root + 12 : root;
+                    add(pos, key, std::min(b - pos, tick < 10 ? .95 : .38), tick ? .7 : .83);
+                }
+            }
+        } else if (name == "stabs") {
+            for (double t = a; t < b; t += 4) {
+                block(t, .38, .76);
+                block(t + 1.5, .31, .57);
+                block(t + 3, .43, .65);
+            }
         } else if (name == "bass" || name == "ostinato") {
             const bool pulse = name == "ostinato";
             for (double t = a; t < b; t += 4) {

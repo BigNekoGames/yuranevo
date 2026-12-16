@@ -13,8 +13,8 @@ struct Section {
 
 struct Brief {
     Fields fields;
-    const Style style;
-    const Sound lead;
+    Style style;
+    Sound lead;
     int root, bars;
     double bpm, density, swing;
     uint32_t seed;
@@ -23,7 +23,11 @@ struct Brief {
     std::vector<int> motif;
     std::vector<std::string> progression;
     std::string form, title, scale;
-    bool classic = false;
+    bool classic = false, previous = false;
+    bool modern() const { return !classic && !previous; }
+    std::string ending = "resolve";
+    int band = 0;
+    uint32_t melody_seed, harmony_seed, rhythm_seed, arrangement_seed;
     std::string arrangement;
     double variation, complexity;
     std::vector<Section> sections;
@@ -35,8 +39,8 @@ struct Brief {
 
 // One stream per decision. Adding a drum or an ornament must never re-roll
 // harmony. The mix function and the inputs are fixed across platforms.
-inline Rng stream(const Brief& b, uint32_t channel, int index) {
-    return Rng{mix32(mix32(b.seed ^ channel) + uint32_t(index))};
+inline Rng stream(uint32_t seed, uint32_t channel, int index) {
+    return Rng{mix32(mix32(seed ^ channel) + uint32_t(index))};
 }
 inline double unit_random(Rng& rng) {
     return .5 * (rng.bipolar() + 1.);
@@ -45,6 +49,12 @@ inline double unit_random(Rng& rng) {
 std::string spell(int pc);
 int degree_pitch(const Brief& b, int degree, int root);
 void plan(Brief& b);
+void choose_band(Brief& b);
+std::vector<int> subject_shape(const Brief& b, int family);
+std::vector<int> pulse_grid(const Brief& b, int family, bool answer);
+std::vector<int> closing_grid(const Brief& b);
+Arr groove(const Brief& b, int lane);
+void texture(const Brief& b, int bar, double energy, std::string& chords, std::string& bass);
 Arr roles();
 Arr arrangements();
 Obj track(const Sound& s, const char* id, double gain, double pan, double room);

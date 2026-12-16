@@ -16,6 +16,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;b
 <p>v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは <strong>Linux 4.96〜10.00 MiB</strong>、<strong>Windows 4.96〜10.79 MiB</strong>。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。<a href="docs/linux.md">測定条件と曲別の結果</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-ja">免責事項</a></p>
 </div><h2>すぐに使う（推奨）</h2>
+<p>v0.4.0 の新機能はこのソースをビルドするか、同梱の v0.4.0 実行ファイルで試せます。以下は公開済みの v0.3.0 の入手方法です。</p>
 <p><strong><a href="https://github.com/BigNekoGames/yuranevo/releases">GitHub Releases</a></strong> で <strong>v0.3.0 → Assets</strong> を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。</p>
 <ul>
 <li><strong>Windows x64</strong> — <code>Yuranevo-v0.3.0-Windows-x64.zip</code> を右クリックし、<strong>すべて展開</strong> を選びます。</li>
@@ -39,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;b
 ./build/lac validate first.json
 ./build/lac render first.json -o first.wav
 </code></pre>
-<p><a href="tools/sand-brief.json">作曲指示</a>から、ネイとウードを使う7/8拍子の楽譜 <code>first.json</code> を作り、検証して <code>first.wav</code> に書き出します。各コマンドは JSON を返します。<code>ok</code> が <code>false</code> なら <code>error</code> の指す箇所を直して再検証します。別テイクには新しい出力名を付けてください。</p>
+<p><a href="tools/sand-brief.json">作曲指示</a>から、7/8拍子の楽譜 <code>first.json</code> を作り、検証して <code>first.wav</code> に書き出します。各コマンドは JSON を返します。<code>ok</code> が <code>false</code> なら <code>error</code> の指す箇所を直して再検証します。別テイクには新しい出力名を付けてください。</p>
 <p>以降の Windows 用コマンドを Linux で実行するときは、<code>.\build\lac.exe</code> を <code>./build/lac</code>、パスの <code>\</code> を <code>/</code>、<code>python</code> を <code>python3</code> に置き換えます。</p>
 <h2>Pythonで作曲する</h2>
 <p><code>build</code> と <code>yuranevo</code> があるフォルダーで、次の例を Python 3.10 以降で実行します。追加パッケージは不要です。</p>
@@ -65,7 +66,7 @@ song.render(&quot;music.wav&quot;)
 g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 </code></pre>
 <p>ビルドに成功したら、同じフォルダーで<a href="#%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%81%A7%E6%9C%80%E5%88%9D%E3%81%AE%E4%B8%80%E6%9B%B2%E3%82%92%E4%BD%9C%E3%82%8B">最初の一曲を作る手順</a>に進みます。</p>
-<p><strong>v0.3.0の自動作曲</strong>では、主題の変奏、転調、再現部を指定できます。区間に合わせて伴奏や編成も変化します。GUI または <code>lac compose</code> で<a href="docs/after-hours.json">56小節のジャズ</a>を試せます。<a href="docs/compose.md">作曲指示の書き方</a> · <a href="docs/verification-v03.md">旧方式との比較</a>。v0.2.0 の指示を再現するには <code>"generator":"classic"</code> を指定します。</p>
+<p><strong>v0.4.0 開発版</strong>では、同じ指示からGUIで4案、CLI・Pythonで2〜12案を作り、旋律やリズムの類似度を見ながら聴き比べられます。旋律・和声・リズム・編曲に別々のシードを指定できます。<a href="docs/contrast.json">ロックの作曲指示</a>や<a href="docs/after-hours.json">56小節のジャズ</a>を「自動作曲」で試せます。<a href="docs/compose.md">作曲ガイド</a> · <a href="docs/verification-v04.md">300曲の比較</a>。v0.3の指示を再現するときは <code>"generator":"develop03"</code>、v0.2には <code>"generator":"classic"</code> を使います。</p>
 <h2>試聴と楽譜</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="YouTube で全28本を聴く" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">YouTube で全28本を聴く</a></strong></p>
@@ -474,7 +475,7 @@ python -B tools/listen.py out/listening
 <p>鍵盤だけを聴き、ベースを足して伴奏を確認します。主旋律をスティールパンにして E5 を F5 に移し、複製したパートに竹笛を重ねます。竹笛だけでコーラスと残響の前後を聴き比べ、「音の変化」で左右の動きを描きます。最後に全4パートを再生し、JSON と24ビット WAV を保存します。</p>
 <p><a href="media/audio/sketch.mp3">原曲</a><audio controls preload="none" aria-label="原曲" src="media/audio/sketch.mp3"></audio> → <a href="media/audio/studio-edit.mp3">音色と音高の変更</a><audio controls preload="none" aria-label="音色と音高の変更" src="media/audio/studio-edit.mp3"></audio> → <a href="media/audio/layers.mp3">全4パート</a><audio controls preload="none" aria-label="全4パート" src="media/audio/layers.mp3"></audio> の順に聴き比べられます。<a href="media/scores/studio-edit.json">途中の楽譜</a> は上の JSON の練習と同じ内容です。</p>
 <h2>できることと制約</h2>
-<p>固定の有音程楽器128、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は16スタイル、16音階、20の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。</p>
+<p>固定の有音程楽器128、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は16スタイル、16音階、24の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。</p>
 <pre><code class="language-powershell">python -B -m unittest discover -s tests -v
 </code></pre>
 <p>Linux では <code>python3 -B -m unittest discover -s tests -v</code> を使います。テストは CLI を別プロセスで起動し、出力を読み直します。聴感の評価には試聴室を使ってください。</p>
@@ -504,6 +505,7 @@ python -B tools/listen.py out/listening
 <p>In v0.2.0, across three renders per track, peak RAM ranged from <strong>4.96 to 10.00 MiB on Linux</strong> and <strong>4.96 to 10.79 MiB on Windows</strong>. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. <a href="docs/linux.md">Measurement details by track</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.en.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">320 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-en">Disclaimer</a></p>
 </div><h2>Quick start (recommended)</h2>
+<p>For the new features, build this source or use the included v0.4.0 executable if present. The download instructions below refer to the published v0.3.0 release.</p>
 <p>Open <strong><a href="https://github.com/BigNekoGames/yuranevo/releases">GitHub Releases</a></strong> and look under <strong>v0.3.0 → Assets</strong>. Both packages include the command-line engine. You can compose music without installing a compiler or Python.</p>
 <ul>
 <li><strong>Windows x64</strong> — Download <code>Yuranevo-v0.3.0-Windows-x64.zip</code>, right-click it and choose <strong>Extract All</strong>.</li>
@@ -527,7 +529,7 @@ python -B tools/listen.py out/listening
 ./build/lac validate first.json
 ./build/lac render first.json -o first.wav
 </code></pre>
-<p>The <a href="tools/sand-brief.json">brief</a> produces a 7/8 score for ney and oud. Validate <code>first.json</code> before rendering <code>first.wav</code>. Read the JSON result after each command. If <code>ok</code> is <code>false</code>, fix the field identified in <code>error</code> and validate again. Choose fresh output names for each take.</p>
+<p>The <a href="tools/sand-brief.json">brief</a> produces a 7/8 score. Validate <code>first.json</code> before rendering <code>first.wav</code>. Read the JSON result after each command. If <code>ok</code> is <code>false</code>, fix the field identified in <code>error</code> and validate again. Choose fresh output names for each take.</p>
 <p>For later Windows examples on Linux, use <code>./build/lac</code> in place of <code>.\build\lac.exe</code>, <code>/</code> for path separators and <code>python3</code> in place of <code>python</code>.</p>
 <h2>Compose with Python</h2>
 <p>Run this example with Python 3.10 or newer in the folder containing <code>build</code> and <code>yuranevo</code>. No extra packages are required.</p>
@@ -553,7 +555,7 @@ song.render(&quot;music.wav&quot;)
 g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 </code></pre>
 <p>After the build succeeds, <a href="#compose-your-first-track-with-an-agent">compose your first track</a> in the same folder.</p>
-<p><strong>The v0.3.0 engine</strong> supports motif development, key changes, reprises and section-based accompaniment. Open the <a href="docs/after-hours.json">56-bar jazz brief</a> in the editor or run it through <code>lac compose</code>. See the <a href="docs/agent-guide.md">agent guide</a> and <a href="docs/verification-v03.md">comparison</a>. To reproduce a v0.2 brief in v0.3.0, add <code>"generator":"classic"</code>.</p>
+<p><strong>v0.4.0 development build</strong> lets you audition four takes in the GUI or generate 2–12 with the CLI or Python. Compare their musical features and set separate seeds for melody, harmony, rhythm and arrangement. Try <a href="docs/contrast.json">a rock brief</a> or <a href="docs/after-hours.json">56 bars of jazz</a>. See the <a href="docs/agent-guide.md">agent guide</a> and <a href="docs/verification-v04.md">300-score comparison</a>. Use <code>"generator":"develop03"</code> for v0.3 briefs or <code>"generator":"classic"</code> for v0.2.</p>
 <h2>Listen and edit</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="Play all 28 tracks on YouTube" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">Play all 28 tracks on YouTube</a></strong></p>
@@ -845,7 +847,7 @@ python -B tools/listen.py out/listening
 <p>Solo the keys, bring in the bass, then change the lead to steel pan and drag E5 to F5. Duplicate the part and use bamboo flute for the new layer. Compare the dry flute with chorus and reverb, draw its left-to-right pan in Automation and hear the four parts together. The last step saves JSON and exports a 24-bit WAV.</p>
 <p>Compare <a href="media/audio/sketch.mp3">original</a><audio controls preload="none" aria-label="original" src="media/audio/sketch.mp3"></audio> → <a href="media/audio/studio-edit.mp3">steel pan</a><audio controls preload="none" aria-label="steel pan" src="media/audio/studio-edit.mp3"></audio> → <a href="media/audio/layers.mp3">four layers</a><audio controls preload="none" aria-label="four layers" src="media/audio/layers.mp3"></audio>. The <a href="media/scores/studio-edit.json">short edit</a> matches the JSON exercise above.</p>
 <h2>Scope and documentation</h2>
-<p>128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 16 styles, 16 scales and 20 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.</p>
+<p>128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 16 styles, 16 scales and 24 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.</p>
 <p>Read the <a href="docs/agent-guide.md">English agent guide and runnable client</a>. Further references in Japanese cover <a href="docs/studio.md">Yuranevo</a>, <a href="docs/compose.md">composition and timing</a>, <a href="docs/score.md">score fields</a>, <a href="docs/synth.md">sound design</a>, <a href="docs/expression.md">expression</a>, <a href="docs/engine.md">engine internals</a>, <a href="docs/verification-v02.md">verification</a>, <a href="docs/comparison.md">comparison</a> and <a href="docs/provenance.md">provenance</a>.</p>
 <p>To run the tests, use <code>python -B -m unittest discover -s tests -v</code> on Windows or <code>python3 -B -m unittest discover -s tests -v</code> on Linux.</p>
 <h2>License</h2>

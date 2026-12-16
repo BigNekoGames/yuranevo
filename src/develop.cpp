@@ -10,7 +10,9 @@ using Steps = std::vector<int>;
 Steps subject(const Brief& b, int family) {
     if (!b.motif.empty())
         return b.motif;
-    auto rng = stream(b, 211, family);
+    if (b.modern())
+        return subject_shape(b, family);
+    auto rng = stream(b.melody_seed, 211, family);
     int direction = unit_random(rng) < .68 ? 1 : -1;
     int start = int(unit_random(rng) * 4) + family % 2;
     int leap = unit_random(rng) < .6 ? 2 : 3;
@@ -47,12 +49,14 @@ bool recall_head(const Section& s, int local) {
 
 Steps attacks(const Brief& b, const Section& s, int local) {
     const auto& shape = phrases.at(b.style.id);
-    const auto& grid = local % 2 ? shape.answer : shape.call;
+    auto grid = local % 2 ? shape.answer : shape.call;
+    if (b.modern())
+        grid = pulse_grid(b, s.family, local % 2 != 0);
     const int bar = s.first + local;
     if (bar == b.bars - 1 && !b.loop)
-        return {0, int(b.style.bar * 2)};
-    auto theme = stream(b, 135, 2 * s.family + local % 2);
-    auto variation = stream(b, 157, bar);
+        return closing_grid(b);
+    auto theme = stream(b.rhythm_seed, 135, 2 * s.family + local % 2);
+    auto variation = stream(b.rhythm_seed, 157, bar);
     bool recall = recall_head(s, local);
     bool repeat = s.visit != 0 || local >= 2 || s.name == "variation";
     double change = recall ? 0. : repeat ? b.variation : 0.;
@@ -81,7 +85,7 @@ Steps attacks(const Brief& b, const Section& s, int local) {
     if (s.name == "intro" && local == 0) {
         result.erase(result.begin(), result.begin() + result.size() / 2);
     } else if (!recall && change > 0 && result.size() > 2) {
-        auto phrasing = stream(b, 257, bar);
+        auto phrasing = stream(b.rhythm_seed, 257, bar);
         double rest = unit_random(phrasing);
         if (rest < change * (local % 2 ? .52 : .24))
             result.erase(result.begin());
@@ -95,9 +99,15 @@ Steps contour(const Brief& b, const Section& s, int local) {
     auto motif = subject(b, s.family);
     const int first = motif.front();
     const bool answer = local % 2 != 0;
-    if (answer)
-        std::reverse(motif.begin(), motif.end());
-    auto rng = stream(b, 181, s.first + local - local % 2);
+    if (answer) {
+        if (b.modern() && b.motif.empty() && s.family % 2) {
+            // Answer an opening leap with a stepwise descent.
+            std::rotate(motif.begin(), motif.begin() + motif.size() / 2, motif.end());
+            motif.back() = first;
+        } else
+            std::reverse(motif.begin(), motif.end());
+    }
+    auto rng = stream(b.melody_seed, 181, s.first + local - local % 2);
     bool recall = recall_head(s, local);
     bool transform = !recall && (local >= 2 || s.visit || s.name == "variation" || s.name == "solo") &&
                      unit_random(rng) < b.variation;
@@ -160,7 +170,7 @@ Steps connect(const Brief& b, const Section& s, const std::vector<Target>& notes
         auto& note = notes[i];
         auto& c = *note.chord;
         int direction = i ? note.pitch - notes[i - 1].pitch : 0;
-        bool close_pair = i == 0 && notes.back().final && notes.back().chord == note.chord;
+        bool close_pair = notes.size() > 1 && i == 0 && notes.back().final && notes.back().chord == note.chord;
         Steps scores(count, inf);
         for (int pos = 0; pos < count; ++pos) {
             int pitch = low + pos;
@@ -250,7 +260,7 @@ Arr develop(const Brief& b, const Changes& changes) {
             }
             auto melody = connect(b, section, targets, previous);
             previous = melody.back();
-            auto rng = stream(b, 233, bar);
+            auto rng = stream(b.melody_seed, 233, bar);
             for (size_t k = 0; k < grid.size(); ++k) {
                 bool last = k + 1 == grid.size();
                 bool pause = last && !close && (local + 1 == section.bars || local % 2);
@@ -262,6 +272,8 @@ Arr develop(const Brief& b, const Changes& changes) {
                 // stretch the last note to fill a deliberately dropped pickup.
                 if (pause && !recall_head(section, local) && b.variation > 0.)
                     duration = std::min(duration, 1.5 - .75 * b.variation);
+                if (close && b.ending == "stop")
+                    duration = .31;
                 double emphasis = targets[k].strong ? .80 : .66;
                 double level = emphasis + .065 * rng.bipolar() + activity(section) * .36;
                 if (pause)

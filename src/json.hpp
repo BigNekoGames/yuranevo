@@ -20,6 +20,7 @@ struct Json {
     using Array = std::vector<Json>;
     std::variant<std::nullptr_t, bool, double, std::string, Array, Object> value;
     Json() : value(nullptr) {}
+    Json(std::nullptr_t) = delete;
     Json(bool x) : value(x) {}
     Json(double x) : value(x) {}
     Json(int x) : value(double(x)) {}

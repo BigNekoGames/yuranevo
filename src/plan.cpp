@@ -23,9 +23,55 @@ Arr roles() {
 void plan(Brief& b) {
     const auto& f = b.fields;
     auto mode = f.has("generator") ? f.str("generator") : "develop";
-    if (mode != "classic" && mode != "develop")
-        throw Error("generator", "/generator", "Choose develop or classic");
+    if (mode != "classic" && mode != "develop" && mode != "develop03")
+        throw Error("generator", "/generator", "Choose develop, develop03 or classic");
     b.classic = mode == "classic";
+    b.previous = mode == "develop03";
+    b.melody_seed = b.harmony_seed = b.rhythm_seed = b.arrangement_seed = b.seed;
+    if (!b.modern())
+        for (auto key : {"seeds", "ending", "ensemble"})
+            f.forbid(key, "This control requires the 0.4 develop generator");
+    if (f.has("seeds")) {
+        Fields seeds(f.get("seeds"), "/seeds", {"melody", "harmony", "rhythm", "arrangement"});
+        auto read = [&](const char* key) {
+            return uint32_t(seeds.num(key, b.seed, 0, 4294967295., true));
+        };
+        b.melody_seed = read("melody");
+        b.harmony_seed = read("harmony");
+        b.rhythm_seed = read("rhythm");
+        b.arrangement_seed = read("arrangement");
+    }
+    if (b.modern()) {
+        choose_band(b);
+        b.ending = f.has("ending") ? f.str("ending") : "auto";
+        if (b.loop) {
+            if (b.ending != "auto")
+                throw Error("conflict", "/ending", "A loop has no ending");
+            b.ending = "loop";
+        } else if (b.ending == "auto") {
+            // The final gesture and section layout belong to the overall form.
+            auto rng = stream(b.seed, 401, 0);
+            const char* options[] = {"resolve", "plagal", "hold", "stop", "resolve", "open"};
+            b.ending = options[int(unit_random(rng) * 6)];
+            if (!b.progression.empty() && b.ending == "open")
+                b.ending = "resolve";
+        } else if (b.ending != "resolve" && b.ending != "plagal" && b.ending != "hold" &&
+                   b.ending != "stop" && b.ending != "open") {
+            throw Error("ending", "/ending", "See lac styles for endings");
+        }
+        if (!f.has("form") && !f.has("structure")) {
+            auto rng = stream(b.seed, 409, 0);
+            // Each eight-bar group shares a theme. Long pieces can leave it
+            // for a bridge or a new verse before returning in the last group.
+            const char* heads[] = {"AABA", "ABAC", "AABB", "ABBA", "ABAB", "ABCA"};
+            const char* middle[] = {"BCBB", "CADA", "ACCB", "BBCA", "CDCB", "CCDA"};
+            b.form = heads[int(unit_random(rng) * 6)];
+            for (int bar = 8; bar < b.bars; bar += 8) {
+                auto index = int(unit_random(rng) * 6);
+                b.form += bar + 8 >= b.bars ? heads[index] : middle[index];
+            }
+        }
+    }
     if (b.classic) {
         for (auto key : {"structure", "variation", "complexity", "arrangement"})
             f.forbid(key, "This control requires the develop generator");

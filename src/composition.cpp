@@ -21,7 +21,8 @@ Brief::Brief(const Json& input)
     : fields(input, "", {"version",   "title",     "key",        "scale",       "style",
                          "bars",      "bpm",       "swing",      "seed",        "density",
                          "lead",      "form",      "motif",      "progression", "loop",
-                         "generator", "variation", "complexity", "structure",   "arrangement"}),
+                         "generator", "variation", "complexity", "structure",   "arrangement",
+                         "seeds", "ensemble", "ending"}),
       style(select_style(choice(fields, "style", "chamber"))),
       lead(find_sound(choice(fields, "lead", style.lead), "/lead")),
       root(pitch_class(choice(fields, "key", "D"), "/key")),
@@ -193,6 +194,8 @@ Obj track(const Sound& s, const char* id, double gain, double pan, double room) 
 
 namespace {
 Arr percussion(const Brief& b, int lane) {
+    if (b.modern() && b.arrangement != "steady")
+        return groove(b, lane);
     Arr notes;
     std::string_view style = b.style.id;
     int steps = int(b.style.bar * 4);
@@ -201,7 +204,7 @@ Arr percussion(const Brief& b, int lane) {
         bool fill = (bar % 4 == 3);
         bool close = bar == b.bars - 1 && !b.loop;
         for (int k = 0; k < steps; ++k) {
-            if (close && k > steps / 2)
+            if (close && (k > steps / 2 || (b.ending == "stop" && k > 2)))
                 break;
             bool play;
             if (lane == 0) {
@@ -254,7 +257,13 @@ Json write(const Brief& b, Obj& info) {
     lead["notes"] = b.classic ? melody(b, changes) : develop(b, changes);
     lead["delay"] = .115;
     std::string_view style = b.style.id;
-    if (style == "rock")
+    bool electric = b.modern() && style == "rock";
+    if (electric) {
+        lead["gain_db"] = -2.8;
+        lead["inserts"] = Arr{Obj{{"type", "highpass"}, {"hz", 143}},
+                              Obj{{"type", "drive"}, {"drive_db", 18}, {"mix", .72}},
+                              Obj{{"type", "eq"}, {"hz", 2350}, {"db", 4}}};
+    } else if (style == "rock")
         lead["inserts"] = Arr{Obj{{"type", "drive"}, {"drive_db", 8}, {"mix", .36}},
                               Obj{{"type", "eq"}, {"hz", 2400}, {"db", 3}}};
     else if (style == "vocal" || style == "jazz")
@@ -269,7 +278,16 @@ Json write(const Brief& b, Obj& info) {
     if (b.bars >= 4)
         comp["automation"] =
             Obj{{"gain_db", Arr{Arr{0, -9.5}, Arr{b.beats() * .59, -6.8}, Arr{b.beats(), -9.5}}}};
-    if (style == "lofi")
+    if (electric) {
+        comp["octave"] = 2;
+        comp["pan"] = -.44;
+        comp["inserts"] = Arr{Obj{{"type", "highpass"}, {"hz", 92}},
+                              Obj{{"type", "drive"}, {"drive_db", 19}, {"mix", .9}},
+                              Obj{{"type", "eq"}, {"hz", 2090}, {"db", 5}}};
+        if (b.bars >= 4)
+            comp["automation"] = Obj{{"gain_db", Arr{Arr{0, -3}, Arr{b.beats() * .67, -1.5},
+                                                       Arr{b.beats(), b.loop ? -3 : -4}}}};
+    } else if (style == "lofi")
         comp["inserts"] =
             Arr{Obj{{"type", "lowpass"}, {"hz", 3880}}, Obj{{"type", "drive"}, {"mix", .26}},
                 Obj{{"type", "crusher"}, {"mix", .09}, {"bits", 9}}};
@@ -277,16 +295,33 @@ Json write(const Brief& b, Obj& info) {
         comp["inserts"] = Arr{Obj{{"type", "phaser"}, {"rate_hz", .29}, {"mix", .37}}};
     else if (style == "odd")
         comp["inserts"] = Arr{Obj{{"type", "tremolo"}, {"rate_hz", b.bpm / 30.}, {"depth", .34}}};
+    bool cut = b.ending == "stop" && b.arrangement == "steady";
+    if (cut)
+        comp["end"] = b.beats() - b.style.bar + .81;
     parts.emplace_back(std::move(comp));
     auto bass = track(find_sound(b.style.bass, "/style"), "bass", -4.3, -.04, .09);
     bass["pattern"] = b.style.line;
     bass["octave"] = 2;
+    if (cut)
+        bass["end"] = b.beats() - b.style.bar + .81;
+    if (b.modern() && style == "silk" && b.band == 1)
+        bass["gain_db"] = -10.;
+    // In octave one a fifth below C1 can land on Ab0, below the
+    // supported range. Keep that bass line in the standard register.
+    auto tooLow = [](const Chord& c) {
+        int fifth = c.intervals[std::min<size_t>(2, c.intervals.size() - 1)];
+        return c.bass == 0 && (c.root + fifth) % 12 == 8;
+    };
+    if (electric && std::none_of(changes.begin(), changes.end(), tooLow))
+        bass["octave"] = 1;
     parts.emplace_back(std::move(bass));
     const char* kit[] = {b.style.low, b.style.mid, b.style.high};
     const char* ids[] = {"low", "mid", "high"};
     for (int i = 0; i < 3; ++i)
         if (*kit[i]) {
             double gain = i == 0 ? -5. : i == 1 ? -8. : -10.;
+            if (electric)
+                gain += i == 0 ? 5. : i == 1 ? 6. : 3.;
             auto drum = track(find_sound(kit[i], "/style"), ids[i], gain,
                               i == 2   ? .31
                               : i == 1 ? -.12
@@ -319,11 +354,17 @@ Json compose(const Json& brief, Obj& info) {
                                   {"bars", s.bars},
                                   {"key", writer::spell(s.root)}});
     Obj report =
-        Obj{{"generator", b.classic ? "classic" : "develop"},
+        Obj{{"generator", b.classic ? "classic" : b.previous ? "develop03" : "develop"},
             {"sections", std::move(sections)},
             {"beats_per_bar", b.style.bar},
             {"progression_repeats", !b.progression.empty() && int(b.progression.size()) < b.bars}};
     report["arrangement"] = b.arrangement;
+    if (b.modern()) {
+        report["seeds"] = Obj{{"melody", double(b.melody_seed)}, {"harmony", double(b.harmony_seed)},
+                              {"rhythm", double(b.rhythm_seed)}, {"arrangement", double(b.arrangement_seed)}};
+        report["ending"] = b.ending;
+        report["band"] = b.band;
+    }
     auto score = writer::write(b, report);
     info["composition"] = std::move(report);
     return score;
@@ -351,7 +392,9 @@ Obj composer_catalog() {
             {"scales", std::move(scales)},
             {"sections", writer::roles()},
             {"arrangements", writer::arrangements()},
-            {"generators", Arr{"develop", "classic"}},
+            {"generators", Arr{"develop", "develop03", "classic"}},
+            {"seed_domains", Arr{"melody", "harmony", "rhythm", "arrangement"}},
+            {"endings", Arr{"auto", "resolve", "plagal", "hold", "stop", "open"}},
             {"brief", Obj{{"version", 1}, {"style", "silk"}, {"key", "D"}, {"bars", 8}, {"seed", 19}}}};
 }
 } // namespace lac

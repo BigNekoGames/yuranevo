@@ -72,6 +72,15 @@ class Engine:
         result = self.call("sounds", query) if query else self.call("sounds")
         return result["sounds"]
 
+    def candidates(self, brief: dict, *, count: int = 4, vary: str = "all") -> dict:
+        """Return validated candidate briefs, scores and all pairwise similarities."""
+        return self.call("candidates", "--count", str(count), "--vary", vary,
+                         data={"version": 1, **brief})
+
+    def compare(self, left: dict, right: dict) -> dict:
+        """Measure symbolic similarity. Missing features on both sides are None."""
+        return self.call("compare", data={"left": left, "right": right})["similarity"]
+
     @cached_property
     def _parts(self) -> dict[str, dict]:
         # Cache only the sound definitions, never a rendered take or user score.

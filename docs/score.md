@@ -98,9 +98,9 @@
 
 | 役割 | パターン |
 |---|---|
-| 和音 | `hold` 保持、`comp` 裏拍の伴奏、`bossa` 8拍のボサノバ、`waltz` 3拍子の2・3拍目、`strum` ずらし弾き |
+| 和音 | `hold` 保持、`comp` 裏拍の伴奏、`bossa` 8拍のボサノバ、`waltz` 3拍子の2・3拍目、`strum` ずらし弾き、`power` ミュートを交えた根音と5度、`stabs` 3+3+2の短い和音 |
 | 分散和音 | `arp` 八分音符、`ripple` 十六分音符 |
-| ベース | `root` 根音、`bass` 根音と5度、`walk` 次の和音へ半音で接近、`ostinato` 反復 |
+| ベース | `root` 根音、`bass` 根音と5度、`walk` 次の和音へ半音で接近、`ostinato` 反復、`pedal` 根音を刻み5度へ、`push` 5度とオクターブを先取り |
 | 打楽器 | `four`、`backbeat`、`offbeat`、`eighths`、`sixteenths`、`skip`、`clave`、`swing_ride`、`brushes` |
 
 パターンは音符を決め、音色は `instrument` が決めます。同じ `offbeat` でも `hat` と `rim` で違うリズムの印象になります。

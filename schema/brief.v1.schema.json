@@ -10,10 +10,11 @@
     "generator": {
       "enum": [
         "develop",
+        "develop03",
         "classic"
       ],
       "default": "develop",
-      "description": "Use classic for v0.2 score reproduction."
+      "description": "Set develop03 for v0.3 or classic for v0.2 score reproduction."
     },
     "style": {
       "enum": [
@@ -42,7 +43,8 @@
     "seed": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 4294967295
+      "maximum": 4294967295,
+      "default": 1
     },
     "bars": {
       "type": "integer",
@@ -442,6 +444,49 @@
       ],
       "default": "adaptive",
       "description": "Control backing changes without rewriting the melody."
+    },
+    "seeds": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "melody": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "harmony": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "rhythm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "arrangement": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "ensemble": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2,
+      "description": "Style trio. Omit for selection by arrangement seed."
+    },
+    "ending": {
+      "enum": [
+        "auto",
+        "resolve",
+        "plagal",
+        "hold",
+        "stop",
+        "open"
+      ],
+      "default": "auto"
     }
   },
   "required": [
@@ -535,6 +580,47 @@
                 ]
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "generator"
+        ],
+        "properties": {
+          "generator": {
+            "enum": [
+              "classic",
+              "develop03"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ending": false,
+          "seeds": false,
+          "ensemble": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "loop"
+        ],
+        "properties": {
+          "loop": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ending": {
+            "const": "auto"
           }
         }
       }

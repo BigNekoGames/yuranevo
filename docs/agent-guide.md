@@ -1,4 +1,4 @@
-# Agent guide · engine 0.3.0 · score v1
+# Agent guide · engine 0.4.0 · score v1
 
 This is a local executable with a UTF-8 JSON protocol. Any agent with permission to run a local process can use it, including Codex, Claude Code and Antigravity. No agent SDK, account, language model, network access or background process is needed by the engine.
 
@@ -14,7 +14,7 @@ See the [Linux checks and memory measurements](linux.md). For Python 3.10+ use t
 
 ## Rights and publication
 
-A successful `validate` or `render` confirms a technical result. Yuranevo does not check for similarity to existing works or clear third-party rights. When handing off a track, identify any external inputs and permissions that remain unverified. Do not describe a track as cleared for commercial use based on an engine result. See the [disclaimer and support policy](../DISCLAIMER.md#english).
+A successful `validate` or `render` confirms a technical result. `compare` checks the two scores you supply. It cannot search published music or clear rights. When handing off a track, identify any external inputs and permissions that remain unverified. Do not describe a track as cleared for commercial use based on an engine result. See the [disclaimer and support policy](../DISCLAIMER.md#english).
 
 ## Typical job
 
@@ -32,6 +32,8 @@ A successful `validate` or `render` confirms a technical result. Yuranevo does n
 | `lac audition SOUND -o preview.wav` | Short stereo preview and its editable `score` |
 | `lac styles` | `styles`, `scales` and a starter `brief` |
 | `lac compose BRIEF [-o song.json]` | Seeded composition from a [brief](../schema/brief.v1.schema.json) |
+| `lac candidates BRIEF [--count 4] [--vary all] [-o batch.json]` | Editable alternatives and pairwise measurements |
+| `lac compare LEFT RIGHT` or `lac compare -` | Symbolic similarity between two scores. For stdin send `{"left":scoreA,"right":scoreB}` |
 | `lac fit SCORE --seconds 15 [-o timed.json]` | Adjusts only BPM, including the existing tail in the target |
 | `lac fit SCORE --frames 360 --fps 30000/1001` | Matches video duration to the closest audio sample |
 | `lac import INPUT.mid [-o song.json]` | Score plus `midi` counters for notes and conversions |
@@ -46,19 +48,58 @@ A successful `validate` or `render` confirms a technical result. Yuranevo does n
 
 `SCORE` and `BRIEF` are paths or `-` for UTF-8 JSON on stdin. `import` accepts a path or binary MIDI on stdin. With `compose`, `fit`, `import` or `arrange`, omit `-o` to get the result in `score`. With `-o` the file is a bare score and stdout contains a summary. Supply output paths as separate arguments. The parent directory must exist. Existing files and existing stem directories are rejected. The score itself cannot specify paths. A command emits one JSON object on stdout. Exit status 0 indicates success.
 
+## Write a piece
+
+Choose the level of control before generating audio.
+
+- **Plain demo** · Keep the generated score intact. Give the listener the brief and engine version. For a fair style comparison keep length and other constraints consistent.
+- **Co-writing** · Write a short motif, place the high point and decide which instruments answer the lead. Use `compose` for a first draft or `candidates` for alternatives. Keep an original and edit a copy.
+- **Exact composition** · Write a v1 score directly for a supplied tune, precise hits or sync points. Use explicit notes for authored lines and patterns for the parts that should follow chord changes. A seed cannot preserve an exact melody through a reharmonization.
+
+For a request such as “an uneasy rock verse that opens into a chorus”, first decide what changes. For example, write a low repeated note with a leap and a rest, bring the bass onto guitar accents, then start the chorus on a longer high note. Try [this brief](contrast.json). It has an eight-bar verse, four bars of contrast, an eight-bar chorus and a short return. Play it once with the supplied settings, then audition changes to the rhythm alone.
+
+```sh
+./build/lac candidates docs/contrast.json --count 4 --vary rhythm -o ideas.json
+```
+
+Read `candidates[i].score` in the file and save that object as a score. Each entry also contains a replayable `brief`, a one-based `index` and a `composition` report. `pairs` uses those same one-based indices. The default is four takes, allowed range 2–12. Without `-o` the full bundle goes to stdout. With `-o` stdout retains the comparisons and file path. See [Python](python.en.md) for extraction and playback.
+
+Before choosing a take, play the opening, the transition and the last bars. Can you still recognize the hook on its return? Does the bass answer or double the lead on purpose? If the brief repeats two chords, decide whether the repetition supports the song. Check `composition.bars`, `composition.ensemble` and `composition.progression_repeats`. Replace the weakest phrase in `parts` (find `id == "theme"`, then edit `notes`), or revise the brief for a broader change. Validate and listen again. Keep manual edits in the score because recomposing from the brief discards them.
+
+For a collection, vary actual musical decisions across pieces. A new seed alone can leave the same meter, tempo, harmonic language and instrumentation. Compare the shortlist against saved scores, including other batches. If two takes share their hook, change the intervals or where the line breathes. When the groove repeats, change the accents, bass pattern or meter. If a requested theme must recur, high melodic similarity may be exactly right.
+
+### Independent seeds and form
+
+`seed` is an unsigned 32-bit integer (default 1). It drives the form, automatic ending and any missing members of `seeds`. Each override uses the same range, including 0. Read the resolved values in `composition.seeds`. `--vary all` increments the main seed and respects explicit overrides. A named domain increments only that domain from its effective value. Values wrap to 0 after 4294967295. A fixed input can make two takes identical. Random streams are separate, while musical choices still interact.
+
+| Control | What changes | How to constrain it |
+|---|---|---|
+| `seeds.melody` | Contour, interval choices and melodic variation | Write a `motif` or specify exact notes in the score |
+| `seeds.harmony` | Chord routes, colors and passing chords | Omit `progression` to vary harmony. Strong notes may move with the chords |
+| `seeds.rhythm` | Pickups, gaps, note placement and drum figures | Changing the number of notes can change the contour |
+| `seeds.arrangement` | Trio and accompaniment figures | Pin `ensemble` to 0, 1 or 2. An explicit `lead` wins. Read `composition.band` for the index |
+
+The default `ending` is `auto`. Try `resolve` for a tonic return, `plagal` for IV–I, `hold` for a sustained note, `stop` for two short hits or `open` for a dominant ending. Explicit chords take priority. A short last section can limit the cadence. Loops accept only `auto` and report `loop`. For a controlled comparison across main seeds, also specify `form` or `structure` and an ending when applicable.
+
+### Read similarity
+
+`compare` compiles both scores before measuring. Values run from 0 to 1, higher for more overlap. The main line is the part named `theme`, falling back to the first pitched part. The weighted mean `overall` combines signed melodic intervals in groups of 1–3 (35), lead timing and gates (20), chord changes relative to the first root with quality and inversion (15), drum hits (12), the part named `bass` relative to its first note (10), sounds and synth patches (5), and the ratio of slower to faster BPM (3). A single lead note uses its pitch class. Time is quantized to 12 ticks per beat. Other than tempo, each measure uses twice the shared fragment count divided by the two totals, counting repetitions.
+
+Features missing from both scores are `null` and have zero weight. Missing from one side gives zero similarity for that feature. Chords come from `chords`, without inferring harmony from notes. Transpositions can score 1. Mix, detailed articulation, effects and human perception can differ at the same score. There is no universal pass threshold. See [measurements](verification-v04.md).
+
 ## Developing a melody over a longer form
 
-With the **v0.3.0 engine**, check `lac styles` for `generators` and `sections`. The older v0.2 executable does not accept the new brief fields. Start with [After Hours](after-hours.json), a 56-bar jazz example. Run `lac compose docs/after-hours.json -o take.json` from the repository root, then validate and render the score. In the editor, open the same brief and choose **Compose** to inspect it.
+With the **v0.4.0 engine**, check `lac styles` for `generators` and `sections`. The older v0.2 executable does not accept the new brief fields. Start with [After Hours](after-hours.json), a 56-bar jazz example. Run `lac compose docs/after-hours.json -o take.json` from the repository root, then validate and render the score. In the editor, open the same brief and choose **Compose** to inspect it.
 
 - **Harmony** · Omit `progression` for automatic changes. A list such as `["Dm7","G7"]` intentionally cycles every two bars, one chord per bar. Check `composition.progression_repeats` on stdout. With automatic harmony, `complexity` (0–1, default 0.52) adjusts chord colour, inversions and passing dominants. A bar can contain two chords. Use the beat offsets in `score.chords`.
 - **Melody** · A short `motif` uses scale degrees relative to 0. Strong notes follow chords. `variation` (0–1, default 0.65) governs changes in contour, rhythm and rests. At zero, chords, section roles and the ending can still alter the line. Keep the seed fixed to compare changes. For literal pitches or a specific rhythm, edit `theme.notes` in the score.
-- **Form** · Use `form` (two bars per A–D letter, default `AABA`) or `structure`. The latter holds 1–64 objects with `section`, integer `bars` and an optional local `key`. Omit global `bars` or match the sum of 2–64. The next section defaults to the global key. Local keys require automatic harmony. The scale applies to the whole piece.
+- **Form** · Use `form` (two bars per A–D letter, automatic layout when omitted) or `structure`. The latter holds 1–64 objects with `section`, integer `bars` and an optional local `key`. Omit global `bars` or match the sum of 2–64. The next section defaults to the global key. Local keys require automatic harmony. The scale applies to the whole piece.
 - **Roles** · `intro` and `outro` thin the theme. `theme` and `verse` introduce it. `variation` develops it, `chorus` lifts the register, `solo` increases activity and `bridge` adds contrast. `reprise` recalls the opening gesture. In the GUI, type `theme:8 bridge:4@G reprise:8` into **Sections and bars**. This shorthand is only for the GUI.
 - **Accompaniment** · Keep the seed and melody controls fixed and change only `arrangement`. Choose `adaptive` (default), `sparse`, `full` or `steady`. The last keeps fixed backing with the new melody. For the first three, use optional `energy` from 0 to 1 inside a section to override its backing intensity, e.g. `{"section":"bridge","bars":4,"key":"G","energy":0.35}`. In the GUI use `bridge:4@G!0.35`. Zero retains the melody and harmony.
 - **Read the arrangement** · For changing arrangements, inspect `composition.bars` for bar-level decisions and `composition.ensemble` for actual part IDs and sounds. An instrument may sit out the whole song. `answer` plays in written gaps and `sustain` adds a chord layer. Discover parts before exporting stems.
-- **Edit a pattern** · Optional `phrases` are ordered cues such as `[[0,"rest"],[4,"root"],[12,"base",0.8]]` on a bass pattern. Start at beat zero relative to the part. Each cue selects a pattern of the same family, the part's base pattern or a rest. The velocity factor defaults to 1 (0.01–2). Chord edits affect these patterns. Lead and answer notes remain explicit. For v0.2 readers use `arrange` in v0.3 to expand cues to notes, or generate with `steady`.
+- **Edit a pattern** · Optional `phrases` are ordered cues such as `[[0,"rest"],[4,"root"],[12,"base",0.8]]` on a bass pattern. Start at beat zero relative to the part. Each cue selects a pattern of the same family, the part's base pattern or a rest. The velocity factor defaults to 1 (0.01–2). Chord edits affect these patterns. Lead and answer notes remain explicit. For older readers use `arrange` in the current engine to expand new patterns to notes.
 - **Result** · Stdout includes `composition.generator`, `beats_per_bar` and `sections` with one-based `start_bar`. Score beats remain zero-based. In Python, read `Song.compose(brief).info["composition"]`. Save the score and the brief separately.
-- **Compatibility** · The default is `"generator":"develop"`. To reproduce a v0.2 brief with the new engine, add `"generator":"classic"` and omit `structure`, `complexity`, `variation` and `arrangement`. Saved v1 scores play directly without recomposing. To compare generation on your machine see [the repeatability checks](verification-v03.md).
+- **Compatibility** · `develop` selects the current generator. When replaying a v0.3 brief, set `generator` to `develop03`. For v0.2, use `classic` and omit `structure`, `complexity`, `variation` and `arrangement`. Both older modes exclude `seeds`, `ensemble` and `ending`. Existing v1 scores can be played directly.
 
 ## Small reproducible input
 

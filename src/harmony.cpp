@@ -113,15 +113,21 @@ std::vector<Sonority> route(const Brief& b) {
             int first = s.first + offset, n = std::min(4, s.bars - offset);
             bool last = first + n == b.bars;
             bool close = last && !b.loop;
-            auto rng = stream(b, 37 + s.family, first);
+            auto rng = stream(b.harmony_seed, 37 + s.family, first);
             // Short form letters span two bars, so the second letter
             // completes a four-bar question or answer.
             bool strong = (first + n) % 4 == 0 || s.name.size() > 1;
             Degree line[4] = {};
             Degree cadence = modal(b) ? VII : V;
-            if (close)
-                line[n - 1] = I;
-            else if (last)
+            if (close) {
+                line[n - 1] = b.ending == "open" ? V : I;
+                if (b.modern()) {
+                    if (b.ending == "plagal") cadence = IV;
+                    if (b.ending == "hold") cadence = VI;
+                    if (b.ending == "stop") cadence = V;
+                    if (b.ending == "open") cadence = II;
+                }
+            } else if (last)
                 line[n - 1] = cadence;
             else if (!strong)
                 line[n - 1] = predecessor(b, cadence, rng);
@@ -146,7 +152,7 @@ std::vector<Sonority> route(const Brief& b) {
                 }
             }
             for (int j = 0; j < n; ++j) {
-                bool final = close && j == n - 1;
+                bool final = close && j == n - 1 && b.ending != "open";
                 auto x = chord_for(b, s.root, line[j], rng, final);
                 // Let a sustained tonic breathe at a cadence, but avoid
                 // accidental unisons at the seam of two phrase groups.
@@ -177,7 +183,7 @@ Arr harmony(const Brief& b) {
     }
     auto path = route(b);
     for (int i = 0; i < b.bars; ++i) {
-        auto rng = stream(b, 71, i);
+        auto rng = stream(b.harmony_seed, 71, i);
         const auto& here = path[i];
         const auto& next = path[(i + 1) % b.bars];
         bool last = i + 1 == b.bars;

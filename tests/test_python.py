@@ -160,7 +160,7 @@ class PythonClient(Case):
         self.assertEqual(samples, snippets("README.en.md"))
         guide = snippets("docs/python.md")
         self.assertEqual(guide, snippets("docs/python.en.md"))
-        self.assertEqual(len(guide), 3)
+        self.assertEqual(len(guide), 4)
         env = {**os.environ, "PYTHONPATH": str(ROOT), "YURANEVO_ENGINE": str(EXE)}
         proc = subprocess.run(
             [sys.executable, "-B", "-c", "\n".join(samples + guide)],
@@ -177,6 +177,10 @@ class PythonClient(Case):
             "night.wav",
             "night.json",
             "expanded.json",
+            "take-1.json",
+            "take-2.json",
+            "take-1.wav",
+            "take-2.wav",
         ):
             self.assertTrue((self.dir / filename).is_file())
         self.assertIn(b"range /bpm 3", proc.stdout)

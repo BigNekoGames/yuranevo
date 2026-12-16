@@ -58,6 +58,8 @@ double level(const Brief& b, const Section& s, int local) {
         if (s.family == 2)
             e *= .67;
     }
+    if (b.modern() && s.name.size() == 1 && std::string_view(b.style.id) == "rock")
+        e += .15;
     if (b.arrangement == "full")
         e += .18;
     if (b.arrangement == "sparse")
@@ -129,10 +131,12 @@ std::vector<Bar> make_plan(const Brief& b) {
             bool sustain = !close && energy >= .72 && s.name != "solo" && b.arrangement != "sparse";
             auto chords = harmony_pattern(b, s, energy, i, close);
             auto bass = bass_pattern(b, energy, i, close);
+            if (b.modern() && !close)
+                texture(b, i, energy, chords, bass);
             // Change a single chair at the end of a phrase. Avoid a
             // simultaneous break in the bass and the chordal instrument.
             if (!close && phrase && energy >= .43 && i > 0 && s.name != "solo") {
-                auto choice = stream(b, 359, i);
+                auto choice = stream(b.arrangement_seed, 359, i);
                 double turn = unit_random(choice);
                 if (turn < .23 && energy < .78)
                     chords = "hold";
@@ -177,13 +181,13 @@ Arr drums(const Brief& b, const std::vector<Bar>& bars, const Arr& original, con
         int bar = int(t / b.style.bar);
         auto& plan = bars[bar];
         double beat = t - bar * b.style.bar;
-        if (plan.close && (!kick || beat > 0))
+        if (plan.close && (!kick || beat > 0) && !(b.ending == "stop" && beat == .5))
             continue;
         if (plan.energy < (kick ? .28 : high ? .4 : .49))
             continue;
-        if (plan.energy < .52 && beat != std::floor(beat))
+        if (plan.energy < .52 && beat != std::floor(beat) && !plan.close)
             continue;
-        auto rng = stream(b, high ? 319 : kick ? 315 : 317, int(t * 4));
+        auto rng = stream(b.rhythm_seed, high ? 319 : kick ? 315 : 317, int(t * 4));
         if (high && beat != std::floor(beat) && unit_random(rng) > .58 + plan.energy * .42)
             continue;
         double v = *row[3].as<double>();
@@ -194,7 +198,7 @@ Arr drums(const Brief& b, const std::vector<Bar>& bars, const Arr& original, con
         if (!bar.fill)
             continue;
         double end = (i + 1) * b.style.bar;
-        auto rng = stream(b, 331, int(i));
+        auto rng = stream(b.rhythm_seed, 331, int(i));
         if (high)
             hits.erase(end - .25);
         else if (!kick) {
@@ -265,6 +269,16 @@ void orchestrate(const Brief& b, const Changes& changes, Arr& parts, Obj& info) 
         comp.add(t, bar.chords, .76 + .30 * bar.energy);
         bass.add(t, bar.bass, .7 + .36 * bar.energy);
         sustain.add(t, bar.sustain ? "base" : "rest", .79);
+        if (bar.close && b.ending == "stop") {
+            comp.add(t + .31, "rest", 1);
+            comp.add(t + .5, "hold", 1);
+            comp.add(t + .81, "rest", 1);
+            if (bar.bass != "rest") {
+                bass.add(t + .31, "rest", 1);
+                bass.add(t + .5, "root", 1);
+                bass.add(t + .81, "rest", 1);
+            }
+        }
         plan.emplace_back(Obj{{"bar", i + 1},
                               {"energy", std::round(1000 * bar.energy) / 1000},
                               {"chords", bar.chords},

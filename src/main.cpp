@@ -3,6 +3,7 @@
 #include "smf.hpp"
 #include "timing.hpp"
 #include "composition.hpp"
+#include "fields.hpp"
 #include <charconv>
 #include <chrono>
 #include <fstream>
@@ -62,6 +63,54 @@ std::string read_score(const std::string& file) {
     throw Error("usage", "", message);
 }
 
+Obj compare_scores(const Args& args) {
+    if (args.size() == 3 && args[2] == "-") {
+        auto input = parse(read_score("-"));
+        Fields pair(input, "", {"left", "right"});
+        return similarity(pair.get("left"), pair.get("right"));
+    }
+    if (args.size() != 4 || (args[2] == "-" && args[3] == "-"))
+        usage("Use compare LEFT RIGHT or compare - with a left/right object");
+    auto left = parse(read_score(args[2]));
+    auto right = parse(read_score(args[3]));
+    return similarity(left, right);
+}
+
+Obj make_candidates(const Args& args) {
+    if (args.size() < 3 || args.size() % 2 != 1)
+        usage("Use candidates BRIEF [--count 2..12] [--vary DOMAIN] [-o bundle.json]");
+    int count = 0;
+    std::string vary;
+    fs::path destination;
+    for (size_t i = 3; i < args.size(); i += 2) {
+        const auto& item = args[i + 1];
+        if (item.empty())
+            usage("Empty argument");
+        if (args[i] == "--count" && !count) {
+            auto end = item.data() + item.size();
+            auto parsed = std::from_chars(item.data(), end, count);
+            if (parsed.ec != std::errc{} || parsed.ptr != end || count < 2 || count > 12)
+                usage("Use --count 2..12");
+        } else if (args[i] == "--vary" && vary.empty())
+            vary = item;
+        else if (args[i] == "-o" && destination.empty())
+            destination = fs::u8path(item);
+        else
+            usage("Invalid or duplicate candidates flag");
+    }
+    auto result = candidates(parse(read_score(args[2])), count ? count : 4,
+                             vary.empty() ? "all" : vary);
+    if (!destination.empty()) {
+        auto data = Json(result).dump() + "\n";
+        Output file(destination);
+        file.write(data.data(), data.size());
+        file.commit();
+        result.erase("candidates");
+        result["file"] = destination.u8string();
+    }
+    return result;
+}
+
 Obj dispatch(const Args& args) {
     auto cmd = args.size() < 2 ? "help" : args[1];
     if ((cmd == "--version" || cmd == "version") && args.size() == 2)
@@ -71,6 +120,8 @@ Obj dispatch(const Args& args) {
                  Arr{"lac --version", "lac catalog", "lac sounds [WORD]",
                      "lac audition SOUND -o preview.wav", "lac patch PRESET", "lac gesture NAME",
                      "lac tuning SYSTEM [ROOT]", "lac styles", "lac compose BRIEF [-o score.json]",
+                     "lac candidates BRIEF [--count 2..12] [--vary all|melody|harmony|rhythm|arrangement] [-o bundle.json]",
+                     "lac compare LEFT RIGHT", "lac compare -",
                      "lac import INPUT.mid [-o score.json]", "lac validate SCORE",
                      "lac arrange SCORE [-o expanded.json]",
                      "lac fit SCORE (--seconds S | --frames N --fps RATE) [-o score.json]",
@@ -87,6 +138,10 @@ Obj dispatch(const Args& args) {
                               {"patch", "fm_keys"},
                               {"notes", Arr{Arr{0, "E4", 1}, Arr{1, "G4", 1}, Arr{2, "B4", 2}}}}}}}}};
     }
+    if (cmd == "candidates")
+        return make_candidates(args);
+    if (cmd == "compare")
+        return compare_scores(args);
     if (cmd == "styles" && args.size() == 2)
         return composer_catalog();
     if (cmd == "sounds" && args.size() <= 3)

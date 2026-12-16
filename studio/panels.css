@@ -148,6 +148,28 @@ button.accent:hover {
   gap: 13px 14px;
   margin: 18px 0;
 }
+.seedGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+#composePanel summary { color: var(--mint); cursor: pointer; }
+.takeList:not(:empty) { margin: 1em 0; }
+.takeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.takeValues { color: var(--mint); font: 12px var(--mono); }
+@media (max-width: 670px) {
+  .takeRow { grid-template-columns: 1fr auto; gap: 5px; }
+  .takeValues { grid-row: 2; }
+  .takeRow button { grid-area: 1 / 2 / 3 / 3; }
+}
 .composeGrid .sectionField {
   grid-column: 1 / -1;
 }

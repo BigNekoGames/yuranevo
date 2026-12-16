@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "title": "Split Horizon",
+  "style": "rock",
+  "key": "D",
+  "seed": 37,
+  "seeds": {"melody": 9, "harmony": 23, "rhythm": 4, "arrangement": 17},
+  "motif": [0, 0, 4, 3, 1],
+  "ending": "stop",
+  "structure": [
+    {"section": "verse", "bars": 8, "energy": 0.45},
+    {"section": "bridge", "bars": 4, "key": "G", "energy": 0.32},
+    {"section": "chorus", "bars": 8, "energy": 0.94},
+    {"section": "reprise", "bars": 4, "energy": 0.78}
+  ]
+}

@@ -50,6 +50,17 @@ class Studio(unittest.TestCase):
         self.assertEqual(response.status, expected)
         return response.read()
 
+    def test_compare_four_candidates(self):
+        brief = {"version": 1, "style": "jazz", "seeds": {"rhythm": 15}}
+        batch = json.loads(self.exchange("/api/candidates", brief))
+        self.assertEqual(len(batch["candidates"]), 4)
+        self.assertEqual(len(batch["pairs"]), 6)
+        a, b = batch["candidates"][:2]
+        inputs = {"left": a["score"], "right": b["score"]}
+        result = json.loads(self.exchange("/api/compare", inputs))
+        self.assertEqual(result["similarity"], batch["pairs"][0]["similarity"])
+        self.exchange("/api/candidates", dict(brief, path="file.json"), expected=422)
+
     def test_assets_and_library(self):
         page = self.exchange("/")
         self.assertIn(self.server.key.encode(), page)

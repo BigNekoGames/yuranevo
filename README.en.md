@@ -14,6 +14,8 @@ In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 
 
 ## Quick start (recommended)
 
+For the new features, build this source or use the included v0.4.0 executable if present. The download instructions below refer to the published v0.3.0 release.
+
 Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** and look under **v0.3.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
 
 - **Windows x64** — Download `Yuranevo-v0.3.0-Windows-x64.zip`, right-click it and choose **Extract All**.
@@ -47,7 +49,7 @@ To do this yourself, run the three commands for your OS in the same folder.
 ./build/lac render first.json -o first.wav
 ```
 
-The [brief](tools/sand-brief.json) produces a 7/8 score for ney and oud. Validate `first.json` before rendering `first.wav`. Read the JSON result after each command. If `ok` is `false`, fix the field identified in `error` and validate again. Choose fresh output names for each take.
+The [brief](tools/sand-brief.json) produces a 7/8 score. Validate `first.json` before rendering `first.wav`. Read the JSON result after each command. If `ok` is `false`, fix the field identified in `error` and validate again. Choose fresh output names for each take.
 
 For later Windows examples on Linux, use `./build/lac` in place of `.\build\lac.exe`, `/` for path separators and `python3` in place of `python`.
 
@@ -92,7 +94,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 After the build succeeds, [compose your first track](#compose-your-first-track-with-an-agent) in the same folder.
 
-**The v0.3.0 engine** supports motif development, key changes, reprises and section-based accompaniment. Open the [56-bar jazz brief](docs/after-hours.json) in the editor or run it through `lac compose`. See the [agent guide](docs/agent-guide.md) and [comparison](docs/verification-v03.md). To reproduce a v0.2 brief in v0.3.0, add `"generator":"classic"`.
+**v0.4.0 development build** lets you audition four takes in the GUI or generate 2–12 with the CLI or Python. Compare their musical features and set separate seeds for melody, harmony, rhythm and arrangement. Try [a rock brief](docs/contrast.json) or [56 bars of jazz](docs/after-hours.json). See the [agent guide](docs/agent-guide.md) and [300-score comparison](docs/verification-v04.md). Use `"generator":"develop03"` for v0.3 briefs or `"generator":"classic"` for v0.2.
 
 ## Listen and edit
 
@@ -233,7 +235,7 @@ Compare [original](media/audio/sketch.mp3) → [steel pan](media/audio/studio-ed
 
 ## Scope and documentation
 
-128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 16 styles, 16 scales and 20 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.
+128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 16 styles, 16 scales and 24 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.
 
 Read the [English agent guide and runnable client](docs/agent-guide.md). Further references in Japanese cover [Yuranevo](docs/studio.md), [composition and timing](docs/compose.md), [score fields](docs/score.md), [sound design](docs/synth.md), [expression](docs/expression.md), [engine internals](docs/engine.md), [verification](docs/verification-v02.md), [comparison](docs/comparison.md) and [provenance](docs/provenance.md).
 
