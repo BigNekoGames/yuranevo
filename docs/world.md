@@ -19,6 +19,7 @@ GUIで [藤の門](wisteria.json) を開きます。龍笛のソロを聴いた�
 ## 音の作り方
 
 - `performance` は楽譜と作曲指示の両方で指定できます。`classic` と `live` は従来設定です。`acoustic` では弓弦・管の高次倍音の立ち上がりや息圧、アコースティック撥弦とピアノの胴鳴りを変えます。シンセや打楽器などには効果がありません。楽譜で省略すれば従来の `classic` を使います。
+- 下表の14音色は `acoustic` で音域と強弱に応じて倍音のバランスが変わります。例えば `violin` に `"notes": [[0,67,1.9,0.42],[2,67,1.9,0.88]]` を指定すると、弱く弾いたときのゆっくりした立ち上がりと強い発音を聴き比べられます。4番目の値が強さです。短い音では発音が遅れすぎないように立ち上がりを短縮します。
 - `lead_gesture` は主旋律の音ごとの装飾を置き換えます。設定BPMで長さ220ミリ秒以上の音に適用し、短音は装飾を外します。`plain` は全部の装飾を外します。アクセントや音価は残ります。追奏は装飾を引き継ぎ、掛け合いの応答は引き継ぎません。細かく指定する場合は楽譜の各音の6番目を編集します。
 - 新しい8音階では `acoustic` を使い、コード進行を省略すると主音と五度を保つ伴奏になります。`drone: false` で通常の和声に戻せます。明示したコード進行と `drone: true` は併用できません。旋律を単純に移調するだけでなく、音域や息継ぎも楽譜で調整してください。
 - 微分音の設定は曲全体で固定です。転調時も最初の調律を保ち、音階由来の自動設定では `fixed_tuning` を返します。調律の聴き比べにはWAVを使ってください。
@@ -44,6 +45,13 @@ These sounds and scales are creative approximations. Choose a comfortable regist
 - Override automatic tuning with `"temperament":{"system":"equal"}`, another system with an optional root (default C), or a `tuning_cents` array of 12 numbers from −100 to 100 in C–B order. Choose only one tuning field. Named tunings keep A4 at the reference frequency. The table stays fixed through modulation. Check `warnings` for `fixed_tuning`.
 - Set `lead_gesture` to a compatible preset. It replaces the generated ornament on notes of at least 220 ms at the written tempo and clears ornaments on shorter notes. Use `plain` to clear all. Articulations remain. A canon copies the ornament, a response drops it. Check `composition.ornamented_notes` and the `short_notes` warning. Omit the field to keep automatic phrasing.
 - `acoustic` changes upper partials and pressure on wind and bowed instruments, plus body resonance on acoustic plucks and piano. It has no effect on synth patches or drums. Existing score defaults stay unchanged.
+- For the 14 sounds below, `acoustic` blends harmonic profiles across pitch and velocity. Try `"notes": [[0,67,1.9,0.42],[2,67,1.9,0.88]]` on `violin`. The fourth value controls velocity. Listen for a slower attack on the soft note. Short notes use a shorter attack to stay audible.
+
+| 楽器群 / Family | Instrument IDs |
+|---|---|
+| 弓弦 / Bowed strings | `violin`, `viola`, `cello`, `contrabass`, `strings` |
+| 金管 / Brass | `horn`, `trumpet`, `muted_trumpet`, `trombone`, `tuba` |
+| 木管 / Woodwinds | `flute`, `oboe`, `clarinet`, `bassoon` |
 
 | Preset | 用途 | Suggested use |
 |---|---|---|

@@ -2,6 +2,7 @@
 #include "resonance.hpp"
 #include "waveguide.hpp"
 #include "acoustic.hpp"
+#include "acoustic_profile.hpp"
 
 namespace lac {
 namespace {
@@ -95,8 +96,11 @@ double resonance(double hz, double center, double width) {
     return 1. / (1. + u * u);
 }
 class Orchestra final : public Voice {
-    const Section spec;
+    Section spec;
     const bool acoustic;
+    AcousticColour colour;
+    double motion = 0., lip_mix = 0., flutter_depth = 0.;
+    double turbulent_flow = 0., jet = 0., jet_slew = 0.;
     AcousticBody shell;
     std::unique_ptr<Modes> upper;
     double brilliance = 0., high_target = 0., high_slew = 0.;
@@ -187,14 +191,36 @@ class Orchestra final : public Voice {
         return v * std::exp(-(h - 1) * freq / (spec.cutoff * (.53 + tone)));
     }
 
-    void player(int i) {
+    // Match the balance between partials without changing the nominal
+    // energy of the note. Reuse the calculated spectrum across players.
+    using Spectrum = std::array<double, 43>;
+    Spectrum spectrum(int last) const {
+        Spectrum result{};
+        double base = 0., shifted = 0.;
+        for (int h = 1; h <= last; ++h) {
+            double value = weight(h);
+            result[h] = colour.active() ? value * colour.gain(freq, h) : value;
+            if (freq * h < .38 * rate) {
+                base += value * value;
+                shifted += result[h] * result[h];
+            }
+        }
+        if (colour.active() && shifted > 0.) {
+            double normal = std::sqrt(base / shifted);
+            for (int h = 1; h <= last; ++h)
+                result[h] *= normal;
+        }
+        return result;
+    }
+
+    void player(int i, const Spectrum& amplitudes, int last) {
         int n = spec.players;
         double side = n == 1 ? 0. : 2. * i / (n - 1) - 1.;
         double detune = side * (spec.source == Free ? .0049 : .0032) + .00043 * rng.bipolar();
         double offset = rng.bipolar();
-        for (int h = 1; h <= std::min(42, 88 / n); ++h) {
+        for (int h = 1; h <= last; ++h) {
             double phi = h * offset + .024 * rng.bipolar();
-            double strength = weight(h) * (1. + .079 * rng.bipolar()) / std::sqrt(double(n));
+            double strength = amplitudes[h] * (1. + .079 * rng.bipolar()) / std::sqrt(double(n));
             bool bright = upper && h >= (spec.source == Lip ? 3 : spec.source == Flue ? 2 : 4);
             if (bright) {
                 double skew = spec.source == Bow ? .00056 : .00013;
@@ -252,9 +278,10 @@ class Orchestra final : public Voice {
             double relax = smooth((gate - age) / (.084 * rate));
             flow = (.68 + .32 * strength) * (.81 + .19 * relax);
             air_level = .12 + .78 * (1. - strength) + .32 * (1. - relax);
-            if (spec.source == Lip)
-                color *= (.48 + .57 * smooth(time / (.19 - .085 * velocity))) * flow;
-            else if (spec.source == Bow)
+            if (spec.source == Lip) {
+                double ramp = (.19 - .085 * velocity) * (1. - lip_mix) + .048 * lip_mix;
+                color *= (.48 + .57 * smooth(time / ramp)) * flow;
+            } else if (spec.source == Bow)
                 color *= (.86 + .16 * strength) * flow;
             else
                 color *= flow;
@@ -269,14 +296,32 @@ class Orchestra final : public Voice {
             // Upper modes lock into pitch later. The low partials keep
             // sounding as pressure falls, leaving a softer end to the note.
             double edge = smooth((time - .28 * attack) / (attack * 1.43));
+            if (lip_mix > 0.)
+                edge += lip_mix * (smooth(time / (attack * 1.16)) - edge);
             double accent = sin_cycles(time * (spec.speed + speed_offset) + initial + .19);
             double detail = pressure_drift * .61 + (spec.source == Bow ? .19 : .07) * accent;
+            if (motion > 0.) {
+                // The bow or breath changes direction on a slower time
+                // scale than vibrato. Follow pressure with a brighter edge.
+                double arc = .78 * sin_cycles(time * 1.24 + initial)
+                           + .47 * sin_cycles(time * 2.61 + initial * 1.82)
+                           + .38 * sin_cycles(time * 4.53 + speed_offset);
+                double movement = smooth((time - .125) / .31) * motion * arc;
+                weight *= 1. + movement;
+                detail += 1.37 * movement;
+            }
             double power = (spec.source == Lip ? .24 + velocity * velocity * 1.56
                                               : .59 + .74 * velocity);
             double load = std::clamp(pressure_level, .15, 1.4);
+            detail *= 1. - .61 * lip_mix;
             high_target = (.09 + edge * (.24 + .77 * sustain)) *
                           std::clamp(power + detail, .16, 1.95) * load;
-            upper->bend_pitch(pitch * (1. + .0017 * pressure_drift + .006 * (1. - edge)));
+            // A lip buzz takes a fraction longer to settle than its
+            // fundamental. Vary the edge without moving the written pitch.
+            double rasp = flutter_depth * (.52 + .64 * velocity + .57 * (1. - edge));
+            double slip = rasp * (.28 * jet + .47 * pressure_drift);
+            high_target *= 1. + slip;
+            upper->bend_pitch(pitch * (1. + .0017 * pressure_drift + .006 * (1. - edge) + .016 * slip));
             color *= weight * (.61 + .52 * velocity) * (.47 + .58 * load);
             level_drift *= weight;
         }
@@ -286,8 +331,17 @@ class Orchestra final : public Voice {
   public:
     explicit Orchestra(const Trigger& t)
         : Voice(t), spec(voice_profile(*t.part.sound)), acoustic(t.score.performance == "acoustic"),
-          modes(rate), initial(rng.bipolar()),
+          colour(*t.part.sound, freq, velocity, acoustic), modes(rate), initial(rng.bipolar()),
           excitation(1) {
+        colour.adjust(spec.onset_ms, spec.vibrato_cents, spec.air);
+        motion = colour.motion();
+        if (colour.active() && spec.source == Lip) {
+            lip_mix = colour.mix();
+            double lower_register = unit((300. - freq) / 220.);
+            flutter_depth = lip_mix * (.35 + .43 * lower_register);
+            jet_slew = pole(184., rate);
+            turbulent_flow = lip_mix * (.021 + .031 * velocity + .03 * lower_register);
+        }
         std::string_view name = spec.sound.name;
         if (t.score.performance != "classic")
             resonator.start(rate, freq, spec.source == Bow ? .099 : spec.source == Lip ? .042 : .028);
@@ -306,8 +360,12 @@ class Orchestra final : public Voice {
                                : t.note.art == Art::Tenuto ? 1.38
                                                            : 1.),
                           std::max(.0016, .79 * gate / rate));
+        if (colour.active())
+            attack = std::min(attack, std::max(.0016, (.79 - .41 * colour.mix()) * gate / rate));
+        int last = std::min(42, 88 / spec.players);
+        auto amplitudes = spectrum(last);
         for (int i = 0; i < spec.players; ++i)
-            player(i);
+            player(i, amplitudes, last);
         if (hardanger)
             for (double ratio : {1.002, 1.499, 2.004, 2.991, 4.012, 5.003})
                 modes.add(freq * ratio, .135 / std::sqrt(ratio), 1.27, rng.bipolar(),
@@ -365,6 +423,14 @@ class Orchestra final : public Voice {
                 } else {
                     double force = input + noise * (.62 + air_level);
                     if (spec.source == Lip) {
+                        if (lip_mix > 0.) {
+                            // Filter the turbulence before coupling it to the
+                            // bore. The pitched component carries the noise.
+                            jet += jet_slew * (rng.bipolar() - jet);
+                            double breath_noise = jet * turbulent_flow * (.43 + std::abs(input));
+                            noise += breath_noise;
+                            force += 2. * breath_noise;
+                        }
                         lip_state += (force - lip_state) * std::min(.95, 9500. / rate);
                         force = .7 * force + .3 * lip_state;
                     }
