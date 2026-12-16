@@ -68,6 +68,14 @@ class Studio(unittest.TestCase):
         self.assertEqual({t["score"]["seed"] for t in batch["candidates"]}, {batch["seed"]})
         self.exchange("/api/temperatures", {"version": 1, "temperature": 2}, expected=422)
 
+    def test_fixed_temperature_notice(self):
+        pinned = dict(melody=0, rhythm=0.4, harmony=0.2, arrangement=1)
+        brief = {"version": 1, "seed": 7, "temperatures": pinned}
+        reply = json.loads(self.exchange("/api/temperatures", brief))
+        self.assertEqual([w["code"] for w in reply["warnings"]], ["temperature_overridden"])
+        self.assertEqual(reply["duplicate_groups"], [[1, 2, 3, 4]])
+        self.assertEqual(reply["unique_scores"], 1)
+
     def test_assets_and_library(self):
         page = self.exchange("/")
         self.assertIn(self.server.key.encode(), page)

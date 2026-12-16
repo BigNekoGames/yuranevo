@@ -77,6 +77,8 @@ class Engine:
 
         Use vary="temperature" to sweep 0 through 1 with a single seed.
         A brief with seed="random" resolves once per batch.
+        Inspect warnings, unique_scores and duplicate_groups before auditioning.
+        Duplicate groups contain one-based take numbers for identical scores.
         """
         return self.call("candidates", "--count", str(count), "--vary", vary,
                          data={"version": 1, **brief})

@@ -29,6 +29,7 @@ struct Json {
     Json(Array a) : value(std::move(a)) {}
     Json(Object o) : value(std::move(o)) {}
     template <class T> const T* as() const { return std::get_if<T>(&value); }
+    bool operator==(const Json& other) const { return value == other.value; }
     std::string dump() const;
 };
 using Obj = Json::Object;

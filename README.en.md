@@ -92,6 +92,8 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 After the build succeeds, [compose your first track](#compose-your-first-track-with-an-agent) in the same folder.
 
+**Yuranevo v0.4.1** warns when all four individual temperatures override the global setting. To explore rhythm alone, leave only the rhythm temperature blank. If takes share an identical score, the comparison identifies them by number.
+
 **Yuranevo v0.4.0** lets you audition four takes in the GUI or generate 2–12 with the CLI or Python. Set individual seeds and temperatures for melody, harmony, rhythm and arrangement. Use [this brief](docs/temperature.json) to compare temperatures with one seed. To avoid repeating a song, write a new hook and structure before varying seeds or temperature. Try [a rock brief](docs/contrast.json) or [56 bars of jazz](docs/after-hours.json). See the [agent guide](docs/agent-guide.md) and [300-score comparison](docs/verification-v04.md). Use `"generator":"develop03"` for v0.3 briefs or `"generator":"classic"` for v0.2.
 
 ## Listen and edit

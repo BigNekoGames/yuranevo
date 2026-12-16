@@ -351,6 +351,9 @@ export function composer(bank, apply) {
   ], 'all');
   compareBy.id = 'compareBy';
   const tip = el('p', 'quiet sectionField');
+  const notice = el('p', 'takeNotice');
+  notice.id = 'takeNotice';
+  notice.setAttribute('role', 'status');
   const takes = el('div', 'takeList');
   takes.id = 'compareTakes';
   const hint = el('p', 'quiet'),
@@ -425,6 +428,23 @@ export function composer(bank, apply) {
   );
   if (arrangements.length)
     available.textContent += '　' + tr('例　theme:8 bridge:4@G!0.4 reprise:8　! は伴奏の強さ（0〜1）です。');
+  function showNotice(bundle) {
+    const codes = (bundle?.warnings || []).map(w => w.code);
+    const messages = [];
+    if (codes.includes('temperature_overridden') ||
+        (!bundle && !temperature.disabled && heatInputs.every(([, input]) => input.value !== ''))) {
+      messages.push(tr('個別温度が4項目とも固定されています。共通温度を使うには1項目以上を空欄にしてください。'));
+    }
+    if (codes.includes('duplicate_scores')) {
+      messages.push(bundle.unique_scores === 1
+        ? tr('全案が同じ楽譜です。固定した設定や作曲指示を見直してください。')
+        : tr('同じ楽譜の候補があります。候補番号を確認してください。'));
+    }
+    if (codes.includes('same_notation'))
+      messages.push(tr('違いはシードや音符の強弱だけです。音型やコード、リズムを変えてみてください。'));
+    notice.hidden = !messages.length;
+    notice.textContent = messages.join(' ');
+  }
   let manualBars = bars.value;
   function updatePlan() {
     const classic = generator.value === 'classic';
@@ -432,6 +452,8 @@ export function composer(bank, apply) {
     overrides.hidden = trio.disabled = !modern;
     custom.hidden = tip.hidden = temperature.disabled = compareBy.disabled = !modern || !thermal;
     for (const [, input] of heatInputs) input.disabled = temperature.disabled;
+    if (compareBy.disabled) compareBy.value = 'all';
+    showNotice();
     tip.textContent = tr('温度を上げるほど意外な選択が増えます。標準は0.4です。') +
       (compareBy.value === 'temperature' ? ' ' + tr('個別に指定した温度は固定されます。') : '');
     ending.disabled = !modern || repeat.checked;
@@ -522,7 +544,13 @@ export function composer(bank, apply) {
       el('b', '', tr('選択中の案との類似度')),
       el('p', 'quiet', tr('全体') + '  ·  ' + tr('旋律・リズム・和声・ドラムの順'))
     );
-    const percent = (value) => value == null ? '–' : Math.round(value * 100) + '%';
+    showNotice(bundle);
+    // A rounded percentage describes similarity, never exact equality.
+    const percent = (value) => {
+      if (value == null) return '–';
+      if (value < 1 && value >= 0.995) return '>99%';
+      return Math.round(value * 100) + '%';
+    };
     for (const take of bundle.candidates) {
       const row = el('div', 'takeRow');
       const selected = take.index === active;
@@ -538,6 +566,9 @@ export function composer(bank, apply) {
         : tr('シード') + ' ' + take.brief.seed;
       meta.append(el('b', '', tr('候補') + ' ' + take.index + '  ·  ' + info),
                   el('div', 'quiet', players.join(' / ')));
+      const group = bundle.duplicate_groups?.find(indices => indices.includes(take.index));
+      if (group && group[0] !== take.index)
+        meta.append(el('div', 'sameScore', tr('候補 {n} と同じ楽譜').replace('{n}', group[0])));
       let values = '—';
       if (!selected) {
         const pair = bundle.pairs.find(p => p.left === Math.min(active, take.index) &&
@@ -563,7 +594,7 @@ export function composer(bank, apply) {
       if (tag !== token) return;
       error.textContent = '';
       showTakes(bundle, 1);
-      takes.scrollIntoView({ block: 'start' });
+      (notice.hidden ? takes : notice).scrollIntoView({ block: 'start' });
     } catch (e) {
       if (tag === token) error.textContent = e.message;
     }
@@ -617,6 +648,7 @@ export function composer(bank, apply) {
       takes.replaceChildren();
       stop();
       seed.value = freshSeed();
+      showNotice();
     }),
     button(tr('指示を保存'), () => generate('save')),
     preview,
@@ -626,6 +658,7 @@ export function composer(bank, apply) {
     stop();
     takes.replaceChildren();
     if ([generator, structure, progression, bars, arrangement, repeat, compareBy].includes(event.target)) updatePlan();
+    else showNotice();
   };
   panel.onclose = stop;
   panel.append(
@@ -633,6 +666,7 @@ export function composer(bank, apply) {
     fields,
     available,
     advice,
+    notice,
     takes,
     error,
     player,

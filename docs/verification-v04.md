@@ -39,6 +39,12 @@ With `--temperature`, the same checks sweep the whole range while keeping each s
 
 For a listening comparison, use `{"version":1,"style":"jazz","seed":284719,"bars":8,"ensemble":0,"ending":"resolve","temperature":0.4}` and change only the temperature to 0 or 1. Repeat with `rock` and `silk`. All nine stereo 48 kHz PCM24 renders reported zero clipped samples. The same seed, lineup, length and section order within each style isolate the effect of the temperature control.
 
+## v0.4.1 · 温度と再現性 / Temperature and replay
+
+上の標準設定と温度比較の楽譜ハッシュは、Windows x64 と Linux x64 の両方で v0.4.0 と一致しました。Windows で上記のジャズを温度1で3回作曲・出力し、楽譜と16.8秒のWAVが毎回 v0.4.0 の試聴例と一致することを確認しました。
+
+Both builds retained the two v0.4.0 score digests above. On Windows, three runs of the jazz example at temperature 1 matched the earlier score and WAV byte for byte. The tests in `tests/test_candidate_warnings.py` cover full and partial duplicates, performance-only differences and a single note compared with a repeated note.
+
 ## 互換性と限界 / Limits
 
 - 比較の対象は楽譜です。聴感上の品質や独自性、第三者の著作物との関係を数値で保証する機能はありません。

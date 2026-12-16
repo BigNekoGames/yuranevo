@@ -7,7 +7,7 @@
 #include <string_view>
 
 namespace lac {
-constexpr const char* version = "0.4.0";
+constexpr const char* version = "0.4.1";
 constexpr double pi = 3.14159265358979323846;
 
 enum class Kind {

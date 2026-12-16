@@ -16,8 +16,9 @@ int tick(double beat) { return int(std::round(beat * 12)); }
 
 void line_features(const Part& line, Features& out) {
     const auto& notes = line.notes;
+    // A single pitch class must never collide with a signed interval.
     if (notes.size() == 1)
-        out.melody[{notes.front().midi % 12}]++;
+        out.melody[{128 + notes.front().midi % 12}]++;
     for (size_t i = 0; i < notes.size(); ++i) {
         auto& n = notes[i];
         int gap = i ? tick(n.at - notes[i - 1].at) : tick(n.at);
@@ -108,6 +109,71 @@ Obj compare(const Features& a, const Features& b) {
     metrics["overall"] = rounded((weighted + 3 * tempo) / (weights + 3));
     return metrics;
 }
+
+// Compare the generated scores themselves. The similarity metrics intentionally
+// ignore transposition and other details, so even 1.0 cannot prove equality.
+const Json& take_score(const Arr& takes, size_t i) {
+    return takes[i].as<Obj>()->at("score");
+}
+
+Json without_performance(Json score) {
+    // Only used on a copy of a validated composer output. Keep instrument,
+    // articulation, expression, timing, chord, patch and pattern data intact.
+    auto& object = std::get<Obj>(score.value);
+    object.erase("seed");
+    for (auto& part : std::get<Arr>(object.at("parts").value)) {
+        auto& fields = std::get<Obj>(part.value);
+        if (!fields.count("notes"))
+            continue;
+        for (auto& note : std::get<Arr>(fields.at("notes").value)) {
+            auto& row = std::get<Arr>(note.value);
+            if (row.size() > 3)
+                row[3] = 1;
+        }
+    }
+    return score;
+}
+
+Obj batch_summary(const Arr& takes, Arr warnings) {
+    // At most 12 scores. Use full equality, with no hashes or rounding.
+    std::vector<size_t> distinct;
+    std::map<size_t, Arr> duplicates;
+    for (size_t i = 0; i < takes.size(); ++i) {
+        auto first = std::find_if(distinct.begin(), distinct.end(), [&](size_t j) {
+            return take_score(takes, j) == take_score(takes, i);
+        });
+        if (first == distinct.end()) {
+            distinct.push_back(i);
+            continue;
+        }
+        auto& group = duplicates[*first];
+        if (group.empty())
+            group.emplace_back(int(*first + 1));
+        group.emplace_back(int(i + 1));
+    }
+    Arr groups;
+    for (auto& entry : duplicates)
+        groups.emplace_back(std::move(entry.second));
+
+    if (warnings.empty() && !groups.empty()) {
+        const char* message = distinct.size() == 1
+            ? "All scores are identical. Change the brief or free a fixed control."
+            : "Some scores are identical. See duplicate_groups for the take numbers.";
+        warnings.emplace_back(Obj{{"code", "duplicate_scores"}, {"path", ""}, {"message", message}});
+    }
+    if (distinct.size() > 1) {
+        auto reference = without_performance(take_score(takes, distinct.front()));
+        bool same = std::all_of(distinct.begin() + 1, distinct.end(), [&](size_t i) {
+            return without_performance(take_score(takes, i)) == reference;
+        });
+        if (same)
+            warnings.emplace_back(Obj{{"code", "same_notation"}, {"path", ""},
+                                      {"message", "Only the score seed or note velocities differ. "
+                                                  "Try changing the motif, harmony or rhythm."}});
+    }
+    return {{"unique_scores", int(distinct.size())}, {"duplicate_groups", std::move(groups)},
+            {"warnings", std::move(warnings)}};
+}
 } // namespace
 
 Obj similarity(const Json& left, const Json& right) {
@@ -125,7 +191,7 @@ Obj candidates(const Json& brief, int count, const std::string& vary) {
         throw Error("conflict", "/generator", "Separate seeds and temperature require develop");
     if (vary == "harmony" && !base.progression.empty())
         throw Error("conflict", "/progression", "Omit fixed chords to vary harmony");
-    Arr takes, pairs;
+    Arr takes, pairs, warnings;
     std::vector<Features> features;
     auto input = *brief.as<Obj>();
     input["seed"] = double(base.seed); // One resolved seed per batch, including random requests.
@@ -149,6 +215,10 @@ Obj candidates(const Json& brief, int count, const std::string& vary) {
         }
         Obj take;
         auto score = compose(input, take);
+        // A pinned temperature is a batch-level issue only for a temperature sweep.
+        if (i == 0 && vary == "temperature")
+            warnings = std::move(std::get<Arr>(take.at("warnings").value));
+        take.erase("warnings");
         features.push_back(describe(score));
         for (int j = 0; j < i; ++j) {
             auto metrics = compare(features[j], features[i]);
@@ -159,6 +229,11 @@ Obj candidates(const Json& brief, int count, const std::string& vary) {
         take["score"] = std::move(score);
         takes.emplace_back(std::move(take));
     }
-    return {{"vary", vary}, {"seed", double(base.seed)}, {"candidates", std::move(takes)}, {"pairs", std::move(pairs)}};
+    auto result = batch_summary(takes, std::move(warnings));
+    result["vary"] = vary;
+    result["seed"] = double(base.seed);
+    result["candidates"] = std::move(takes);
+    result["pairs"] = std::move(pairs);
+    return result;
 }
 } // namespace lac

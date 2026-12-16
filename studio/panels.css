@@ -154,6 +154,16 @@ button.accent:hover {
   gap: 10px;
 }
 #composePanel summary { color: var(--mint); cursor: pointer; }
+.takeNotice {
+  color: #ffcf8b;
+  background: #332a1f;
+  border-left: 3px solid currentColor;
+  padding: 9px 12px;
+  margin: 10px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.sameScore { color: #ffcf8b; font-size: 12px; }
 .takeList:not(:empty) { margin: 1em 0; }
 .takeRow {
   display: grid;

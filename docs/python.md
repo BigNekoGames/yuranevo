@@ -83,6 +83,8 @@ for take in (a, b):
 
 同じシードで温度だけを変えるには `batch = engine.candidates({"style": "jazz", "seed": "random"}, vary="temperature")` を使います。`batch["seed"]` が実際に使った整数です。単曲なら `Song.compose(style="jazz", seed=284719, temperature=0.4, temperatures={"melody": 0.8})` のように指定できます。別の曲を依頼されたら、シードと温度を変えるだけで済ませず、主題や構成を設計して既存曲との重複を確認します。
 
+v0.4.1では、試聴の前に `batch["warnings"]` と楽譜の種類数 `batch["unique_scores"]` を確認します。`batch["duplicate_groups"]` が `[[1, 2, 3, 4]]` なら4案とも同じ楽譜です。個別温度をすべて指定した場合、共通温度を変えても差は出ません。単曲の警告は `song.info["warnings"]` で読めます。[警告の意味と対処](compose.md#比較結果の読み方v041)も参照してください。
+
 ## エージェントからの利用
 
 ```python

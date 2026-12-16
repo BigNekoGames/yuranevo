@@ -85,6 +85,8 @@ The default `ending` is `auto`. Try `resolve` for a tonic return, `plagal` for I
 
 Use [this jazz brief](temperature.json) as a starting point. In a brief, `"seed":"random"` draws an unsigned 32-bit seed once per invocation. Read `composition.seed` or `score.seed`, then replace `"random"` with that number in the saved brief. A batch reports its starting `seed` and contains numeric seeds in each candidate brief. Score files and individual seed overrides always use integers. An omitted seed is still 1 in the CLI and Python. The GUI chooses a number for a new song and retains it for preview, save and editing.
 
+A numeric seed makes composition deterministic for a given engine and brief, even at `temperature: 1`. The seed determines the sequence of draws. Temperature changes the relative weights of the choices. Two temperatures can still select the same notes.
+
 `temperature` ranges from 0 to 1, default 0.4. Lower values favor conventional choices. Higher values increase the odds of wider leaps, displaced accents, passing chords and alternative accompaniment. The existing voice-leading, register, strong-beat and ending rules still apply. Zero keeps the seed for basic material and ties. It can yield different music for different seeds. The engine uses finite musical choices with relative weights, without a language model. Higher temperature does not guarantee more notes, higher quality or more difference.
 
 `temperatures` can override `melody`, `harmony`, `rhythm` and `arrangement`. The remaining domains inherit `temperature`. Inspect `composition.temperatures` for the effective values. Use `variation` to control how much a returning phrase changes, `complexity` to shape chord vocabulary and `humanize_ms` in the **score** for performance timing. Fixed notes, progressions or ensembles take precedence over generation choices. The legacy generators do not accept temperature fields.
@@ -94,6 +96,16 @@ Use [this jazz brief](temperature.json) as a starting point. In a brief, `"seed"
 ```
 
 This command generates four takes with one resolved seed, at 0, 0.333, 0.667 and 1. The sweep replaces the main temperature, preserves individual overrides and samples both endpoints evenly to three decimals. Overrides on every domain can make all takes identical. Compare the results within the saved batch. Starting this command again with a random seed will create a new batch.
+
+### Checking a comparison in v0.4.1
+
+Read the top-level `warnings` array even when `ok` is true. The requested candidates and pairs stay in order. `unique_scores` counts distinct score objects, including the seed and note velocities. Each entry in `duplicate_groups` lists the one-based take numbers sharing an identical score. For example, `[[2, 4]]` means takes 2 and 4 match. Similarity measures selected features and can reach 1 even for different scores.
+
+| Warning code | What to do |
+|---|---|
+| `temperature_overridden` | All four individual temperatures override the global value. Omit one such as `temperatures.rhythm` to let it follow the sweep. A single `compose` also warns when the global value is explicitly supplied alongside all four overrides. |
+| `duplicate_scores` | Check the groups before rendering. A fixed chord progression can prevent a harmony-only change. When all four temperatures are pinned, the sweep gives the more specific warning above once. |
+| `same_notation` | Across the batch only score seeds or note velocities differ. Listen for performance changes. To explore a new phrase, change its motif or rhythm. |
 
 **Avoid accidental repeats.** For a new track write a new hook and choose its rhythm, harmonic arc, instrumentation and ending before generating. Changing only `seed` or `temperature` can reproduce the same tune. Check the hook, chorus and ending against earlier scores and listen, even if overall similarity is low. When two songs sound alike, rewrite the shared material. See [the agent checklist](../AGENTS.md#avoid-accidental-repeats).
 

@@ -83,6 +83,8 @@ for take in (a, b):
 
 Use `batch = engine.candidates({"style": "jazz", "seed": "random"}, vary="temperature")` for one random seed across the sweep. Save `batch["seed"]` for replay. For one song try `Song.compose(style="jazz", seed=284719, temperature=0.4, temperatures={"melody": 0.8})`. For distinct songs write different hooks and forms, then check for overlap. Changing seed and temperature alone can repeat a tune.
 
+In v0.4.1 check `batch["warnings"]` and `batch["unique_scores"]` before rendering. If `batch["duplicate_groups"]` is `[[1, 2, 3, 4]]`, all four scores match. Setting every individual temperature prevents the global sweep from changing the score. For a single composition read `song.info["warnings"]`. See [comparison warnings](agent-guide.md#checking-a-comparison-in-v041).
+
 ## Agent access
 
 ```python

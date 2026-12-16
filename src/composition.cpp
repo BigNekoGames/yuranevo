@@ -386,6 +386,15 @@ Json compose(const Json& brief, Obj& info) {
         report["band"] = b.band;
     }
     auto score = writer::write(b, report);
+    Arr warnings;
+    if (b.fields.has("temperature") && b.fields.has("temperatures") &&
+        b.fields.get("temperatures").as<Obj>()->size() == 4) {
+        warnings.emplace_back(Obj{
+            {"code", "temperature_overridden"}, {"path", "/temperatures"},
+            {"message", "All four temperatures are fixed. Remove at least one override "
+                        "to use the global temperature."}});
+    }
+    info["warnings"] = std::move(warnings);
     info["composition"] = std::move(report);
     return score;
 }
