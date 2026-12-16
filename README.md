@@ -14,12 +14,10 @@ v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは 
 
 ## すぐに使う（推奨）
 
-v0.4.0 の新機能はこのソースをビルドするか、同梱の v0.4.0 実行ファイルで試せます。以下は公開済みの v0.3.0 の入手方法です。
+**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.4.0)** で **v0.4.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
 
-**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** で **v0.3.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
-
-- **Windows x64** — `Yuranevo-v0.3.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
-- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.3.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.3.0-Linux-x64.tar.gz` を実行します。
+- **Windows x64** — `Yuranevo-v0.4.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
+- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.4.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.4.0-Linux-x64.tar.gz` を実行します。
 
 同じリリースの `SHA256SUMS.txt` でダウンロードしたファイルの SHA-256 を照合できます。展開後は `START_HERE.txt` があるフォルダーを開いてください。
 
@@ -94,7 +92,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 ビルドに成功したら、同じフォルダーで[最初の一曲を作る手順](#エージェントで最初の一曲を作る)に進みます。
 
-**v0.4.0 開発版**では、同じ指示からGUIで4案、CLI・Pythonで2〜12案を作り、旋律やリズムの類似度を見ながら聴き比べられます。旋律・和声・リズム・編曲に別々のシードと温度を指定できます。[同じシードで温度を比較](docs/temperature.json)する場合は「4案の比較方法」を切り替えます。別の曲を作るときは、シードや温度の変更だけに頼らず、主題や構成から作り分けてください。[ロックの作曲指示](docs/contrast.json)や[56小節のジャズ](docs/after-hours.json)を「自動作曲」で試せます。[作曲ガイド](docs/compose.md) · [300曲の比較](docs/verification-v04.md)。v0.3の指示を再現するときは `"generator":"develop03"`、v0.2には `"generator":"classic"` を使います。
+**v0.4.0**では、同じ指示からGUIで4案、CLI・Pythonで2〜12案を作り、旋律やリズムの類似度を見ながら聴き比べられます。旋律・和声・リズム・編曲に別々のシードと温度を指定できます。[同じシードで温度を比較](docs/temperature.json)する場合は「4案の比較方法」を切り替えます。別の曲を作るときは、シードや温度の変更だけに頼らず、主題や構成から作り分けてください。[ロックの作曲指示](docs/contrast.json)や[56小節のジャズ](docs/after-hours.json)を「自動作曲」で試せます。[作曲ガイド](docs/compose.md) · [300曲の比較](docs/verification-v04.md)。v0.3の指示を再現するときは `"generator":"develop03"`、v0.2には `"generator":"classic"` を使います。
 
 ## 試聴と楽譜
 

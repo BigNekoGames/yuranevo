@@ -14,12 +14,10 @@ In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 
 
 ## Quick start (recommended)
 
-For the new features, build this source or use the included v0.4.0 executable if present. The download instructions below refer to the published v0.3.0 release.
+Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.4.0)** and look under **v0.4.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
 
-Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases)** and look under **v0.3.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
-
-- **Windows x64** — Download `Yuranevo-v0.3.0-Windows-x64.zip`, right-click it and choose **Extract All**.
-- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.3.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.3.0-Linux-x64.tar.gz` on Linux.
+- **Windows x64** — Download `Yuranevo-v0.4.0-Windows-x64.zip`, right-click it and choose **Extract All**.
+- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.4.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.4.0-Linux-x64.tar.gz` on Linux.
 
 Open the extracted folder containing `START_HERE.txt`. To verify the download, compare the archive’s SHA-256 hash with its entry in `SHA256SUMS.txt` from the same release.
 
@@ -94,7 +92,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 After the build succeeds, [compose your first track](#compose-your-first-track-with-an-agent) in the same folder.
 
-**v0.4.0 development build** lets you audition four takes in the GUI or generate 2–12 with the CLI or Python. Set individual seeds and temperatures for melody, harmony, rhythm and arrangement. Use [this brief](docs/temperature.json) to compare temperatures with one seed. To avoid repeating a song, write a new hook and structure before varying seeds or temperature. Try [a rock brief](docs/contrast.json) or [56 bars of jazz](docs/after-hours.json). See the [agent guide](docs/agent-guide.md) and [300-score comparison](docs/verification-v04.md). Use `"generator":"develop03"` for v0.3 briefs or `"generator":"classic"` for v0.2.
+**Yuranevo v0.4.0** lets you audition four takes in the GUI or generate 2–12 with the CLI or Python. Set individual seeds and temperatures for melody, harmony, rhythm and arrangement. Use [this brief](docs/temperature.json) to compare temperatures with one seed. To avoid repeating a song, write a new hook and structure before varying seeds or temperature. Try [a rock brief](docs/contrast.json) or [56 bars of jazz](docs/after-hours.json). See the [agent guide](docs/agent-guide.md) and [300-score comparison](docs/verification-v04.md). Use `"generator":"develop03"` for v0.3 briefs or `"generator":"classic"` for v0.2.
 
 ## Listen and edit
 
