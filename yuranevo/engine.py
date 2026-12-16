@@ -83,6 +83,18 @@ class Engine:
         return self.call("candidates", "--count", str(count), "--vary", vary,
                          data={"version": 1, **brief})
 
+    def revise(self, score: dict, action: str, **options) -> dict:
+        """Edit inclusive, one-based bars. Returns a new score and a revision report."""
+        return self.call("revise", data={"score": score, "action": action, **options})
+
+    def diagnose(self, score: dict) -> dict:
+        """Return listening suggestions with part IDs and bar numbers."""
+        return self.call("diagnose", data=score)
+
+    def search(self, score: dict, library: list[dict], **options) -> dict:
+        """Look for a phrase in an explicit list of scores, in any key."""
+        return self.call("search", data={"score": score, "library": library, **options})
+
     def compare(self, left: dict, right: dict) -> dict:
         """Measure symbolic similarity. Missing features on both sides are None."""
         return self.call("compare", data={"left": left, "right": right})["similarity"]

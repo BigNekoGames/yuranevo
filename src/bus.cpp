@@ -136,6 +136,8 @@ Values controls_at(const Part& part, const Score& score, int frame) {
     double t = frame == score.frames() && score.loop
                    ? score.beats
                    : std::min(score.beats, frame / (score.spb() * score.rate));
+    if (!score.clock.tempo.empty() && frame < score.frames())
+        t = std::min(score.beats, score.clock.beat_at(double(frame) / score.rate));
     auto read = [&](Control key, double def) {
         return interpolate(part.automation[size_t(key)], def, t, score.loop ? score.beats : 0,
                            key == Control::Cutoff);

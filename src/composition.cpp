@@ -386,6 +386,11 @@ Json compose(const Json& brief, Obj& info) {
         report["band"] = b.band;
     }
     auto score = writer::write(b, report);
+    // Keep the bar grid for editing in scores outside the default 4/4.
+    if (b.modern() && b.style.bar != 4) {
+        int unit = b.style.bar == 3.5 ? 8 : 4;
+        std::get<Obj>(score.value)["meter"] = Arr{Json(Arr{0, int(b.style.bar * unit / 4), unit})};
+    }
     Arr warnings;
     if (b.fields.has("temperature") && b.fields.has("temperatures") &&
         b.fields.get("temperatures").as<Obj>()->size() == 4) {

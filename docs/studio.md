@@ -4,6 +4,12 @@
 
 [日本語の操作映像](../media/studio-ja.mp4) · [English walkthrough](../media/studio-en.mp4) · [4パートの完成例](../media/scores/layers.json)
 
+## 小節を選んで直す · Revise
+
+v0.5.0では「部分編集」で小節をクリックし、Shift＋クリックで範囲を広げます。変更対象だけをチェックして「案を作る」を押します。AとBを聴き比べ、採用するときだけ「適用」を押します。「診断」の結果をクリックすると該当の小節を選択できます。[詳しい手順](revision.md)
+
+Choose **Revise**, click a bar and Shift-click the other end. Check only the parts to edit, then choose **Create take**. Use A and B to preview before applying. Select a diagnostic finding to jump to the passage. [English guide](revision.en.md)
+
 ## 起動して聴く
 
 Python 3.10 以降とブラウザーを用意します。追加の Python パッケージは不要です。[エンジンのビルド手順](../README.md)を済ませたら、リポジトリ直下で起動してください。

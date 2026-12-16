@@ -232,7 +232,7 @@ Part read_part(const Json& j, const std::string& p, const Score& score, const Ch
         if (!drum && (n.midi < 21 || n.midi > 108))
             throw Error("pitch", p, "Result outside A0..C8; adjust octave or transpose");
         if (swing != 0 || jitter != 0) {
-            double shift = rng.bipolar() * jitter * .001 / score.spb();
+            double shift = rng.bipolar() * jitter * .001 / score.period(n.at);
             double until = warp(n.at + n.duration) + shift;
             n.at = std::clamp(warp(n.at) + shift, start, std::max(start, end - .0001));
             n.duration = std::max(.0001, until - n.at);
@@ -275,7 +275,7 @@ Score compile(const Json& input) {
     Score s;
     Fields f(input, "",
              {"version", "title", "bpm", "beats", "seed", "sample_rate", "tail", "loop", "swing",
-              "humanize_ms", "chords", "parts", "a4", "tuning_cents", "temperament"});
+              "humanize_ms", "chords", "parts", "a4", "tuning_cents", "temperament", "tempo", "meter"});
     number(f.get("version"), "/version", 1, 1, true);
     s.title = f.has("title") ? f.str("title") : "";
     if (s.title.size() > 256)
@@ -306,7 +306,8 @@ Score compile(const Json& input) {
     s.tail = f.num("tail", s.loop ? 0 : 1.5, 0, 10);
     if (s.loop && s.tail != 0)
         throw Error("conflict", "/tail", "Loop needs zero tail");
-    if (s.beats * s.spb() + s.tail > 600)
+    s.clock.read(*f.members, s.bpm, s.beats);
+    if (s.seconds(s.beats) + s.tail > 600)
         throw Error("limit", "/beats", "Duration exceeds 600 seconds");
     double swing = f.num("swing", 0, 0, 1);
     double jitter = f.num("humanize_ms", 0, 0, 40);
@@ -395,7 +396,7 @@ Json Score::expanded() const {
             track["automation"] = std::move(automation);
         tracks.emplace_back(std::move(track));
     }
-    return Obj{{"version", 1},
+    Obj result{{"version", 1},
                {"a4", a4},
                {"tuning_cents", tuning_json(tuning)},
                {"title", title},
@@ -406,5 +407,7 @@ Json Score::expanded() const {
                {"sample_rate", rate},
                {"seed", double(seed)},
                {"parts", std::move(tracks)}};
+    clock.write(result);
+    return result;
 }
 } // namespace lac

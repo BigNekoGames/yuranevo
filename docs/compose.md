@@ -1,5 +1,7 @@
 # 指示から作曲する
 
+既存曲を一部だけ変える場合は[部分編集](revision.md)で対象小節とパートを指定します。
+
 ## 最初の8小節
 
 `compose` は **作曲指示 → 楽譜** の変換です。指示の仕様は [brief.v1.schema.json](../schema/brief.v1.schema.json)、出てくる楽譜は [score.v1.schema.json](../schema/score.v1.schema.json) です。最小の指示は `{"version":1}`。まず次を `idea.json` として保存してください。

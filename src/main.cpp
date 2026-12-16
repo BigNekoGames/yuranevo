@@ -3,6 +3,7 @@
 #include "smf.hpp"
 #include "timing.hpp"
 #include "composition.hpp"
+#include "revision.hpp"
 #include "fields.hpp"
 #include <charconv>
 #include <chrono>
@@ -121,12 +122,15 @@ Obj dispatch(const Args& args) {
                      "lac audition SOUND -o preview.wav", "lac patch PRESET", "lac gesture NAME",
                      "lac tuning SYSTEM [ROOT]", "lac styles", "lac compose BRIEF [-o score.json]",
                      "lac candidates BRIEF [--count 2..12] [--vary all|melody|harmony|rhythm|arrangement|temperature] [-o bundle.json]",
-                     "lac compare LEFT RIGHT", "lac compare -",
+                     "lac compare LEFT RIGHT", "lac compare -", "lac diagnose SCORE", "lac search REQUEST",
+                     "lac revise REQUEST [-o score.json]",
                      "lac import INPUT.mid [-o score.json]", "lac validate SCORE",
                      "lac arrange SCORE [-o expanded.json]",
                      "lac fit SCORE (--seconds S | --frames N --fps RATE) [-o score.json]",
                      "lac render SCORE -o mix.wav [--stems NEW_DIR] [--jobs 1..8] [--buffer-mib 1..64]",
                      "lac midi SCORE -o score.mid [--bends]"}},
+                {"revision_actions", Arr{"regenerate", "invert", "augment", "diminish", "imitate",
+                                         "counter", "reprise", "harmonize", "reharmonize"}},
                 {"input", "Use - for UTF-8 JSON on stdin. All outputs must be new."},
                 {"score",
                  Obj{{"version", 1},
@@ -138,6 +142,10 @@ Obj dispatch(const Args& args) {
                               {"patch", "fm_keys"},
                               {"notes", Arr{Arr{0, "E4", 1}, Arr{1, "G4", 1}, Arr{2, "B4", 2}}}}}}}}};
     }
+    if (cmd == "diagnose" && args.size() == 3)
+        return diagnose(parse(read_score(args[2])));
+    if (cmd == "search" && args.size() == 3)
+        return search(parse(read_score(args[2])));
     if (cmd == "candidates")
         return make_candidates(args);
     if (cmd == "compare")
@@ -171,7 +179,7 @@ Obj dispatch(const Args& args) {
     }
     if (cmd == "patch" && args.size() == 3)
         return {{"patch", read_patch(args[2], "/patch").data}};
-    if (cmd != "fit" && cmd != "compose" && cmd != "import" && cmd != "validate" && cmd != "arrange" &&
+    if (cmd != "revise" && cmd != "fit" && cmd != "compose" && cmd != "import" && cmd != "validate" && cmd != "arrange" &&
         cmd != "render" && cmd != "midi")
         usage("Unknown command or argument count; run lac help");
     if (args.size() < 3)
@@ -218,6 +226,8 @@ Obj dispatch(const Args& args) {
     auto data = read_score(args[2]);
     Obj info;
     auto input = cmd == "import" ? smf::import_score(data, info) : parse(data);
+    if (cmd == "revise")
+        input = revise(input, info);
     if (cmd == "compose")
         input = compose(input, info);
     if (cmd == "fit")
@@ -225,8 +235,10 @@ Obj dispatch(const Args& args) {
     auto score = compile(input);
     auto result = score.summary();
     result.merge(info);
-    if (cmd == "fit" || cmd == "arrange" || cmd == "import" || cmd == "compose") {
+    if (cmd == "revise" || cmd == "fit" || cmd == "arrange" || cmd == "import" || cmd == "compose") {
         auto flat = cmd == "arrange" ? score.expanded() : std::move(input);
+        if (cmd == "arrange" && input.as<Obj>()->count("chords"))
+            std::get<Obj>(flat.value)["chords"] = input.as<Obj>()->at("chords");
         auto encoded = flat.dump() + "\n";
         if (encoded.size() > max_input_bytes)
             throw Error("limit", "/parts", "Result exceeds 8 MiB. Split the score into sections.");

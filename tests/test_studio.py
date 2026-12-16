@@ -76,6 +76,20 @@ class Studio(unittest.TestCase):
         self.assertEqual(reply["duplicate_groups"], [[1, 2, 3, 4]])
         self.assertEqual(reply["unique_scores"], 1)
 
+    def test_editor_revision_routes(self):
+        score = song(beats=8, parts=[{"id":"lead", "instrument":"piano",
+                                      "notes":[[0,60,1], [1,64,1], [2,67,1]]}])
+        reply = json.loads(self.exchange("/api/revise", dict(
+            score=score, action="reprise", source_bars=[1,1], bars=[2,2])))
+        next_score = reply["score"]
+        self.assertEqual(reply["revision"]["seconds"], [2,4])
+        report = json.loads(self.exchange("/api/diagnose", next_score))
+        self.assertEqual(report["bars"], 2)
+        request = dict(score=score, library=[next_score], threshold=1)
+        self.assertEqual(len(json.loads(self.exchange("/api/search", request))["matches"]), 2)
+        self.exchange("/api/search", dict(request, library=["file.json"]), expected=422)
+        self.exchange("/api/revise", dict(score=score, action="invert", path="x"), expected=422)
+
     def test_assets_and_library(self):
         page = self.exchange("/")
         self.assertIn(self.server.key.encode(), page)

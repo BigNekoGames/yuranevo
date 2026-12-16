@@ -18,6 +18,8 @@ import {
   audition,
   download,
 } from './api.js';
+import { openRevision } from './revision.js';
+import { barLines, secondsAt, beatAt } from './conductor.js';
 import { Roll } from './roll.js';
 import { soundPanel, motionPanel } from './patch.js';
 
@@ -174,14 +176,14 @@ function timeText(seconds) {
 }
 function showPosition(seconds) {
   if (!score || !expanded) return;
-  const beat = Math.min(score.beats, (seconds * score.bpm) / 60);
+  const beat = Math.min(score.beats, beatAt(score, seconds));
   $('time').textContent = timeText(seconds);
   $('marker').style.left = Math.min(99.9, (100 * beat) / score.beats) + '%';
   roll.cursor(beat, player.playing || stepInput);
 }
 function seekBeat(at) {
   selectedBeat = clamp(at, 0, score.beats);
-  player.seek(Math.min(expanded.seconds - 0.001, (selectedBeat * 60) / score.bpm));
+  player.seek(Math.min(expanded.seconds - 0.001, secondsAt(score, selectedBeat)));
   $('position').textContent = 'BEAT  ' + round(selectedBeat, 3);
 }
 function overview() {
@@ -202,7 +204,7 @@ function overview() {
   }
   const max = Math.max(...volumes, 1);
   c.fillStyle = '#303c42';
-  for (let t = 0; t < score.beats; t += 4) c.fillRect(Math.floor((t * w) / score.beats), 0, 1, h);
+  for (const t of barLines(score)) c.fillRect(Math.floor((t * w) / score.beats), 0, 1, h);
   c.fillStyle = '#79d8b2';
   for (let x = 1; x < w; x += 3) {
     const amp = (h - 7) * Math.sqrt(volumes[x] / max);
@@ -600,6 +602,13 @@ function bind() {
     browse(bank, score, current(), (id) =>
       bank.synth.info[id] ? setInstrument('synth', id) : setInstrument(id)
     );
+  };
+  $('revise').onclick = () => {
+    if (!requireReady()) return;
+    openRevision(score, index, selectedBeat, (next, target) => {
+      tab = 'notes';
+      return accept({ score: next, index: target }, { focus: true });
+    });
   };
   $('compose').onclick = () => {
     if (!requireReady()) return;

@@ -38,8 +38,13 @@ BendTrack pitch_events(const Score& score, const Part& part, int ppq, int availa
         bool moving = e && e->pitch_motion();
         int previous = 8192;
         for (int t = at; t < off; t += step) {
-            const double pos = double(t - at) / (off - at);
-            double pitch = cents + (moving ? e->pitch_cents(pos, pos * n.gate() * score.spb()) : 0.);
+            double pos = double(t - at) / (off - at);
+            double elapsed = pos * n.gate() * score.spb();
+            if (!score.clock.tempo.empty()) {
+                elapsed = score.seconds(n.at + pos * n.gate()) - score.seconds(n.at);
+                pos = elapsed / (score.seconds(n.at + n.gate()) - score.seconds(n.at));
+            }
+            double pitch = cents + (moving ? e->pitch_cents(pos, elapsed) : 0.);
             int wheel =
                 std::clamp(int(std::lround(8192. + 8192. * pitch / (100. * bend_range))), 0, 16383);
             if (wheel != previous) {

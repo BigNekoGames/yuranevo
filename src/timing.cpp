@@ -44,6 +44,22 @@ Obj Timing::fit(Json& input) const {
         report["video_frames"] = count;
         report["fps"] = rate;
     }
+    if (!source.clock.tempo.empty()) {
+        auto& obj = std::get<Obj>(input.value);
+        double factor = available > 0 ? source.seconds(source.beats) / available : 0;
+        auto scale = [&](Json& value) {
+            double bpm = *value.as<double>() * factor;
+            if (bpm < 30. - 1e-9 || bpm > 300. + 1e-9)
+                throw Error("duration", "/tempo", "Fitting the tempo curve would exceed 30..300 BPM");
+            value = std::clamp(bpm, 30., 300.);
+        };
+        scale(obj.at("bpm"));
+        for (auto& row : std::get<Arr>(obj.at("tempo").value))
+            scale(std::get<Arr>(row.value)[1]);
+        if (compile(input).frames() != frames_out)
+            throw Error("duration", "/tempo", "Cannot fit this curve to the requested frame count");
+        return report;
+    }
     // A rounded target may lie a fraction of one sample past a tempo bound.
     // Clamp first, then check the actual output length at that legal tempo.
     tempo = std::clamp(tempo, 30., 300.);

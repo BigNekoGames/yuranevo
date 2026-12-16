@@ -1,4 +1,6 @@
-# Agent guide · engine 0.4.0 · score v1
+# Agent guide · engine 0.5.0 · score v1
+
+To preserve approved passages, start from a saved score. Use [revise, diagnose and search](revision.en.md) with one-based inclusive bar ranges. Inspect `revision`, compare attacks outside the selection and preview both boundaries. Keep prior source files for rollback.
 
 This is a local executable with a UTF-8 JSON protocol. Any agent with permission to run a local process can use it, including Codex, Claude Code and Antigravity. No agent SDK, account, language model, network access or background process is needed by the engine.
 
@@ -41,12 +43,15 @@ A successful `validate` or `render` confirms a technical result. `compare` check
 | `lac tuning just D` | Twelve offsets in `tuning_cents`, indexed from C |
 | `lac patch choir` | Fully expanded patch in `patch` |
 | `lac validate SCORE` | Summary including rendered length and maximum concurrent voices |
+| `lac revise REQUEST [-o edited.json]` | One-based bar range, new score and revision summary. See [request example](revise.json) |
+| `lac diagnose SCORE` | Bar and part IDs for repeated bars, large leaps and register overlaps |
+| `lac search REQUEST` | Transposition-aware phrase matches in a supplied array of scores |
 | `lac arrange SCORE` | Summary plus a playable expanded object in `score` |
 | `lac arrange SCORE -o notes.json` | Writes the bare score to a new file, returns a summary |
 | `lac render SCORE -o mix.wav [--stems NEW_DIR] [--jobs 1..8] [--buffer-mib 1..64]` | Stereo PCM24 mix, optional stems and level measurements |
 | `lac midi SCORE -o notes.mid [--bends]` | Type 1 MIDI with 960 ticks per quarter, optional per-note pitch |
 
-`SCORE` and `BRIEF` are paths or `-` for UTF-8 JSON on stdin. `import` accepts a path or binary MIDI on stdin. With `compose`, `fit`, `import` or `arrange`, omit `-o` to get the result in `score`. With `-o` the file is a bare score and stdout contains a summary. Supply output paths as separate arguments. The parent directory must exist. Existing files and existing stem directories are rejected. The score itself cannot specify paths. A command emits one JSON object on stdout. Exit status 0 indicates success.
+`SCORE` and `BRIEF` are paths or `-` for UTF-8 JSON on stdin. `import` accepts a path or binary MIDI on stdin. With `compose`, `revise`, `fit`, `import` or `arrange`, omit `-o` to get the result in `score`. With `-o` the file is a bare score and stdout contains a summary. Supply output paths as separate arguments. The parent directory must exist. Existing files and existing stem directories are rejected. The score itself cannot specify paths. A command emits one JSON object on stdout. Exit status 0 indicates success.
 
 ## Write a piece
 

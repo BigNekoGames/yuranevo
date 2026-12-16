@@ -59,6 +59,19 @@ class Manual(Case):
         self.assertEqual(proc.returncode, 0, proc.stderr[:400])
         self.assertEqual(next(self.dir.glob("*/loop.wav")).stat().st_size, 44 + 720000 * 6)
 
+    def test_revision_examples(self):
+        for name in ("revise", "harmonize"):
+            result = self.cli("revise", ROOT / "docs" / (name + ".json"))
+            self.cli("validate", "-", score=result["score"])
+        self.cli("validate", ROOT / "docs" / "mixed-meter.json")
+        recipe, = examples("revision.en.md", "python")
+        path = self.dir / "answer.wav"
+        recipe = recipe.replace('"answer.wav"', repr(str(path)))
+        proc = subprocess.run([sys.executable, "-B", "-c", recipe], cwd=ROOT,
+                              capture_output=True, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stderr[:400])
+        self.assertGreater(path.stat().st_size, 44)
+
     def test_relative_document_links(self):
         pages = [ROOT / "README.md", ROOT / "README.en.md", ROOT / "AGENTS.md", *(ROOT / "docs").glob("*.md")]
         for page in pages:

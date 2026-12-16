@@ -91,12 +91,52 @@ Obj midi(const Score& score, const fs::path& destination, bool bends) {
     int end = tick(score.beats);
     Chunk tempo;
     tempo.name(score.title);
-    tempo.var(0);
-    tempo.put(255);
-    tempo.put(81);
-    tempo.put(3);
-    tempo.big(int(std::lround(60000000. / score.bpm)), 3);
-    tempo.track(out, end);
+    // MIDI has step tempos. Use the exact average period of each
+    // 1/16-quarter slice, splitting at every meter or tempo boundary.
+    std::map<int, const Signature*> points{{0, nullptr}, {end, nullptr}};
+    for (auto& m : score.clock.meter)
+        points[tick(m.beat)] = &m;
+    int lastTick = 0;
+    for (auto& p : score.clock.tempo) {
+        int target = tick(p.beat);
+        if (!p.step)
+            for (int t = lastTick + ppq / 16; t < target; t += ppq / 16)
+                points.try_emplace(t, nullptr);
+        points.try_emplace(target, nullptr);
+        lastTick = target;
+    }
+    auto delta = [&](int t) {
+        tempo.var(t - lastTick);
+        lastTick = t;
+        tempo.put(255);
+    };
+    lastTick = 0;
+    int previous = 0;
+    for (auto it = points.begin(); it != points.end(); ++it) {
+        const auto& [t, meter] = *it;
+        if (meter) {
+            delta(t);
+            tempo.put(88);
+            tempo.put(4);
+            tempo.put(meter->numerator);
+            tempo.put(int(std::log2(meter->denominator)));
+            tempo.put(24);
+            tempo.put(8);
+        }
+        if (t >= end)
+            break;
+        double a = double(t) / ppq, b = double(std::next(it)->first) / ppq;
+        int micros = score.clock.tempo.empty() ? int(std::lround(60000000. / score.bpm))
+            : int(std::lround(1e6 * (score.seconds(b) - score.seconds(a)) / (b - a)));
+        if (micros != previous) {
+            delta(t);
+            tempo.put(81);
+            tempo.put(3);
+            tempo.big(micros, 3);
+            previous = micros;
+        }
+    }
+    tempo.track(out, end - lastTick);
 
     int channel = 0, merged = 0, wheel_events = 0;
     for (const auto& p : score.parts) {

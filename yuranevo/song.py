@@ -214,6 +214,18 @@ class Song:
         engine = engine if engine is not None else Engine()
         return cls._from_result(engine, engine.call("import", Path(path).resolve()))
 
+    def revise(self, action: str, **options) -> Song:
+        """Return a separate Song. Read its info['revision'] for the affected range."""
+        return self._from_result(self.engine, self.engine.revise(self.to_dict(), action, **options))
+
+    def diagnose(self) -> dict:
+        """Find repeated bars, wide leaps and possible register clashes."""
+        return self.engine.diagnose(self.to_dict())
+
+    def search(self, library: list[Song], **options) -> dict:
+        """Search other songs for a transposed or rhythmically similar phrase."""
+        return self.engine.search(self.to_dict(), [other.to_dict() for other in library], **options)
+
     def validate(self) -> dict:
         """Return the engine's summary or raise YuranevoError at the first invalid field."""
         return self.engine.call("validate", data=self.to_dict())

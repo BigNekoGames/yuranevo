@@ -1,5 +1,6 @@
 #pragma once
 #include "expression.hpp"
+#include "conductor.hpp"
 #include "effects.hpp"
 #include <algorithm>
 #include <cmath>
@@ -7,7 +8,7 @@
 #include <string_view>
 
 namespace lac {
-constexpr const char* version = "0.4.1";
+constexpr const char* version = "0.5.0";
 constexpr double pi = 3.14159265358979323846;
 
 enum class Kind {
@@ -126,8 +127,11 @@ struct Score {
     int voices = 0;
     std::vector<Part> parts;
     double spb() const { return 60. / bpm; }
-    int frame(double beat) const { return int(std::llround(beat * spb() * rate)); }
-    int frames() const { return int(std::llround((beats * spb() + tail) * rate)); }
+    Conductor clock;
+    double period(double beat) const { return clock.tempo.empty() ? spb() : clock.period_at(beat); }
+    double seconds(double beat) const { return clock.tempo.empty() ? beat * spb() : clock.seconds(beat); }
+    int frame(double beat) const { return int(std::llround(seconds(beat) * rate)); }
+    int frames() const { return int(std::llround((seconds(beats) + tail) * rate)); }
     int events() const;
     Obj summary() const;
     Json expanded() const;

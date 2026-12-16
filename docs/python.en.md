@@ -4,6 +4,8 @@
 
 Build a score in Python and let the local Yuranevo engine synthesize the audio. The wrapper uses the Python 3.10+ standard library. It needs no account, network or background service.
 
+For v0.5.0 see [revising a passage](revision.en.md) for `song.revise()`, `song.diagnose()` and `song.search()`. Each revision returns a new song and leaves the source untouched.
+
 ## First track
 
 1. Build the native engine once. On Windows x64, install the MSVC tools and Windows SDK, then run `.\build.cmd` at the repository root. On Ubuntu 24.04 x86-64 with G++ installed, run `mkdir -p build` and then `g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac`. Skip the build if you already have the executable.

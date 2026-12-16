@@ -4,6 +4,8 @@
 
 Python で音符やコードを組み立て、手元の Yuranevo エンジンに音声合成を任せます。Python 3.10 以降の標準ライブラリだけで動きます。通信、アカウント、常駐プロセスは不要です。
 
+v0.5.0では `take = song.revise("regenerate", parts=["bass"], bars=[3, 4], lock=["theme"])` で原曲を残してベースの3〜4小節を作り直せます。`take.diagnose()` で診断し、`take.search([song], source="theme", bars=[1, 2])` で過去曲と比べます。[部分編集ガイド](revision.md)
+
 ## 最初の一曲
 
 1. リポジトリ直下でエンジンを一度ビルドします。Windows x64 では MSVC と Windows SDK を用意して `.\build.cmd` を実行します。Ubuntu 24.04 x86-64 では `g++` を用意し、`mkdir -p build`、`g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac` の順に実行します。ビルド済みならこの手順は不要です。

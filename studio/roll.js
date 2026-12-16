@@ -1,3 +1,4 @@
+import { barLines } from './conductor.js';
 import { tr } from './i18n.js';
 import {
   $,
@@ -146,18 +147,24 @@ export class Roll {
     const a = Math.max(0, Math.floor(sx / this.w)),
       b = Math.min(this.score.beats, Math.ceil((sx + w) / this.w));
     const step = this.step;
+    const bars = new Set(barLines(this.score));
     for (let k = a; k <= b; k++) {
       let x = Math.round(LEFT + k * this.w - sx);
       if (x >= LEFT) {
-        rect(x, TOP, 1, h, k % 4 === 0 ? '#505b65' : '#363f49');
-        if (k < this.score.beats && (this.w > 26 || k % 4 === 0))
-          caption(k + '', x + 5, 16, k % 4 === 0 ? '#f0f2f3' : '#9aa6af');
+        rect(x, TOP, 1, h, bars.has(k) ? '#505b65' : '#363f49');
+        if (k < this.score.beats && (this.w > 26 || bars.has(k)))
+          caption(k + '', x + 5, 16, bars.has(k) ? '#f0f2f3' : '#9aa6af');
       }
       if (step * this.w >= 7)
         for (let j = 1; j < Math.round(1 / step); j++) {
           const xx = Math.round(x + j * step * this.w);
           if (xx >= LEFT) rect(xx, TOP, 1, h, '#2a3138');
         }
+    }
+    for (const at of bars) {
+      if (at < a || at > b || Number.isInteger(at)) continue;
+      const x = Math.round(LEFT + at * this.w - sx);
+      if (x >= LEFT) rect(x, TOP, 1, h, '#505b65');
     }
     caption('BEAT', 8, 16, '#8c99a5');
     c.save();

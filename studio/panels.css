@@ -1,6 +1,49 @@
 :root {
   --soft: #a6b4c3;
 }
+/* Passage editor */
+.revision .panelHead button { font-size: 24px; }
+.revFields, .revDetails {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+.revDetails { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
+.revision label { display: grid; gap: 7px; color: var(--soft); min-width: 0; font-size: 12px; }
+.revision :is(select, input, textarea) { min-width: 0; width: 100%; }
+.revision textarea { font: 13px var(--mono); resize: vertical; }
+.revDetails label:has(textarea), .revTracks, .revDetails label:has(input[type=file]) { grid-column: 1 / -1; }
+.revDetails label:has(input[type=file]) input { height: auto; padding: 8px; }
+.revTracks, .barStrip { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.revTracks small { color: var(--soft); width: 100%; }
+.revTracks label { display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+  border-radius: 6px; background: #222a32; cursor: pointer; overflow-wrap: anywhere; }
+.revTracks label:has(:checked) { background: #204239; color: var(--mint); }
+.revTracks input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--mint); }
+.barStrip { margin: 16px 0 20px; gap: 4px; }
+.barStrip button { flex: 1; padding: 0 5px; font: 12px var(--mono); min-width: 32px; }
+.barStrip button[aria-pressed=true] { background: var(--mint); color: #142a22; }
+.revOutput { max-height: 158px; overflow: auto; color: var(--mint); font: 13px/1.7 var(--mono);
+  white-space: pre-line; overflow-wrap: anywhere; }
+.revOutput button { display: block; text-align: left; width: 100%; height: auto; margin: 4px 0;
+  padding-block: 6px; white-space: normal; overflow-wrap: anywhere; }
+.revision .panelFoot { row-gap: 8px; }
+.revision .panelFoot button { flex: 1 0 auto; }
+.revision audio { margin-top: 8px; }
+@media (min-width: 961px) and (max-width: 1180px) {
+  header { gap: 8px; padding-inline: 10px; }
+  .tools { gap: 4px; }
+  .tools button:not(.icon) { padding-inline: 7px; }
+  .tools #examples { width: 94px; }
+}
+@media (max-width: 570px) {
+  .revFields { grid-template-columns: 1fr 1fr; }
+  .revFields label:first-child { grid-column: 1 / -1; }
+  .revision .panelFoot { gap: 6px; }
+  .revision .panelFoot button { padding-inline: 8px; }
+  .barStrip button { min-width: 11%; }
+}
 button.accent {
   color: var(--mint);
   border-color: #466a60;

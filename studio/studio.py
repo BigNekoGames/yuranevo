@@ -24,7 +24,7 @@ ASSETS = {
     "/panels.css": ("panels.css", "text/css"),
     **{
         f"/{name}.js": (f"{name}.js", "text/javascript")
-        for name in ("studio", "roll", "patch", "api", "library", "expression", "effects", "i18n")
+        for name in ("studio", "roll", "patch", "api", "library", "expression", "effects", "i18n", "revision", "conductor")
     },
 }
 MIME = {
@@ -127,6 +127,9 @@ class Handler(BaseHTTPRequestHandler):
             "candidates",
             "temperatures",
             "compare",
+            "revise",
+            "diagnose",
+            "search",
             "fit",
             "import",
             "close",
@@ -181,7 +184,7 @@ class Handler(BaseHTTPRequestHandler):
             vary = "temperature" if command == "temperatures" else "all"
             rc, result = engine(["candidates", "-", "--count", "4", "--vary", vary], score)
             return self.send_json(result, 422 if rc else 200)
-        if command in ("validate", "arrange", "compose", "compare", "import"):
+        if command in ("validate", "arrange", "compose", "compare", "import", "revise", "diagnose", "search"):
             rc, result = engine([command, "-"], score)
             return self.send_json(result, 422 if rc else 200)
         rc, meta = engine(["validate", "-"], score)

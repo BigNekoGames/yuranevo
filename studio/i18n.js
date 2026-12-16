@@ -1,5 +1,6 @@
 // Only UI literals are translated. Score data and instrument IDs never pass through this table.
 const translations = {
+  "部分編集": "Revise",
   "元に戻す (Ctrl+Z)": "Undo (Ctrl+Z)",
   "元に戻す": "Undo",
   "やり直す (Ctrl+Shift+Z)": "Redo (Ctrl+Shift+Z)",

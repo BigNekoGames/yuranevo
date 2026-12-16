@@ -235,7 +235,7 @@ class Synth final : public Voice {
 
   public:
     explicit Synth(const Trigger& t)
-        : Voice(t), patch(*t.part.patch), spb(t.score.spb()), key((t.note.midi - 60.) / 24.),
+        : Voice(t), patch(*t.part.patch), spb(t.score.period(t.note.at)), key((t.note.midi - 60.) / 24.),
           drift(t.previous - t.note.midi), glide(.001 * patch.glide_ms), random(rng.bipolar()),
           drive(1. + patch.drive * 4.), saturation(smooth(10. * patch.drive)), normalization(1.),
           time_scale(double(life - gate) / rate), seed(t.seed) {
