@@ -119,17 +119,21 @@ Obj similarity(const Json& left, const Json& right) {
 Obj candidates(const Json& brief, int count, const std::string& vary) {
     writer::Brief base(brief);
     if (vary != "all" && vary != "melody" && vary != "rhythm" && vary != "harmony" &&
-        vary != "arrangement")
-        throw Error("usage", "/vary", "Use all, melody, rhythm, harmony or arrangement");
+        vary != "arrangement" && vary != "temperature")
+        throw Error("usage", "/vary", "Use all, melody, rhythm, harmony, arrangement or temperature");
     if (vary != "all" && !base.modern())
-        throw Error("conflict", "/generator", "Separate seeds require develop");
+        throw Error("conflict", "/generator", "Separate seeds and temperature require develop");
     if (vary == "harmony" && !base.progression.empty())
         throw Error("conflict", "/progression", "Omit fixed chords to vary harmony");
     Arr takes, pairs;
     std::vector<Features> features;
     auto input = *brief.as<Obj>();
+    input["seed"] = double(base.seed); // One resolved seed per batch, including random requests.
     for (int i = 0; i < count; ++i) {
-        if (vary == "all") {
+        if (vary == "temperature") {
+            // Endpoints included. Preserve explicit per-domain overrides.
+            input["temperature"] = std::round(1000. * i / (count - 1)) / 1000.;
+        } else if (vary == "all") {
             input["seed"] = double(base.seed + uint32_t(i));
         } else {
             if (!input.count("seeds"))
@@ -155,6 +159,6 @@ Obj candidates(const Json& brief, int count, const std::string& vary) {
         take["score"] = std::move(score);
         takes.emplace_back(std::move(take));
     }
-    return {{"vary", vary}, {"candidates", std::move(takes)}, {"pairs", std::move(pairs)}};
+    return {{"vary", vary}, {"seed", double(base.seed)}, {"candidates", std::move(takes)}, {"pairs", std::move(pairs)}};
 }
 } // namespace lac

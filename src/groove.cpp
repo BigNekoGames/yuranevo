@@ -58,17 +58,17 @@ Arr groove(const Brief& b, int lane) {
     const auto& book = groove_book(style);
     int width = int(b.style.bar * 4);
     auto pulse = stream(b.rhythm_seed, 449, 0);
-    int hat = int(unit_random(pulse) * 4);
+    int hat = b.rhythm_heat.ordered(pulse, 4);
     for (const auto& section : b.sections) {
         for (int local = 0; local < section.bars; ++local) {
             int bar = section.first + local;
             bool close = bar == b.bars - 1 && !b.loop;
             auto pick = stream(b.rhythm_seed, 457, section.family * 64 + local / 4);
-            auto& beat = book[size_t(unit_random(pick) * book.size())];
+            auto& beat = book[b.rhythm_heat.ordered(pick, int(book.size()))];
             auto& hits = lane == 0 ? beat.low : beat.mid;
             auto rng = stream(b.rhythm_seed, 461 + lane, bar);
             int pickup = width - (unit_random(rng) < .45 ? 2 : 1);
-            bool add = unit_random(rng) < (bar % 2 ? .48 : .14);
+            bool add = unit_random(rng) < b.rhythm_heat.rate(bar % 2 ? .48 : .14);
             for (int k = 0; k < width; ++k) {
                 bool play = std::find(hits.begin(), hits.end(), k) != hits.end();
                 if (lane == 2) {

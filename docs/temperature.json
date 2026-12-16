@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "style": "jazz",
+  "seed": "random",
+  "temperature": 0.4,
+  "temperatures": { "harmony": 0.25, "arrangement": 0.2 },
+  "motif": [0, 2, 1, 4, 3, 1],
+  "ending": "hold",
+  "structure": [
+    { "section": "theme", "bars": 4 },
+    { "section": "bridge", "bars": 4, "key": "G" },
+    { "section": "reprise", "bars": 4 }
+  ]
+}

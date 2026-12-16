@@ -41,10 +41,45 @@
       "maxLength": 256
     },
     "seed": {
-      "type": "integer",
+      "oneOf": [
+        { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        { "const": "random" }
+      ],
+      "default": 1,
+      "description": "Resolve random once per command. Replay using the returned numeric seed."
+    },
+    "temperature": {
+      "type": "number",
       "minimum": 0,
-      "maximum": 4294967295,
-      "default": 1
+      "maximum": 1,
+      "default": 0.4,
+      "description": "Favor conventional choices near zero and more unusual legal alternatives near one."
+    },
+    "temperatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "melody": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "harmony": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rhythm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "arrangement": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     },
     "bars": {
       "type": "integer",
@@ -602,6 +637,8 @@
         "properties": {
           "ending": false,
           "seeds": false,
+          "temperature": false,
+          "temperatures": false,
           "ensemble": false
         }
       }

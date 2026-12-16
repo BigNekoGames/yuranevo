@@ -202,7 +202,11 @@ function field(label, input) {
 function number(id, value, min, max, step = 1) {
   return Object.assign(el('input'), { id, type: 'number', min, max, step, value, required: true });
 }
-let previousBrief = { version: 1, style: 'silk', key: 'D', bars: 8, seed: 19 };
+export function freshSeed() {
+  return crypto.getRandomValues(new Uint32Array(1))[0];
+}
+// Resolve the seed before preview. Saving and opening must replay that take.
+let previousBrief = { version: 1, style: 'silk', key: 'D', bars: 8, seed: freshSeed() };
 // Keep the last accepted instructions separately from edits to the score.
 export function rememberBrief(brief) {
   previousBrief = { version: 1, style: 'chamber', key: 'D', bars: 8, seed: 1, ...brief };
@@ -234,6 +238,7 @@ export function composer(bank, apply) {
   // A checkout may still have a v0.2 binary until the next local build.
   const supportsDevelopment = generators.includes('develop');
   const supportsTakes = generators.includes('develop03');
+  const thermal = bank.composer.temperature;
   heading(panel, 'composeTitle', tr('自動作曲'), 'SKETCH');
   const fields = el('div', 'composeGrid'),
     brief = previousBrief;
@@ -329,6 +334,23 @@ export function composer(bank, apply) {
     return [name, input];
   });
   overrides.append(el('summary', '', tr('個別シード')), el('p', 'quiet', tr('空欄は共通のシードを使います。')), pins);
+  const temperature = number('composeTemperature', brief.temperature ?? thermal?.default ?? 0.4, 0, 1, 'any');
+  const custom = el('details', 'sectionField');
+  custom.open = !!brief.temperatures;
+  const levels = el('div', 'seedGrid');
+  const heatLabels = [tr('旋律の温度'), tr('和声の温度'), tr('リズムの温度'), tr('編曲の温度')];
+  const heatInputs = domains.map(([name], i) => {
+    const input = number('temperature-' + name, brief.temperatures?.[name] ?? '', 0, 1, 'any');
+    input.required = false;
+    levels.append(field(heatLabels[i], input));
+    return [name, input];
+  });
+  custom.append(el('summary', '', tr('個別の温度')), el('p', 'quiet', tr('空欄は共通の温度を使います。')), levels);
+  const compareBy = options(el('select'), [
+    ['all', tr('シードを変える')], ['temperature', tr('同じシードで温度を変える')],
+  ], 'all');
+  compareBy.id = 'compareBy';
+  const tip = el('p', 'quiet sectionField');
   const takes = el('div', 'takeList');
   takes.id = 'compareTakes';
   const hint = el('p', 'quiet'),
@@ -378,7 +400,16 @@ export function composer(bank, apply) {
     field(tr('伴奏の編成'), arrangement),
     sectionField
   );
-  if (supportsTakes) fields.append(field(tr('楽器編成'), trio), field(tr('曲の終わり方'), ending), overrides);
+  if (supportsTakes) {
+    fields.append(field(tr('楽器編成'), trio), field(tr('曲の終わり方'), ending));
+    if (thermal) fields.append(field(tr('温度　0〜1'), temperature), tip, custom);
+    fields.append(overrides);
+    if (thermal) {
+      const mode = field(tr('4案の比較方法'), compareBy);
+      mode.classList.add('sectionField');
+      fields.append(mode);
+    }
+  }
   const footer = el('div', 'panelFoot'),
     player = el('audio');
   player.controls = true;
@@ -399,6 +430,10 @@ export function composer(bank, apply) {
     const classic = generator.value === 'classic';
     const modern = supportsTakes && generator.value === 'develop';
     overrides.hidden = trio.disabled = !modern;
+    custom.hidden = tip.hidden = temperature.disabled = compareBy.disabled = !modern || !thermal;
+    for (const [, input] of heatInputs) input.disabled = temperature.disabled;
+    tip.textContent = tr('温度を上げるほど意外な選択が増えます。標準は0.4です。') +
+      (compareBy.value === 'temperature' ? ' ' + tr('個別に指定した温度は固定されます。') : '');
     ending.disabled = !modern || repeat.checked;
     form.placeholder = modern ? tr('自動選択') : 'AABA';
     for (const [, input] of seedInputs) input.disabled = !modern;
@@ -454,6 +489,10 @@ export function composer(bank, apply) {
     for (const [name, input] of seedInputs) {
       if (!input.disabled && input.value !== '') (data.seeds ??= {})[name] = Number(input.value);
     }
+    if (!temperature.disabled) data.temperature = +temperature.value;
+    for (const [name, input] of heatInputs) {
+      if (!input.disabled && input.value !== '') (data.temperatures ??= {})[name] = Number(input.value);
+    }
     if (!variation.disabled) data.variation = +variation.value;
     if (!complexity.disabled) data.complexity = +complexity.value;
     if (title.value || brief.title === '') data.title = title.value;
@@ -476,6 +515,9 @@ export function composer(bank, apply) {
     use.disabled = false;
   }
   function showTakes(bundle, active) {
+    const selectedBrief = bundle.candidates[active - 1].brief;
+    seed.value = selectedBrief.seed;
+    if (!temperature.disabled) temperature.value = selectedBrief.temperature;
     takes.replaceChildren(
       el('b', '', tr('選択中の案との類似度')),
       el('p', 'quiet', tr('全体') + '  ·  ' + tr('旋律・リズム・和声・ドラムの順'))
@@ -486,13 +528,15 @@ export function composer(bank, apply) {
       const selected = take.index === active;
       const pick = button(selected ? tr('選択中') : tr('選択'), () => {
         stop();
-        seed.value = take.brief.seed;
         showTakes(bundle, take.index);
       }, selected ? 'accent' : '');
       pick.disabled = selected;
       const meta = el('div');
       const players = take.score.parts.slice(0, 3).map(p => p.patch || p.instrument);
-      meta.append(el('b', '', tr('候補') + ' ' + take.index + '  ·  ' + tr('シード') + ' ' + take.brief.seed),
+      const info = bundle.vary === 'temperature'
+        ? tr('温度') + ' ' + take.brief.temperature + '  ·  ' + tr('シード') + ' ' + take.brief.seed
+        : tr('シード') + ' ' + take.brief.seed;
+      meta.append(el('b', '', tr('候補') + ' ' + take.index + '  ·  ' + info),
                   el('div', 'quiet', players.join(' / ')));
       let values = '—';
       if (!selected) {
@@ -514,7 +558,8 @@ export function composer(bank, apply) {
     const tag = token;
     error.textContent = tr('案を作成中…');
     try {
-      const bundle = await request('candidates', data);
+      const sweep = !compareBy.disabled && compareBy.value === 'temperature';
+      const bundle = await request(sweep ? 'temperatures' : 'candidates', data);
       if (tag !== token) return;
       error.textContent = '';
       showTakes(bundle, 1);
@@ -568,10 +613,10 @@ export function composer(bank, apply) {
     footer.append(compare);
   }
   footer.append(
-    button(tr('別の種'), () => {
+    button(tr('新しいシード'), () => {
       takes.replaceChildren();
       stop();
-      seed.value = (Number(seed.value) + 1) >>> 0;
+      seed.value = freshSeed();
     }),
     button(tr('指示を保存'), () => generate('save')),
     preview,
@@ -580,7 +625,7 @@ export function composer(bank, apply) {
   fields.oninput = (event) => {
     stop();
     takes.replaceChildren();
-    if ([generator, structure, progression, bars, arrangement, repeat].includes(event.target)) updatePlan();
+    if ([generator, structure, progression, bars, arrangement, repeat, compareBy].includes(event.target)) updatePlan();
   };
   panel.onclose = stop;
   panel.append(

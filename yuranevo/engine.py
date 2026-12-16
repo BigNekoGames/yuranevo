@@ -73,7 +73,11 @@ class Engine:
         return result["sounds"]
 
     def candidates(self, brief: dict, *, count: int = 4, vary: str = "all") -> dict:
-        """Return validated candidate briefs, scores and all pairwise similarities."""
+        """Return validated briefs, scores and all pairwise similarities.
+
+        Use vary="temperature" to sweep 0 through 1 with a single seed.
+        A brief with seed="random" resolves once per batch.
+        """
         return self.call("candidates", "--count", str(count), "--vary", vary,
                          data={"version": 1, **brief})
 

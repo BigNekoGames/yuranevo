@@ -21,7 +21,7 @@ import {
 import { Roll } from './roll.js';
 import { soundPanel, motionPanel } from './patch.js';
 
-import { browse, composer, rememberBrief, prepareTuning, applyTuning } from './library.js';
+import { browse, composer, rememberBrief, freshSeed, prepareTuning, applyTuning } from './library.js';
 import { expressionEditor, adaptExpressions } from './expression.js';
 import { effectPanel } from './effects.js';
 
@@ -557,7 +557,7 @@ async function openJSON(text, fromFile) {
           { score: result.score, index: 0 },
           { focus: true, reset: true, msg: tr('作曲の指示から曲を再現しました。') }
         );
-        if (opened) rememberBrief(data);
+        if (opened) rememberBrief({ ...data, seed: result.score.seed });
         return;
       }
     }
@@ -725,23 +725,25 @@ function bind() {
     status(tr('楽譜のダウンロードを開始しました。'));
   };
   $('export').onchange = (e) => writeOutput(e.target.value);
-  $('new').onclick = () => {
+  $('new').onclick = async () => {
     if (checkDirty() && !confirm(tr('新しい曲に切り替えますか？'))) return;
     tab = 'notes';
-    accept(
+    const seed = freshSeed();
+    const opened = await accept(
       {
         score: {
           version: 1,
           title: 'Untitled',
           beats: 16,
           bpm: 110,
-          seed: 1,
+          seed,
           parts: [{ id: 'piano', instrument: 'piano', notes: [[0, 'C4', 0.75, 0.8]] }],
         },
         index: 0,
       },
       { focus: true, reset: true }
     );
+    if (opened) rememberBrief({ style: 'silk', seed });
   };
   $('load').onclick = () => {
     if (!checkDirty() || confirm(tr('楽譜を開いて現在の編集を置き換えますか？'))) $('file').click();

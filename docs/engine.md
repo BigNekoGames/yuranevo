@@ -3,9 +3,10 @@
 ## 自動作曲の読み方
 
 1. [plan.cpp](../src/plan.cpp) が主シードと4つの個別シードを解決し、曲の構成と終止を決めます。旧方式はここで分岐します。
-2. [subjects.cpp](../src/subjects.cpp) が度数と発音位置の候補を作ります。[harmony.cpp](../src/harmony.cpp) と [develop.cpp](../src/develop.cpp) が区間の調、和音、主題の再登場を反映します。
-3. [ensemble.cpp](../src/ensemble.cpp) で編成と伴奏型、[groove.cpp](../src/groove.cpp) で打楽器のリズムを決定します。[orchestration.cpp](../src/orchestration.cpp) が譜面用のパターンと音符を組み立てます。
-4. [comparison.cpp](../src/comparison.cpp) は候補ごとに楽譜を展開し、集計済みの特徴を全組み合わせの比較に再利用します。音声合成を呼ばずに比較できます。[測定方法](verification-v04.md)
+2. [temperature.cpp](../src/temperature.cpp) が候補の選択確率を調整します。定石に近い候補から順に0〜2の順位を付け、元の重みに `(温度 / 0.4)^順位` を掛けて正規化します。順位0の重みは常に維持します。温度0では順位0の候補同士で選び、標準値では従来の選択を保ちます。シードの抽選は指示を読み込むときに1回だけ行い、同じバッチの温度比較に同一の数値を渡します。
+3. [subjects.cpp](../src/subjects.cpp) が度数と発音位置の候補を作ります。[harmony.cpp](../src/harmony.cpp) と [develop.cpp](../src/develop.cpp) が区間の調、和音、主題の再登場を反映します。
+4. [ensemble.cpp](../src/ensemble.cpp) で編成と伴奏型、[groove.cpp](../src/groove.cpp) で打楽器のリズムを決定します。[orchestration.cpp](../src/orchestration.cpp) が譜面用のパターンと音符を組み立てます。
+5. [comparison.cpp](../src/comparison.cpp) は候補ごとに楽譜を展開し、集計済みの特徴を全組み合わせの比較に再利用します。音声合成を呼ばずに比較できます。[測定方法](verification-v04.md)
 
 ## 処理の全体像
 

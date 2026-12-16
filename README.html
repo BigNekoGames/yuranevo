@@ -66,7 +66,7 @@ song.render(&quot;music.wav&quot;)
 g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 </code></pre>
 <p>ビルドに成功したら、同じフォルダーで<a href="#%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%81%A7%E6%9C%80%E5%88%9D%E3%81%AE%E4%B8%80%E6%9B%B2%E3%82%92%E4%BD%9C%E3%82%8B">最初の一曲を作る手順</a>に進みます。</p>
-<p><strong>v0.4.0 開発版</strong>では、同じ指示からGUIで4案、CLI・Pythonで2〜12案を作り、旋律やリズムの類似度を見ながら聴き比べられます。旋律・和声・リズム・編曲に別々のシードを指定できます。<a href="docs/contrast.json">ロックの作曲指示</a>や<a href="docs/after-hours.json">56小節のジャズ</a>を「自動作曲」で試せます。<a href="docs/compose.md">作曲ガイド</a> · <a href="docs/verification-v04.md">300曲の比較</a>。v0.3の指示を再現するときは <code>"generator":"develop03"</code>、v0.2には <code>"generator":"classic"</code> を使います。</p>
+<p><strong>v0.4.0 開発版</strong>では、同じ指示からGUIで4案、CLI・Pythonで2〜12案を作り、旋律やリズムの類似度を見ながら聴き比べられます。旋律・和声・リズム・編曲に別々のシードと温度を指定できます。<a href="docs/temperature.json">同じシードで温度を比較</a>する場合は「4案の比較方法」を切り替えます。別の曲を作るときは、シードや温度の変更だけに頼らず、主題や構成から作り分けてください。<a href="docs/contrast.json">ロックの作曲指示</a>や<a href="docs/after-hours.json">56小節のジャズ</a>を「自動作曲」で試せます。<a href="docs/compose.md">作曲ガイド</a> · <a href="docs/verification-v04.md">300曲の比較</a>。v0.3の指示を再現するときは <code>"generator":"develop03"</code>、v0.2には <code>"generator":"classic"</code> を使います。</p>
 <h2>試聴と楽譜</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="YouTube で全28本を聴く" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">YouTube で全28本を聴く</a></strong></p>
@@ -555,7 +555,7 @@ song.render(&quot;music.wav&quot;)
 g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 </code></pre>
 <p>After the build succeeds, <a href="#compose-your-first-track-with-an-agent">compose your first track</a> in the same folder.</p>
-<p><strong>v0.4.0 development build</strong> lets you audition four takes in the GUI or generate 2–12 with the CLI or Python. Compare their musical features and set separate seeds for melody, harmony, rhythm and arrangement. Try <a href="docs/contrast.json">a rock brief</a> or <a href="docs/after-hours.json">56 bars of jazz</a>. See the <a href="docs/agent-guide.md">agent guide</a> and <a href="docs/verification-v04.md">300-score comparison</a>. Use <code>"generator":"develop03"</code> for v0.3 briefs or <code>"generator":"classic"</code> for v0.2.</p>
+<p><strong>v0.4.0 development build</strong> lets you audition four takes in the GUI or generate 2–12 with the CLI or Python. Set individual seeds and temperatures for melody, harmony, rhythm and arrangement. Use <a href="docs/temperature.json">this brief</a> to compare temperatures with one seed. To avoid repeating a song, write a new hook and structure before varying seeds or temperature. Try <a href="docs/contrast.json">a rock brief</a> or <a href="docs/after-hours.json">56 bars of jazz</a>. See the <a href="docs/agent-guide.md">agent guide</a> and <a href="docs/verification-v04.md">300-score comparison</a>. Use <code>"generator":"develop03"</code> for v0.3 briefs or <code>"generator":"classic"</code> for v0.2.</p>
 <h2>Listen and edit</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="Play all 28 tracks on YouTube" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">Play all 28 tracks on YouTube</a></strong></p>

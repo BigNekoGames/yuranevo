@@ -32,7 +32,7 @@ const std::map<std::string_view, std::pair<Trio, Trio>> alternatives = {
 void choose_band(Brief& b) {
     auto rng = stream(b.arrangement_seed, 431, 0);
     b.band = b.fields.has("ensemble") ? int(b.fields.num("ensemble", 0, 0, 2, true))
-                                     : int(unit_random(rng) * 3);
+                                     : b.arrangement_heat.ordered(rng, 3);
     if (!b.band)
         return;
     const auto& pair = alternatives.at(b.style.id);
@@ -49,7 +49,7 @@ void texture(const Brief& b, int bar, double energy, std::string& chords, std::s
     if (energy < .28)
         return;
     auto rng = stream(b.arrangement_seed, 443, bar / 2);
-    int phrase = int(unit_random(rng) * 6);
+    int phrase = b.arrangement_heat.pick(rng, {0, 1, 1, 2, 2, 2});
     bool answer = bar % 2 != 0;
     std::string_view style = b.style.id;
     bool latin = style == "bossa", triple = style == "waltz";

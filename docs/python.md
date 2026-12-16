@@ -64,7 +64,7 @@ notes.save("expanded.json")
 
 ## 4つの伴奏を比べる
 
-v0.4.0の例です。4案を一括で作り、最初の2案を比べて楽譜と音声を保存します。`vary` は `all`、`melody`、`harmony`、`rhythm`、`arrangement` を選べます。候補番号は1から始まります。再生成するなら各案の `brief` も残してください。[比較値の読み方](compose.md)
+v0.4.0の例です。4案を一括で作り、最初の2案を比べて楽譜と音声を保存します。`vary` は `all`、`melody`、`harmony`、`rhythm`、`arrangement`、`temperature` を選べます。候補番号は1から始まります。再生成するなら各案の `brief` も残してください。[比較値の読み方](compose.md)
 
 ```python
 from yuranevo import Engine, Song
@@ -80,6 +80,8 @@ for take in (a, b):
     piece.save(name + ".json")
     piece.render(name + ".wav")
 ```
+
+同じシードで温度だけを変えるには `batch = engine.candidates({"style": "jazz", "seed": "random"}, vary="temperature")` を使います。`batch["seed"]` が実際に使った整数です。単曲なら `Song.compose(style="jazz", seed=284719, temperature=0.4, temperatures={"melody": 0.8})` のように指定できます。別の曲を依頼されたら、シードと温度を変えるだけで済ませず、主題や構成を設計して既存曲との重複を確認します。
 
 ## エージェントからの利用
 

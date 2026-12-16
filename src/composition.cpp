@@ -1,5 +1,6 @@
 #include "composition.hpp"
 #include "writing.hpp"
+#include <random>
 
 namespace lac {
 namespace writer {
@@ -17,18 +18,31 @@ std::string spell(int pc) {
     return notes[pc % 12];
 }
 
+namespace {
+uint32_t read_seed(const Fields& fields) {
+    if (fields.has("seed") && fields.get("seed").as<std::string>()) {
+        if (fields.str("seed") != "random")
+            throw Error("seed", "/seed", "Use an unsigned 32-bit integer or random");
+        // Resolve once, before deriving any per-domain streams.
+        std::random_device source;
+        return std::uniform_int_distribution<uint32_t>{}(source);
+    }
+    return uint32_t(fields.num("seed", 1, 0, 4294967295., true));
+}
+} // namespace
+
 Brief::Brief(const Json& input)
     : fields(input, "", {"version",   "title",     "key",        "scale",       "style",
                          "bars",      "bpm",       "swing",      "seed",        "density",
                          "lead",      "form",      "motif",      "progression", "loop",
                          "generator", "variation", "complexity", "structure",   "arrangement",
-                         "seeds", "ensemble", "ending"}),
+                         "seeds", "ensemble", "ending", "temperature", "temperatures"}),
       style(select_style(choice(fields, "style", "chamber"))),
       lead(find_sound(choice(fields, "lead", style.lead), "/lead")),
       root(pitch_class(choice(fields, "key", "D"), "/key")),
       bars(int(fields.num("bars", 8, 2, 64, true))), bpm(fields.num("bpm", style.bpm, 30, 300)),
       density(fields.num("density", .64, 0., 1.)), swing(fields.num("swing", style.swing, 0., 1.)),
-      seed(uint32_t(fields.num("seed", 1, 0, 4294967295., true))), form(choice(fields, "form", "AABA")),
+      seed(read_seed(fields)), form(choice(fields, "form", "AABA")),
       title(choice(fields, "title", style.label)) {
     number(fields.get("version"), "/version", 1, 1, true);
     if (lead.drum)
@@ -359,9 +373,15 @@ Json compose(const Json& brief, Obj& info) {
             {"beats_per_bar", b.style.bar},
             {"progression_repeats", !b.progression.empty() && int(b.progression.size()) < b.bars}};
     report["arrangement"] = b.arrangement;
+    report["seed"] = double(b.seed);
     if (b.modern()) {
         report["seeds"] = Obj{{"melody", double(b.melody_seed)}, {"harmony", double(b.harmony_seed)},
                               {"rhythm", double(b.rhythm_seed)}, {"arrangement", double(b.arrangement_seed)}};
+        report["temperature"] = b.temperature;
+        report["temperatures"] = Obj{{"melody", b.melody_heat.value},
+                                     {"harmony", b.harmony_heat.value},
+                                     {"rhythm", b.rhythm_heat.value},
+                                     {"arrangement", b.arrangement_heat.value}};
         report["ending"] = b.ending;
         report["band"] = b.band;
     }
@@ -393,6 +413,8 @@ Obj composer_catalog() {
             {"sections", writer::roles()},
             {"arrangements", writer::arrangements()},
             {"generators", Arr{"develop", "develop03", "classic"}},
+            {"temperature", Obj{{"min", 0}, {"max", 1}, {"default", writer::Temperature::standard}}},
+            {"random_seed", "random"},
             {"seed_domains", Arr{"melody", "harmony", "rhythm", "arrangement"}},
             {"endings", Arr{"auto", "resolve", "plagal", "hold", "stop", "open"}},
             {"brief", Obj{{"version", 1}, {"style", "silk"}, {"key", "D"}, {"bars", 8}, {"seed", 19}}}};

@@ -94,7 +94,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 ビルドに成功したら、同じフォルダーで[最初の一曲を作る手順](#エージェントで最初の一曲を作る)に進みます。
 
-**v0.4.0 開発版**では、同じ指示からGUIで4案、CLI・Pythonで2〜12案を作り、旋律やリズムの類似度を見ながら聴き比べられます。旋律・和声・リズム・編曲に別々のシードを指定できます。[ロックの作曲指示](docs/contrast.json)や[56小節のジャズ](docs/after-hours.json)を「自動作曲」で試せます。[作曲ガイド](docs/compose.md) · [300曲の比較](docs/verification-v04.md)。v0.3の指示を再現するときは `"generator":"develop03"`、v0.2には `"generator":"classic"` を使います。
+**v0.4.0 開発版**では、同じ指示からGUIで4案、CLI・Pythonで2〜12案を作り、旋律やリズムの類似度を見ながら聴き比べられます。旋律・和声・リズム・編曲に別々のシードと温度を指定できます。[同じシードで温度を比較](docs/temperature.json)する場合は「4案の比較方法」を切り替えます。別の曲を作るときは、シードや温度の変更だけに頼らず、主題や構成から作り分けてください。[ロックの作曲指示](docs/contrast.json)や[56小節のジャズ](docs/after-hours.json)を「自動作曲」で試せます。[作曲ガイド](docs/compose.md) · [300曲の比較](docs/verification-v04.md)。v0.3の指示を再現するときは `"generator":"develop03"`、v0.2には `"generator":"classic"` を使います。
 
 ## 試聴と楽譜
 

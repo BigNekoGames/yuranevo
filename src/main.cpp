@@ -120,7 +120,7 @@ Obj dispatch(const Args& args) {
                  Arr{"lac --version", "lac catalog", "lac sounds [WORD]",
                      "lac audition SOUND -o preview.wav", "lac patch PRESET", "lac gesture NAME",
                      "lac tuning SYSTEM [ROOT]", "lac styles", "lac compose BRIEF [-o score.json]",
-                     "lac candidates BRIEF [--count 2..12] [--vary all|melody|harmony|rhythm|arrangement] [-o bundle.json]",
+                     "lac candidates BRIEF [--count 2..12] [--vary all|melody|harmony|rhythm|arrangement|temperature] [-o bundle.json]",
                      "lac compare LEFT RIGHT", "lac compare -",
                      "lac import INPUT.mid [-o score.json]", "lac validate SCORE",
                      "lac arrange SCORE [-o expanded.json]",

@@ -11,10 +11,11 @@ std::vector<int> subject_shape(const Brief& b, int family) {
     bool riff = id == "rock" || id == "chip" || id == "club";
     int centre = draw(5) - 1 + (family == 1);
     int direction = draw(2) ? 1 : -1;
-    int leap = 2 + draw(lyrical ? 2 : 3);
+    int leap = 2 + b.melody_heat.ordered(rng, lyrical ? 2 : 3);
     int neighbor = draw(2) ? 1 : -1;
     // The pedal and hammer-on cells occur more often in riff-based styles.
-    int shape = draw(8);
+    // Stepwise cells and a repeated tone are the low-temperature anchors.
+    int shape = b.melody_heat.pick(rng, {0, 1, 1, 0, 2, 1, 2, 2});
     if (riff && draw(3) == 0)
         shape = 5 + draw(2);
     std::vector<int> cell;
@@ -30,7 +31,7 @@ std::vector<int> subject_shape(const Brief& b, int family) {
     }
     int pivot = cell.back();
     int step = pivot > 0 ? -1 : pivot < 0 ? 1 : neighbor;
-    switch (draw(5)) {
+    switch (b.melody_heat.pick(rng, {0, 1, 2, 1, 2})) {
     case 0: cell.insert(cell.end(), {pivot + step, pivot, 0}); break;
     case 1: cell.insert(cell.end(), {pivot, pivot + step, pivot + 2 * step, 0}); break;
     case 2: cell.insert(cell.end(), {1, 1 + neighbor, 1, -1}); break;
@@ -49,7 +50,7 @@ std::vector<int> pulse_grid(const Brief& b, int family, bool answer) {
     auto grid = answer ? pair.answer : pair.call;
     auto rng = stream(b.rhythm_seed, 151, 2 * family + int(answer));
     int width = int(b.style.bar * 4);
-    int figure = int(unit_random(rng) * 6);
+    int figure = b.rhythm_heat.pick(rng, {0, 1, 1, 1, 2, 2});
     int step = b.swing > .4 || std::string_view(b.style.id) == "ambient" ? 2 : 1;
     if (figure == 1 || figure == 4)
         grid[0] = grid[0] ? 0 : 2;
@@ -60,7 +61,7 @@ std::vector<int> pulse_grid(const Brief& b, int family, bool answer) {
     if (figure == 5)
         grid.push_back(width / 2 - step);
     for (size_t i = 1; i < grid.size(); ++i) {
-        if (grid[i] % 4 == 0 || unit_random(rng) > .34)
+        if (grid[i] % 4 == 0 || unit_random(rng) >= b.rhythm_heat.rate(.34))
             continue;
         grid[i] = std::clamp(grid[i] + (unit_random(rng) < .5 ? -step : step), 1, width - 1);
     }
@@ -80,7 +81,7 @@ std::vector<int> closing_grid(const Brief& b) {
     if (b.ending == "open")
         return {0, half, half + 2};
     auto rng = stream(b.rhythm_seed, 167, b.bars);
-    if (unit_random(rng) < .5)
+    if (unit_random(rng) < 1. - b.rhythm_heat.rate(.5))
         return {0, half};
     return b.ending == "plagal" ? std::vector<int>{0, 2, half}
                                 : std::vector<int>{0, half - 2, half};

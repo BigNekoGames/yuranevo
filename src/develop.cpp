@@ -59,7 +59,7 @@ Steps attacks(const Brief& b, const Section& s, int local) {
     auto variation = stream(b.rhythm_seed, 157, bar);
     bool recall = recall_head(s, local);
     bool repeat = s.visit != 0 || local >= 2 || s.name == "variation";
-    double change = recall ? 0. : repeat ? b.variation : 0.;
+    double change = !recall && repeat ? b.rhythm_heat.rate(b.variation) : 0.;
     const double density = std::clamp(b.density + activity(s), 0., 1.);
     Steps result;
     for (size_t i = 0; i < grid.size(); ++i) {
@@ -110,7 +110,7 @@ Steps contour(const Brief& b, const Section& s, int local) {
     auto rng = stream(b.melody_seed, 181, s.first + local - local % 2);
     bool recall = recall_head(s, local);
     bool transform = !recall && (local >= 2 || s.visit || s.name == "variation" || s.name == "solo") &&
-                     unit_random(rng) < b.variation;
+                     unit_random(rng) < b.melody_heat.rate(b.variation);
     int lift = 0;
     if (s.name == "chorus")
         lift = 3;
@@ -119,7 +119,7 @@ Steps contour(const Brief& b, const Section& s, int local) {
     if (s.name == "solo")
         lift = 2;
     if (transform) {
-        int technique = int(unit_random(rng) * 4);
+        int technique = b.melody_heat.pick(rng, {2, 2, 1, 0});
         if (technique == 0) {
             for (auto& step : motif)
                 step = 2 * first - step; // inversion

@@ -27,12 +27,17 @@ Build the engine, then run the following from the repository root.
 ```sh
 python -B tools/measure_diversity.py
 python -B tools/check_variations.py
+python -B tools/check_variations.py --temperature
 python -B -m unittest discover -s tests -v
 ```
 
 Pass `--baseline PATH` to the measurement script with a v0.3.0 executable to check every compatibility score against that binary. Without it, the script compares both generators in the current binary. To audition the first three seeds, use `candidates` with count 3 and only `version` and `style` set in the brief. Render each returned `score` directly. See [the agent guide](agent-guide.md) and [作曲ガイド](compose.md).
 
 The second script compiles four takes for each of 16 styles and 12 keys, varying length (2–64 bars), density, arrangement and looping. Windows x64 (MSVC) and Ubuntu 24.04 x64 under WSL2 (G++ 13) produced the same SHA-256 for the 768 scores, `15a85317306b48d3f0082bb8c12439769b566b36ac3bd905648b2dbc1da92c4a`. Both also compiled 144 extra 64-bar rock takes at maximum harmony complexity. The digest excludes those extra cases.
+
+With `--temperature`, the same checks sweep the whole range while keeping each seed fixed. Both platforms returned `bb9919e513e347413b11e8e1a7005fcb2c6aec92e36538fb3e97e99d01a4d62d` for the 768 scores and compiled the additional 144 cases. The default 0.4 retained the earlier digest above.
+
+For a listening comparison, use `{"version":1,"style":"jazz","seed":284719,"bars":8,"ensemble":0,"ending":"resolve","temperature":0.4}` and change only the temperature to 0 or 1. Repeat with `rock` and `silk`. All nine stereo 48 kHz PCM24 renders reported zero clipped samples. The same seed, lineup, length and section order within each style isolate the effect of the temperature control.
 
 ## 互換性と限界 / Limits
 

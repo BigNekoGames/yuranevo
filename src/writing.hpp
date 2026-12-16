@@ -11,6 +11,16 @@ struct Section {
     double energy = -1.; // negative requests the section default
 };
 
+// Temperature changes the odds of increasingly adventurous musical choices.
+// At 0.4 the pre-temperature generator's original distribution is preserved.
+struct Temperature {
+    static constexpr double standard = .4;
+    double value = standard;
+    double rate(double probability) const;
+    int pick(Rng& rng, std::initializer_list<int> ranks) const;
+    int ordered(Rng& rng, int count) const;
+};
+
 struct Brief {
     Fields fields;
     Style style;
@@ -28,6 +38,8 @@ struct Brief {
     std::string ending = "resolve";
     int band = 0;
     uint32_t melody_seed, harmony_seed, rhythm_seed, arrangement_seed;
+    double temperature = Temperature::standard;
+    Temperature melody_heat, harmony_heat, rhythm_heat, arrangement_heat;
     std::string arrangement;
     double variation, complexity;
     std::vector<Section> sections;

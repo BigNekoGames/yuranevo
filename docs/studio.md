@@ -22,12 +22,14 @@ Python 3.10 以降とブラウザーを用意します。追加の Python パッ
 
 1. 上の「自動作曲」で「風と撥弦」「夜のスイング」「ことばのない歌」などを選びます。スタイルを変えると BPM とスウィングが更新されます。主音、小節数、メロディーの音色を選びます。
 2. 「構成」は1文字で2小節です。8小節なら `AABA` を試してください。「コード」は `Dm7 G7 Cmaj7 A7` のように1小節に1つを空白区切りで、「音型」は `0 2 4 3 1` のように音階の段数で書きます。空欄でも作曲できます。
-3. 「試聴」で確認します。短い変化を試すときは「別の種」でシードを1増やします。設定を戻せるよう「指示を保存」で残しておきます。
+3. 「試聴」で確認します。初回と「新規」ではシードをランダムに決めます。「新しいシード」で別の整数を選べます。設定を戻せるよう「指示を保存」で残しておきます。
 4. 「この曲を開く」で編集画面に移ります。現在の楽譜は元に戻す操作で復元できます。「保存」は音符を含む楽譜を書き出します。指示を開き直した場合は作曲し直すので、手で直した音符は楽譜の方に残してください。
+
+**同じシードで温度だけを変える**には「4案の比較方法」で「同じシードで温度を変える」を選び、「4案を比較」を押します。選んだ案の温度が入力欄に戻ります。「個別の温度」で指定した値は比較中も維持します。数値を空欄に戻すと共通の温度が使われます。試聴・保存・編集でシードを引き直すことはありません。
 
 v0.4.0の「4案を比較」では、選んだ案を基準に全体・旋律・リズム・和声・ドラムの類似度が並びます。値が高いほど共通点が多く、「–」は両方にその要素がないことを示します。「選択」して「試聴」で聴き比べ、「この曲を開く」で編集に移ります。「個別シード」で固定した項目は共通のシードを変えても維持します。構成を空欄にすると自動で選びます。
 
-In the English GUI, choose **Compose → Compare 4 takes**. Select a row, use **Preview**, then **Open in editor**. Higher percentages mean more shared features. Use **Individual seeds** to pin choices while exploring other takes.
+In the English GUI, choose **Compose → Compare 4 takes**. Choose **Same seed, different temperatures** to compare temperatures from 0 to 1. **Individual temperatures** stay fixed. Select a row, use **Preview**, then **Open in editor**. Higher percentages mean more shared features. Use **Individual seeds** to pin choices while exploring other takes.
 
 「区間と小節数」に `theme:8 bridge:4@G reprise:8` と入力すると、全体が20小節になり、途中の4小節だけ主音が G に移ります。空欄に戻すと元の小節数と文字の構成を再び使えます。自動で和声を展開するには「コード」を空欄にします。「和声の複雑さ」と「旋律の変化」を別々に調整して、同じシードで聴き比べてください。「旧方式（0.2）」を選ぶと旧版の指示を再現できます。
 

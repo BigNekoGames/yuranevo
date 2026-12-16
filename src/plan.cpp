@@ -29,7 +29,7 @@ void plan(Brief& b) {
     b.previous = mode == "develop03";
     b.melody_seed = b.harmony_seed = b.rhythm_seed = b.arrangement_seed = b.seed;
     if (!b.modern())
-        for (auto key : {"seeds", "ending", "ensemble"})
+        for (auto key : {"seeds", "ending", "ensemble", "temperature", "temperatures"})
             f.forbid(key, "This control requires the 0.4 develop generator");
     if (f.has("seeds")) {
         Fields seeds(f.get("seeds"), "/seeds", {"melody", "harmony", "rhythm", "arrangement"});
@@ -42,6 +42,16 @@ void plan(Brief& b) {
         b.arrangement_seed = read("arrangement");
     }
     if (b.modern()) {
+        b.temperature = f.num("temperature", Temperature::standard, 0, 1);
+        b.melody_heat = b.harmony_heat = b.rhythm_heat = b.arrangement_heat = Temperature{b.temperature};
+        if (f.has("temperatures")) {
+            Fields levels(f.get("temperatures"), "/temperatures",
+                          {"melody", "harmony", "rhythm", "arrangement"});
+            b.melody_heat.value = levels.num("melody", b.temperature, 0, 1);
+            b.harmony_heat.value = levels.num("harmony", b.temperature, 0, 1);
+            b.rhythm_heat.value = levels.num("rhythm", b.temperature, 0, 1);
+            b.arrangement_heat.value = levels.num("arrangement", b.temperature, 0, 1);
+        }
         choose_band(b);
         b.ending = f.has("ending") ? f.str("ending") : "auto";
         if (b.loop) {

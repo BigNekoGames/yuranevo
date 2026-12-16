@@ -61,6 +61,13 @@ class Studio(unittest.TestCase):
         self.assertEqual(result["similarity"], batch["pairs"][0]["similarity"])
         self.exchange("/api/candidates", dict(brief, path="file.json"), expected=422)
 
+    def test_fixed_seed_temperature_comparison(self):
+        batch = json.loads(self.exchange("/api/temperatures", {"version": 1, "seed": "random"}))
+        self.assertEqual(batch["vary"], "temperature")
+        self.assertEqual([t["brief"]["temperature"] for t in batch["candidates"]], [0, 0.333, 0.667, 1])
+        self.assertEqual({t["score"]["seed"] for t in batch["candidates"]}, {batch["seed"]})
+        self.exchange("/api/temperatures", {"version": 1, "temperature": 2}, expected=422)
+
     def test_assets_and_library(self):
         page = self.exchange("/")
         self.assertIn(self.server.key.encode(), page)

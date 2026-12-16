@@ -64,7 +64,7 @@ For sections, try `cue = Song.compose(style="bossa", seed=17, arrangement="full"
 
 ## Compare four arrangements
 
-With v0.4.0, generate four takes and save the first two as scores and audio. Set `vary` to `all`, `melody`, `harmony`, `rhythm` or `arrangement`. Take indices start at 1. Keep each selected `brief` for recomposition. See [how to read similarity](agent-guide.md#read-similarity).
+With v0.4.0, generate four takes and save the first two as scores and audio. Set `vary` to `all`, `melody`, `harmony`, `rhythm`, `arrangement` or `temperature`. Take indices start at 1. Keep each selected `brief` for recomposition. See [how to read similarity](agent-guide.md#read-similarity).
 
 ```python
 from yuranevo import Engine, Song
@@ -80,6 +80,8 @@ for take in (a, b):
     piece.save(name + ".json")
     piece.render(name + ".wav")
 ```
+
+Use `batch = engine.candidates({"style": "jazz", "seed": "random"}, vary="temperature")` for one random seed across the sweep. Save `batch["seed"]` for replay. For one song try `Song.compose(style="jazz", seed=284719, temperature=0.4, temperatures={"melody": 0.8})`. For distinct songs write different hooks and forms, then check for overlap. Changing seed and temperature alone can repeat a tune.
 
 ## Agent access
 

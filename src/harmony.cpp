@@ -45,7 +45,15 @@ Degree predecessor(const Brief& b, Degree destination, Rng& rng) {
     if (style == "ambient" && destination == I && unit_random(rng) < .6)
         return IV;
     const auto& choices = modal(b) ? open : tonal;
-    return choices[destination][int(unit_random(rng) * 6)];
+    // Favor common approaches to each target at low temperatures.
+    // The table ordering differs by destination, so rank by frequency.
+    const auto& row = choices[destination];
+    int ranks[6];
+    for (int i = 0; i < 6; ++i)
+        ranks[i] = int(std::count(row, row + 6, row[i]));
+    int top = *std::max_element(ranks, ranks + 6);
+    auto rank = [&](int i) { return top - ranks[i]; };
+    return row[b.harmony_heat.pick(rng, {rank(0), rank(1), rank(2), rank(3), rank(4), rank(5)})];
 }
 Sonority chord_for(const Brief& b, int root, Degree d, Rng& rng, bool final) {
     constexpr int major[] = {0, 2, 4, 5, 7, 9, 10};
@@ -57,7 +65,7 @@ Sonority chord_for(const Brief& b, int root, Degree d, Rng& rng, bool final) {
     bool dark = b.palette.minor;
     int pc = root + (dark ? minor : major)[d];
     std::string quality = (dark ? minor_triads : triads)[d];
-    bool colored = unit_random(rng) < b.complexity * (jazz(b) ? 1.85 : .48);
+    bool colored = unit_random(rng) < b.harmony_heat.rate(b.complexity * (jazz(b) ? 1.85 : .48));
     if (colored)
         quality = (dark ? minor_sevenths : sevenths)[d];
     if (b.scale == "dorian" || b.scale == "melodic_minor") {
@@ -72,7 +80,7 @@ Sonority chord_for(const Brief& b, int root, Degree d, Rng& rng, bool final) {
         quality = "7";
     if (d == V && !modal(b))
         quality = colored && dark && jazz(b) ? "7b9" : "7";
-    if (jazz(b) && colored && unit_random(rng) < .58) {
+    if (jazz(b) && colored && unit_random(rng) < b.harmony_heat.rate(.58)) {
         if (quality == "maj7")
             quality = "maj9";
         else if (quality == "m7")
@@ -189,7 +197,7 @@ Arr harmony(const Brief& b) {
         bool last = i + 1 == b.bars;
         double at = i * b.style.bar;
         std::string symbol = here.name();
-        if (i && !last && i % 4 != 0 && unit_random(rng) < b.complexity * .52)
+        if (i && !last && i % 4 != 0 && unit_random(rng) < b.harmony_heat.rate(b.complexity * .52))
             symbol = inversion(here, path[i - 1].root, next.root);
         symbols.emplace_back(Arr{at, symbol});
         // An applied dominant leads into the actual next key or chord.
@@ -200,10 +208,10 @@ Arr harmony(const Brief& b) {
             rate = .08;
         if (style == "lofi")
             rate = .48;
-        if (i % 4 != 0 && (!last || b.loop) && unit_random(rng) < b.complexity * rate &&
+        if (i % 4 != 0 && (!last || b.loop) && unit_random(rng) < b.harmony_heat.rate(b.complexity * rate) &&
             here.root != (next.root + 7) % 12 && next.quality != "dim" && next.quality != "m7b5") {
             int dom = (next.root + 7) % 12;
-            if (jazz(b) && b.complexity > .68 && unit_random(rng) < .33)
+            if (jazz(b) && b.complexity > .68 && unit_random(rng) < b.harmony_heat.rate(.33))
                 dom = (dom + 6) % 12;
             double split = std::ceil(b.style.bar * .5);
             if (dom != here.root)

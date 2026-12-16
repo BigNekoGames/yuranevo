@@ -70,7 +70,7 @@ For a collection, vary actual musical decisions across pieces. A new seed alone 
 
 ### Independent seeds and form
 
-`seed` is an unsigned 32-bit integer (default 1). It drives the form, automatic ending and any missing members of `seeds`. Each override uses the same range, including 0. Read the resolved values in `composition.seeds`. `--vary all` increments the main seed and respects explicit overrides. A named domain increments only that domain from its effective value. Values wrap to 0 after 4294967295. A fixed input can make two takes identical. Random streams are separate, while musical choices still interact.
+`seed` accepts an unsigned 32-bit integer (default 1) or `"random"`. It drives the form, automatic ending and any missing members of `seeds`. Each override uses the same range, including 0. Read the resolved values in `composition.seeds`. `--vary all` increments the main seed and respects explicit overrides. A named domain increments only that domain from its effective value. Values wrap to 0 after 4294967295. A fixed input can make two takes identical. Random streams are separate, while musical choices still interact.
 
 | Control | What changes | How to constrain it |
 |---|---|---|
@@ -80,6 +80,22 @@ For a collection, vary actual musical decisions across pieces. A new seed alone 
 | `seeds.arrangement` | Trio and accompaniment figures | Pin `ensemble` to 0, 1 or 2. An explicit `lead` wins. Read `composition.band` for the index |
 
 The default `ending` is `auto`. Try `resolve` for a tonic return, `plagal` for IV–I, `hold` for a sustained note, `stop` for two short hits or `open` for a dominant ending. Explicit chords take priority. A short last section can limit the cadence. Loops accept only `auto` and report `loop`. For a controlled comparison across main seeds, also specify `form` or `structure` and an ending when applicable.
+
+### Temperature and random seeds
+
+Use [this jazz brief](temperature.json) as a starting point. In a brief, `"seed":"random"` draws an unsigned 32-bit seed once per invocation. Read `composition.seed` or `score.seed`, then replace `"random"` with that number in the saved brief. A batch reports its starting `seed` and contains numeric seeds in each candidate brief. Score files and individual seed overrides always use integers. An omitted seed is still 1 in the CLI and Python. The GUI chooses a number for a new song and retains it for preview, save and editing.
+
+`temperature` ranges from 0 to 1, default 0.4. Lower values favor conventional choices. Higher values increase the odds of wider leaps, displaced accents, passing chords and alternative accompaniment. The existing voice-leading, register, strong-beat and ending rules still apply. Zero keeps the seed for basic material and ties. It can yield different music for different seeds. The engine uses finite musical choices with relative weights, without a language model. Higher temperature does not guarantee more notes, higher quality or more difference.
+
+`temperatures` can override `melody`, `harmony`, `rhythm` and `arrangement`. The remaining domains inherit `temperature`. Inspect `composition.temperatures` for the effective values. Use `variation` to control how much a returning phrase changes, `complexity` to shape chord vocabulary and `humanize_ms` in the **score** for performance timing. Fixed notes, progressions or ensembles take precedence over generation choices. The legacy generators do not accept temperature fields.
+
+```sh
+./build/lac candidates docs/temperature.json --count 4 --vary temperature -o temperatures.json
+```
+
+This command generates four takes with one resolved seed, at 0, 0.333, 0.667 and 1. The sweep replaces the main temperature, preserves individual overrides and samples both endpoints evenly to three decimals. Overrides on every domain can make all takes identical. Compare the results within the saved batch. Starting this command again with a random seed will create a new batch.
+
+**Avoid accidental repeats.** For a new track write a new hook and choose its rhythm, harmonic arc, instrumentation and ending before generating. Changing only `seed` or `temperature` can reproduce the same tune. Check the hook, chorus and ending against earlier scores and listen, even if overall similarity is low. When two songs sound alike, rewrite the shared material. See [the agent checklist](../AGENTS.md#avoid-accidental-repeats).
 
 ### Read similarity
 
@@ -99,7 +115,7 @@ With the **v0.4.0 engine**, check `lac styles` for `generators` and `sections`. 
 - **Read the arrangement** · For changing arrangements, inspect `composition.bars` for bar-level decisions and `composition.ensemble` for actual part IDs and sounds. An instrument may sit out the whole song. `answer` plays in written gaps and `sustain` adds a chord layer. Discover parts before exporting stems.
 - **Edit a pattern** · Optional `phrases` are ordered cues such as `[[0,"rest"],[4,"root"],[12,"base",0.8]]` on a bass pattern. Start at beat zero relative to the part. Each cue selects a pattern of the same family, the part's base pattern or a rest. The velocity factor defaults to 1 (0.01–2). Chord edits affect these patterns. Lead and answer notes remain explicit. For older readers use `arrange` in the current engine to expand new patterns to notes.
 - **Result** · Stdout includes `composition.generator`, `beats_per_bar` and `sections` with one-based `start_bar`. Score beats remain zero-based. In Python, read `Song.compose(brief).info["composition"]`. Save the score and the brief separately.
-- **Compatibility** · `develop` selects the current generator. When replaying a v0.3 brief, set `generator` to `develop03`. For v0.2, use `classic` and omit `structure`, `complexity`, `variation` and `arrangement`. Both older modes exclude `seeds`, `ensemble` and `ending`. Existing v1 scores can be played directly.
+- **Compatibility** · `develop` selects the current generator. When replaying a v0.3 brief, set `generator` to `develop03`. For v0.2, use `classic` and omit `structure`, `complexity`, `variation` and `arrangement`. Both older modes exclude `seeds`, `ensemble`, `ending`, `temperature` and `temperatures`. Existing v1 scores can be played directly.
 
 ## Small reproducible input
 

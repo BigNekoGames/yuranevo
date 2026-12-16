@@ -125,6 +125,7 @@ class Handler(BaseHTTPRequestHandler):
             "validate",
             "compose",
             "candidates",
+            "temperatures",
             "compare",
             "fit",
             "import",
@@ -174,10 +175,11 @@ class Handler(BaseHTTPRequestHandler):
     def process(self, command, score):
         if command == "fit":
             return self.fit(score)
-        if command == "candidates":
+        if command in ("candidates", "temperatures"):
             # Keep the audition small. The engine validates the original JSON,
             # including duplicate fields. Never accept paths or flags here.
-            rc, result = engine(["candidates", "-", "--count", "4"], score)
+            vary = "temperature" if command == "temperatures" else "all"
+            rc, result = engine(["candidates", "-", "--count", "4", "--vary", vary], score)
             return self.send_json(result, 422 if rc else 200)
         if command in ("validate", "arrange", "compose", "compare", "import"):
             rc, result = engine([command, "-"], score)
