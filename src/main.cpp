@@ -164,7 +164,7 @@ Obj dispatch(const Args& args) {
     Obj info;
     auto input = cmd == "import" ? smf::import_score(data, info) : parse(data);
     if (cmd == "compose")
-        input = compose(input);
+        input = compose(input, info);
     if (cmd == "fit")
         info = timing.fit(input);
     auto score = compile(input);

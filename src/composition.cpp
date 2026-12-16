@@ -1,8 +1,5 @@
 #include "composition.hpp"
-#include "fields.hpp"
-#include "music.hpp"
-#include "sounds.hpp"
-#include "styles.hpp"
+#include "writing.hpp"
 
 namespace lac {
 namespace writer {
@@ -20,91 +17,79 @@ std::string spell(int pc) {
     return notes[pc % 12];
 }
 
-struct Brief {
-    Fields fields;
-    const Style& style;
-    const Sound& lead;
-    int root, bars;
-    double bpm, density, swing;
-    uint32_t seed;
-    bool loop = false;
-    Palette palette;
-    std::vector<int> motif;
-    std::vector<std::string> progression;
-    std::string form, title;
-    double beats() const { return bars * style.bar; }
-
-    explicit Brief(const Json& input)
-        : fields(input, "",
-                 {"version", "title", "key", "scale", "style", "bars", "bpm", "swing", "seed",
-                  "density", "lead", "form", "motif", "progression", "loop"}),
-          style(select_style(choice(fields, "style", "chamber"))),
-          lead(find_sound(choice(fields, "lead", style.lead), "/lead")),
-          root(pitch_class(choice(fields, "key", "D"), "/key")),
-          bars(int(fields.num("bars", 8, 2, 64, true))), bpm(fields.num("bpm", style.bpm, 30, 300)),
-          density(fields.num("density", .64, 0., 1.)), swing(fields.num("swing", style.swing, 0., 1.)),
-          seed(uint32_t(fields.num("seed", 1, 0, 4294967295., true))),
-          form(choice(fields, "form", "AABA")), title(choice(fields, "title", style.label)) {
-        number(fields.get("version"), "/version", 1, 1, true);
-        if (lead.drum)
-            throw Error("sound", "/lead", "Choose a pitched sound or synth patch");
-        if (fields.has("loop")) {
-            auto value = fields.get("loop").as<bool>();
-            if (!value)
-                throw Error("type", "/loop", "Expected a boolean");
-            loop = *value;
-        }
-        if (form.empty() || form.size() > 32 || form.find_first_not_of("ABCD") != std::string::npos)
-            throw Error("form", "/form", "Use 1..32 letters A to D. Each letter spans two bars.");
-        auto scale = palettes.find(choice(fields, "scale", style.scale));
-        if (scale == palettes.end())
-            throw Error("scale", "/scale", "Choose a scale from lac styles");
-        palette = scale->second;
-        if (fields.has("motif")) {
-            for (const auto& j : array(fields.get("motif"), "/motif", 1, 16))
-                motif.push_back(
-                    int(number(j, "/motif/" + std::to_string(motif.size()), -12, 12, true)));
-        }
-        if (fields.has("progression")) {
-            for (const auto& j : array(fields.get("progression"), "/progression", 1, 64)) {
-                auto path = "/progression/" + std::to_string(progression.size());
-                auto name = string(j, path);
-                chord(0, name, path);
-                progression.push_back(name);
-            }
+Brief::Brief(const Json& input)
+    : fields(input, "",
+             {"version", "title", "key", "scale", "style", "bars", "bpm", "swing", "seed", "density",
+              "lead", "form", "motif", "progression", "loop", "generator", "variation", "complexity",
+              "structure"}),
+      style(select_style(choice(fields, "style", "chamber"))),
+      lead(find_sound(choice(fields, "lead", style.lead), "/lead")),
+      root(pitch_class(choice(fields, "key", "D"), "/key")),
+      bars(int(fields.num("bars", 8, 2, 64, true))), bpm(fields.num("bpm", style.bpm, 30, 300)),
+      density(fields.num("density", .64, 0., 1.)), swing(fields.num("swing", style.swing, 0., 1.)),
+      seed(uint32_t(fields.num("seed", 1, 0, 4294967295., true))), form(choice(fields, "form", "AABA")),
+      title(choice(fields, "title", style.label)) {
+    number(fields.get("version"), "/version", 1, 1, true);
+    if (lead.drum)
+        throw Error("sound", "/lead", "Choose a pitched sound or synth patch");
+    if (fields.has("loop")) {
+        auto value = fields.get("loop").as<bool>();
+        if (!value)
+            throw Error("type", "/loop", "Expected a boolean");
+        loop = *value;
+    }
+    if (form.empty() || form.size() > 32 || form.find_first_not_of("ABCD") != std::string::npos)
+        throw Error("form", "/form", "Use 1..32 letters A to D. Each letter spans two bars.");
+    scale = choice(fields, "scale", style.scale);
+    auto selected = palettes.find(scale);
+    if (selected == palettes.end())
+        throw Error("scale", "/scale", "Choose a scale from lac styles");
+    palette = selected->second;
+    const std::string motif_path = "/motif", progression_path = "/progression";
+    if (fields.has("motif")) {
+        for (const auto& j : array(fields.get("motif"), motif_path, 1, 16))
+            motif.push_back(int(number(j, "/motif/" + std::to_string(motif.size()), -12, 12, true)));
+    }
+    if (fields.has("progression")) {
+        for (const auto& j : array(fields.get("progression"), progression_path, 1, 64)) {
+            auto path = "/progression/" + std::to_string(progression.size());
+            auto name = string(j, path);
+            chord(0, name, path);
+            progression.push_back(name);
         }
     }
-    std::string harmony(int bar) const {
-        if (!progression.empty())
-            return progression[bar % progression.size()];
-        // Repeat a short call, lift in the bridge and rest on the tonic.
-        if (bar == bars - 1 && !loop)
-            return spell(root) + (palette.minor ? "m" : "");
-        bool bridge = form[(bar / 2) % form.size()] != 'A';
-        int slot = bridge ? 4 + bar % 4 : bar % 4;
-        std::string_view id = style.id;
-        bool jazz = id == "jazz" || id == "bossa" || id == "lofi" || id == "odd";
-        if (palette.minor) {
-            constexpr int intervals[] = {0, 8, 3, 10, 5, 3, 8, 7};
-            constexpr const char* quality[] = {"m", "", "", "", "m", "", "", "7"};
-            constexpr const char* color[] = {"m9", "maj7", "maj9", "6", "m7", "maj7", "maj7", "7b9"};
-            return spell(root + intervals[slot]) + (jazz ? color[slot] : quality[slot]);
-        }
-        constexpr int intervals[] = {0, 7, 9, 5, 2, 9, 5, 7};
-        constexpr const char* quality[] = {"", "", "m", "", "m", "m", "", "7"};
-        constexpr const char* color[] = {"maj9", "6", "m7", "maj7", "m9", "m7", "maj9", "13"};
+    plan(*this);
+}
+std::string Brief::classic_chord(int bar) const {
+    if (!progression.empty())
+        return progression[bar % progression.size()];
+    // Repeat a short call, lift in the bridge and rest on the tonic.
+    if (bar == bars - 1 && !loop)
+        return spell(root) + (palette.minor ? "m" : "");
+    bool bridge = form[(bar / 2) % form.size()] != 'A';
+    int slot = bridge ? 4 + bar % 4 : bar % 4;
+    std::string_view id = style.id;
+    bool jazz = id == "jazz" || id == "bossa" || id == "lofi" || id == "odd";
+    if (palette.minor) {
+        constexpr int intervals[] = {0, 8, 3, 10, 5, 3, 8, 7};
+        constexpr const char* quality[] = {"m", "", "", "", "m", "", "", "7"};
+        constexpr const char* color[] = {"m9", "maj7", "maj9", "6", "m7", "maj7", "maj7", "7b9"};
         return spell(root + intervals[slot]) + (jazz ? color[slot] : quality[slot]);
     }
-};
+    constexpr int intervals[] = {0, 7, 9, 5, 2, 9, 5, 7};
+    constexpr const char* quality[] = {"", "", "m", "", "m", "m", "", "7"};
+    constexpr const char* color[] = {"maj9", "6", "m7", "maj7", "m9", "m7", "maj9", "13"};
+    return spell(root + intervals[slot]) + (jazz ? color[slot] : quality[slot]);
+}
 
-namespace {
-int degree_pitch(const Brief& b, int degree) {
+int degree_pitch(const Brief& b, int degree, int root) {
     const auto& keys = b.palette.steps;
     int count = int(keys.size());
     int slot = (degree % count + count) % count;
-    int tonic = 60 + b.root - (b.root > 7 ? 12 : 0);
+    int tonic = 60 + root - (root > 7 ? 12 : 0);
     return std::clamp(tonic + keys[slot] + 12 * ((degree - slot) / count), 40, 92);
 }
+namespace {
 int resolve(int target, const Chord& changes) {
     int best = target, nearest = 13;
     for (int step : changes.intervals) {
@@ -164,16 +149,16 @@ Arr melody(const Brief& b, const Changes& changes) {
             double next = k + 1 < phrase.slots.size() ? phrase.slots[k + 1] * .25 : b.style.bar;
             double at = b.style.bar * bar + pos;
             double len = (next - pos) * (close ? .91 : k % 3 == 2 ? .72 : .94);
-            int target = degree_pitch(b, phrase.degrees[k]);
+            int target = degree_pitch(b, phrase.degrees[k], b.root);
             bool anchor = k == 0 || k == phrase.slots.size() / 2;
             int pitch = anchor ? resolve(target, changes[bar]) : target;
             if (b.motif.empty() && pitch == previous) {
-                int alternate = degree_pitch(b, phrase.degrees[k] + (bar % 2 ? -1 : 1));
+                int alternate = degree_pitch(b, phrase.degrees[k] + (bar % 2 ? -1 : 1), b.root);
                 if (!anchor || resolve(alternate, changes[bar]) != pitch)
                     pitch = anchor ? resolve(alternate, changes[bar]) : alternate;
             }
             if (close && k == 1)
-                pitch = resolve(degree_pitch(b, 0), changes[bar]);
+                pitch = resolve(degree_pitch(b, 0, b.root), changes[bar]);
             previous = pitch;
             double v =
                 std::clamp((k == 0 ? .81 : .68) + .072 * rng.bipolar() + .033 * section, .28, .97);
@@ -254,15 +239,19 @@ Arr percussion(const Brief& b, int lane) {
 Json write(const Brief& b) {
     Arr symbols, parts;
     Changes changes;
-    for (int i = 0; i < b.bars; ++i) {
-        auto name = b.harmony(i);
-        double at = i * b.style.bar;
-        symbols.emplace_back(Arr{at, name});
-        changes.push_back(chord(at, name, "/progression"));
+    if (b.classic) {
+        for (int i = 0; i < b.bars; ++i)
+            symbols.emplace_back(Arr{i * b.style.bar, b.classic_chord(i)});
+    } else {
+        symbols = harmony(b);
+    }
+    for (const auto& entry : symbols) {
+        const auto& pair = *entry.as<Arr>();
+        changes.push_back(chord(*pair[0].as<double>(), *pair[1].as<std::string>(), "/progression"));
     }
     double trim = b.lead.family == "wind" || b.lead.family == "bowed" ? -3.4 : -1.5;
     auto lead = track(b.lead, "theme", trim, .07, .24);
-    lead["notes"] = melody(b, changes);
+    lead["notes"] = b.classic ? melody(b, changes) : develop(b, changes);
     lead["delay"] = .115;
     std::string_view style = b.style.id;
     if (style == "rock")
@@ -319,8 +308,20 @@ Json write(const Brief& b) {
 }
 } // namespace writer
 
-Json compose(const Json& brief) {
-    return writer::write(writer::Brief(brief));
+Json compose(const Json& brief, Obj& info) {
+    writer::Brief b(brief);
+    Arr sections;
+    for (auto& s : b.sections)
+        sections.emplace_back(Obj{{"section", s.name},
+                                  {"start_bar", s.first + 1},
+                                  {"bars", s.bars},
+                                  {"key", writer::spell(s.root)}});
+    info["composition"] =
+        Obj{{"generator", b.classic ? "classic" : "develop"},
+            {"sections", std::move(sections)},
+            {"beats_per_bar", b.style.bar},
+            {"progression_repeats", !b.progression.empty() && int(b.progression.size()) < b.bars}};
+    return writer::write(b);
 }
 Obj composer_catalog() {
     Arr styles;
@@ -343,6 +344,8 @@ Obj composer_catalog() {
     }
     return {{"styles", std::move(styles)},
             {"scales", std::move(scales)},
+            {"sections", writer::roles()},
+            {"generators", Arr{"develop", "classic"}},
             {"brief", Obj{{"version", 1}, {"style", "silk"}, {"key", "D"}, {"bars", 8}, {"seed", 19}}}};
 }
 } // namespace lac

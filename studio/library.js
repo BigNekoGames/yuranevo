@@ -207,9 +207,28 @@ let previousBrief = { version: 1, style: 'silk', key: 'D', bars: 8, seed: 19 };
 export function rememberBrief(brief) {
   previousBrief = { version: 1, style: 'chamber', key: 'D', bars: 8, seed: 1, ...brief };
 }
+function sectionText({ section, bars, key }) {
+  return section + ':' + bars + (key ? '@' + key : '');
+}
+
+function parseSections(text, allowed) {
+  if (!text.trim()) return [];
+  const result = [];
+  for (const word of text.trim().split(/[\s,|]+/)) {
+    const match = /^([a-z]+):([1-9]\d?)(?:@([A-G][b#]?))?$/.exec(word);
+    if (!match || !allowed.includes(match[1])) return null;
+    const part = { section: match[1], bars: Number(match[2]) };
+    if (match[3]) part.key = match[3];
+    result.push(part);
+  }
+  return result;
+}
+
 export function composer(bank, apply) {
   const panel = $('composePanel'),
-    { styles, scales } = bank.composer;
+    { styles, scales, sections = [], generators = [] } = bank.composer;
+  // A checkout may still have a v0.2 binary until the next local build.
+  const supportsDevelopment = generators.includes('develop');
   heading(panel, 'composeTitle', tr('自動作曲'), 'SKETCH');
   const fields = el('div', 'composeGrid'),
     brief = previousBrief;
@@ -246,8 +265,25 @@ export function composer(bank, apply) {
     value: brief.title ?? '',
     placeholder: tr('スタイル名を使う'),
   });
-  const form = Object.assign(el('input'), { value: brief.form || 'AABA', maxLength: 32 });
+  const generator = options(
+    el('select'),
+    [['develop', tr('展開あり')], ['classic', tr('旧方式（0.2）')]],
+    supportsDevelopment ? brief.generator || 'develop' : 'classic'
+  );
+  generator.id = 'composeGenerator';
+  generator.disabled = !supportsDevelopment;
+  const complexity = number('composeComplexity', brief.complexity ?? 0.52, 0, 1, 'any');
+  const variation = number('composeVariation', brief.variation ?? 0.65, 0, 1, 'any');
+  const structure = Object.assign(el('input'), {
+    id: 'composeStructure',
+    value: (brief.structure || []).map(sectionText).join(' '),
+    placeholder: 'intro:2 theme:4 bridge:4@G reprise:4 outro:2',
+  });
+  const sectionField = field(tr('区間と小節数（任意）'), structure);
+  sectionField.classList.add('sectionField');
+  const form = Object.assign(el('input'), { id: 'composeForm', value: brief.form || 'AABA', maxLength: 32 });
   const progression = Object.assign(el('input'), {
+    id: 'composeProgression',
     value: (brief.progression || []).join(' '),
     placeholder: tr('例　Dm7 G7 Cmaj7 A7'),
   });
@@ -296,7 +332,11 @@ export function composer(bank, apply) {
     field(tr('音型　音階の段数'), motif),
     field(tr('スウィング　0〜1'), swing),
     field(tr('曲名'), title),
-    field(tr('ループ'), repeat)
+    field(tr('ループ'), repeat),
+    field(tr('生成方式'), generator),
+    field(tr('和声の複雑さ　0〜1'), complexity),
+    field(tr('旋律の変化　0〜1'), variation),
+    sectionField
   );
   const footer = el('div', 'panelFoot'),
     player = el('audio');
@@ -304,8 +344,44 @@ export function composer(bank, apply) {
   player.preload = 'none';
   player.hidden = true;
   const words = (s) => s.trim().split(/[\s,|]+/);
+  const advice = el('p', 'quiet');
+  advice.setAttribute('aria-live', 'polite');
+  const available = el(
+    'p',
+    'quiet',
+    tr('区間を入力すると小節数は合計値になります。使える区間　') + sections.join(', ')
+  );
+  let manualBars = bars.value;
+  function updatePlan() {
+    const classic = generator.value === 'classic';
+    const fixed = !!progression.value.trim();
+    const named = !classic && !!structure.value.trim();
+    const plan = named ? parseSections(structure.value, sections) : [];
+    const count = plan?.reduce((sum, item) => sum + item.bars, 0);
+    structure.disabled = variation.disabled = available.hidden = classic;
+    complexity.disabled = classic || fixed;
+    if (!bars.disabled) manualBars = bars.value;
+    bars.disabled = form.disabled = named;
+    bars.value = named ? (count ?? '') : manualBars;
+    let problem = '';
+    if (!plan) problem = tr('区間は theme:8 bridge:4@G reprise:8 のように指定します。');
+    else if (named && (count < 2 || count > 64)) problem = tr('合計は2〜64小節です。');
+    else if (fixed && plan.some((s) => s.key)) problem = tr('区間で転調する場合はコードを空欄にしてください。');
+    structure.setCustomValidity(problem);
+    const cycle = fixed && words(progression.value).length < +bars.value;
+    advice.textContent = problem || (cycle
+      ? tr('指定したコードを先頭から繰り返します。自動で展開するにはコードを空欄にしてください。')
+      : tr('コードと音型は空欄で自動生成します。'));
+    return plan;
+  }
+  if (!supportsDevelopment) {
+    generator.title = tr('新しい生成方式を使うには、エンジンを再ビルドしてください。');
+    fields.append(el('p', 'quiet sectionField', generator.title));
+  }
+  updatePlan();
   function build() {
-    for (const input of fields.querySelectorAll('input[type=number]'))
+    const plan = updatePlan();
+    for (const input of fields.querySelectorAll('input:enabled'))
       if (!input.reportValidity()) return null;
     const data = {
       version: 1,
@@ -316,9 +392,13 @@ export function composer(bank, apply) {
       seed: +seed.value,
       density: +density.value,
       swing: +swing.value,
-      form: form.value.trim().toUpperCase(),
       loop: repeat.checked,
     };
+    if (supportsDevelopment) data.generator = generator.value;
+    if (plan.length) data.structure = plan;
+    else data.form = form.value.trim().toUpperCase();
+    if (!variation.disabled) data.variation = +variation.value;
+    if (!complexity.disabled) data.complexity = +complexity.value;
     if (title.value || brief.title === '') data.title = title.value;
     if (scale.value) data.scale = scale.value;
     if (lead.value) data.lead = lead.value;
@@ -386,16 +466,16 @@ export function composer(bank, apply) {
     preview,
     use
   );
-  fields.oninput = stop;
+  fields.oninput = (event) => {
+    stop();
+    if ([generator, structure, progression, bars].includes(event.target)) updatePlan();
+  };
   panel.onclose = stop;
   panel.append(
     hint,
     fields,
-    el(
-      'p',
-      'quiet',
-      tr('空欄のコードと音型は自動で決まります。A〜D で構成を指定できます。「この曲を開く」で編集画面に移り、元に戻すこともできます。')
-    ),
+    available,
+    advice,
     error,
     player,
     footer

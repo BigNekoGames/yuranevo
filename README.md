@@ -92,6 +92,8 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 ビルドに成功したら、同じフォルダーで[最初の一曲を作る手順](#エージェントで最初の一曲を作る)に進みます。
 
+**0.3 開発版の自動作曲**では、主題の変奏、転調、再現部を指定できます。GUI または `lac compose` で[56小節のジャズ](docs/after-hours.json)を試せます。[作曲指示の書き方](docs/compose.md) · [旧方式との比較](docs/verification-v03.md)。公開版 v0.2.0 の指示を再現するには開発版で `"generator":"classic"` を指定します。
+
 ## 試聴と楽譜
 
 [![YouTube で全28本を聴く](media/showcase.jpg)](https://www.youtube.com/watch?v=QHj8LoihV1E)

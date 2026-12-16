@@ -1,0 +1,70 @@
+#include "writing.hpp"
+
+namespace lac::writer {
+namespace {
+// The family selects a recognisable motif, not a unique random melody
+// for each appearance. Intro and outro foreshadow and recall the theme.
+const std::map<std::string, int> families = {{"intro", 0},     {"theme", 0},   {"verse", 0},
+                                             {"variation", 0}, {"reprise", 0}, {"outro", 0},
+                                             {"chorus", 1},    {"bridge", 2},  {"solo", 3}};
+} // namespace
+
+Arr roles() {
+    Arr names;
+    for (const auto& item : families)
+        names.emplace_back(item.first);
+    return names;
+}
+
+void plan(Brief& b) {
+    const auto& f = b.fields;
+    auto mode = f.has("generator") ? f.str("generator") : "develop";
+    if (mode != "classic" && mode != "develop")
+        throw Error("generator", "/generator", "Choose develop or classic");
+    b.classic = mode == "classic";
+    if (b.classic) {
+        for (auto key : {"structure", "variation", "complexity"})
+            f.forbid(key, "This control requires the develop generator");
+    }
+    b.variation = f.num("variation", .65, 0, 1);
+    b.complexity = f.num("complexity", .52, 0, 1);
+    int visits[4] = {};
+    if (!f.has("structure")) {
+        for (int i = 0; i < b.bars; i += 2) {
+            char letter = b.form[(i / 2) % b.form.size()];
+            int family = letter - 'A';
+            b.sections.push_back(
+                {std::string(1, letter), i, std::min(2, b.bars - i), b.root, family, visits[family]++});
+        }
+        return;
+    }
+
+    f.forbid("form", "Use either structure or form");
+    int total = 0;
+    const std::string structure_path = "/structure";
+    for (auto& row : array(f.get("structure"), structure_path, 1, 64)) {
+        auto path = "/structure/" + std::to_string(b.sections.size());
+        Fields section(row, path, {"section", "bars", "key"});
+        auto name = section.str("section");
+        auto family = families.find(name);
+        if (family == families.end())
+            throw Error("section", path + "/section", "Choose a section from lac styles");
+        int count = int(number(section.get("bars"), path + "/bars", 1, 64, true));
+        if (total + count > 64)
+            throw Error("range", path + "/bars", "The complete structure must fit in 64 bars");
+        int root = b.root;
+        if (section.has("key")) {
+            if (!b.progression.empty())
+                throw Error("conflict", path + "/key", "A section key needs automatic harmony");
+            root = pitch_class(section.str("key"), path + "/key");
+        }
+        b.sections.push_back({name, total, count, root, family->second, visits[family->second]++});
+        total += count;
+    }
+    if (total < 2)
+        throw Error("range", "/structure", "Use at least two bars in total");
+    if (f.has("bars") && b.bars != total)
+        throw Error("conflict", "/bars", "Omit bars or match the sum of the section lengths");
+    b.bars = total;
+}
+} // namespace lac::writer

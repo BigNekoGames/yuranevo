@@ -92,6 +92,8 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 After the build succeeds, [compose your first track](#compose-your-first-track-with-an-agent) in the same folder.
 
+**The 0.3 development build** supports motif development, key changes and reprises. Open the [56-bar jazz brief](docs/after-hours.json) in the editor or run it through `lac compose`. See the [agent guide](docs/agent-guide.md) and [comparison](docs/verification-v03.md). To reproduce a v0.2 brief in the development build, add `"generator":"classic"`.
+
 ## Listen and edit
 
 [![Play all 28 tracks on YouTube](media/showcase.jpg)](https://www.youtube.com/watch?v=QHj8LoihV1E)

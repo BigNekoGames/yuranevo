@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "title": "After Hours",
+  "generator": "develop",
+  "style": "jazz",
+  "key": "Eb",
+  "scale": "major",
+  "bpm": 132,
+  "seed": 42,
+  "complexity": 0.75,
+  "variation": 0.8,
+  "density": 0.58,
+  "motif": [2, 4, 5, 7, 6, 4, 1, 2],
+  "structure": [
+    {"section": "intro", "bars": 4},
+    {"section": "theme", "bars": 8},
+    {"section": "variation", "bars": 8},
+    {"section": "solo", "bars": 16},
+    {"section": "bridge", "bars": 8, "key": "Ab"},
+    {"section": "reprise", "bars": 8},
+    {"section": "outro", "bars": 4}
+  ]
+}

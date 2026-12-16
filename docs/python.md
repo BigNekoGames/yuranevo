@@ -49,6 +49,8 @@ notes = timed.arrange()
 notes.save("expanded.json")
 ```
 
+0.3 開発版の例は `cue = Song.compose(style="bossa", seed=17, variation=0.7, structure=[{"section":"theme","bars":8},{"section":"reprise","bars":4}])` です。`cue.info["composition"]["sections"]` から区間を取得できます。[作曲指示](compose.md)も参照してください。
+
 `Song.compose(brief)` は作曲指示の辞書も受け付けます。`fit` と `arrange` は元の曲を保ったまま別の曲を返します。映像合わせには `cue.fit(frames=300, fps="30000/1001")` のような指定もできます。展開後はコード進行に連動せず、音符ごとに編集できます。
 
 | 操作 | 戻り値 |

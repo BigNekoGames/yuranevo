@@ -148,6 +148,12 @@ button.accent:hover {
   gap: 13px 14px;
   margin: 18px 0;
 }
+.composeGrid .sectionField {
+  grid-column: 1 / -1;
+}
+.composeGrid :disabled {
+  opacity: 0.55;
+}
 .composeGrid input[type='checkbox'] {
   width: 22px;
   accent-color: var(--mint);

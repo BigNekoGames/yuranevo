@@ -65,6 +65,7 @@ song.render(&quot;music.wav&quot;)
 g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 </code></pre>
 <p>ビルドに成功したら、同じフォルダーで<a href="#%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%81%A7%E6%9C%80%E5%88%9D%E3%81%AE%E4%B8%80%E6%9B%B2%E3%82%92%E4%BD%9C%E3%82%8B">最初の一曲を作る手順</a>に進みます。</p>
+<p><strong>0.3 開発版の自動作曲</strong>では、主題の変奏、転調、再現部を指定できます。GUI または <code>lac compose</code> で<a href="docs/after-hours.json">56小節のジャズ</a>を試せます。<a href="docs/compose.md">作曲指示の書き方</a> · <a href="docs/verification-v03.md">旧方式との比較</a>。公開版 v0.2.0 の指示を再現するには開発版で <code>"generator":"classic"</code> を指定します。</p>
 <h2>試聴と楽譜</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="YouTube で全28本を聴く" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">YouTube で全28本を聴く</a></strong></p>
@@ -552,6 +553,7 @@ song.render(&quot;music.wav&quot;)
 g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 </code></pre>
 <p>After the build succeeds, <a href="#compose-your-first-track-with-an-agent">compose your first track</a> in the same folder.</p>
+<p><strong>The 0.3 development build</strong> supports motif development, key changes and reprises. Open the <a href="docs/after-hours.json">56-bar jazz brief</a> in the editor or run it through <code>lac compose</code>. See the <a href="docs/agent-guide.md">agent guide</a> and <a href="docs/verification-v03.md">comparison</a>. To reproduce a v0.2 brief in the development build, add <code>"generator":"classic"</code>.</p>
 <h2>Listen and edit</h2>
 <p><a href="https://www.youtube.com/watch?v=QHj8LoihV1E"><img alt="Play all 28 tracks on YouTube" src="media/showcase.jpg" /></a></p>
 <p><strong><a href="https://www.youtube.com/watch?v=QHj8LoihV1E">Play all 28 tracks on YouTube</a></strong></p>
