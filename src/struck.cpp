@@ -72,6 +72,25 @@ class Struck final : public Voice {
           attack(std::min(spec.attack_ms * .001, std::max(.001, .71 * gate / rate))),
           loss(exp_decay(rubbed ? .17 : .009 + .01 * spec.noise, rate)), drop(spec.drop) {
         double sustain = spec.ring * std::clamp(std::pow(420. / freq, .31), .43, 1.8);
+        if (t.score.performance == "acoustic") {
+            std::string_view id(spec.sound.name);
+            if (buzz)
+                sustain *= .47;
+            else if (id == "log_drum" || id == "timpani" || id == "agogo")
+                sustain *= .58;
+            else if (id == "glockenspiel")
+                sustain *= .42;
+            else if (id == "xylophone")
+                sustain *= 1.5;
+            // Only the measured bars, bells and drums use the extra
+            // mallet modes. Preserve unrelated voices sharing this engine.
+            if (buzz || id == "log_drum" || id == "timpani" || id == "agogo" ||
+                id == "glockenspiel" || id == "xylophone" || id == "tubular_bell") {
+                double force = .48 + .73 * velocity;
+                body.add(freq * 6.47, .14 * spec.noise * force, .027, .14, .18);
+                body.add(spec.contact * 1.27, .19 * spec.noise * force, .013, .2, -.16);
+            }
+        }
         auto add = [&](double ratio, double gain, double time) {
             double hz = freq * ratio;
             double pan = .27 * rng.bipolar(), phi = .14 * rng.bipolar();

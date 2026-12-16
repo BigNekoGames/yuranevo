@@ -11,6 +11,7 @@ template <class T, size_t N> void append_family(std::vector<Instrument>& out, co
         out.push_back(s);
     }
 }
+std::unique_ptr<Voice> source_voice(const Trigger& t);
 void append_orchestra(std::vector<Instrument>& out);
 void append_metals(std::vector<Instrument>& out);
 void append_guitars(std::vector<Instrument>& out);

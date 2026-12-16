@@ -49,6 +49,7 @@ class Drum final : public Voice {
   public:
     explicit Drum(const Trigger& t)
         : Voice(t), kind(t.part.sound->kind), shell(rate), click_decay(exp_decay(.0031, rate)) {
+        bool acoustic = t.score.performance == "acoustic";
         double timbre = .88 + .24 * tone;
         switch (kind) {
         case K::Kick:
@@ -61,18 +62,31 @@ class Drum final : public Voice {
             dust(2950, .11, .008, .19);
             break;
         case K::Snare:
-            membrane(187 * timbre, .054, .55, .009);
+            membrane((acoustic ? 228 : 187) * timbre, acoustic ? .068 : .054, .55, .009);
             shell.add(323, .26, .089, .06);
-            dust(4710, 1.59, .073, .14, 980);
+            if (acoustic)
+                dust(3650, 1.16, .074, .11, 650);
+            else
+                dust(4710, 1.59, .073, .14, 980);
             break;
         case K::Hat:
         case K::OpenHat:
         case K::Ride:
             metal(kind == K::Ride, kind == K::OpenHat);
+            if (acoustic && kind != K::Ride) {
+                double ring = kind == K::OpenHat ? .25 : .067;
+                shell.add(2740, .13, ring, .36, -.25);
+                shell.add(3570, .16, ring * .78, .12, .23);
+                noise_decay = exp_decay(ring * .56, rate);
+            }
             break;
         case K::Shaker:
             attack = .012;
-            dust(10100, 1.67, .037, .05, 3560);
+            if (acoustic) {
+                attack = .023;
+                dust(6500, 1.36, .079, .03, 1840);
+            } else
+                dust(10100, 1.67, .037, .05, 3560);
             break;
         case K::Brush:
             attack = .018;
@@ -88,7 +102,7 @@ class Drum final : public Voice {
             break;
         case K::Clap:
             dust(1850, 1.7, .009, 0, 614);
-            second = exp_decay(.078, rate);
+            second = exp_decay(acoustic ? .044 : .078, rate);
             break;
         case K::Tom:
             membrane(117 * timbre, .124, .28, .029);
@@ -136,7 +150,7 @@ class Drum final : public Voice {
             break;
         }
         case K::FrameDrum:
-            membrane(144 * timbre, .087, .24, .021);
+            membrane((acoustic ? 93 : 144) * timbre, acoustic ? .16 : .087, .24, .021);
             shell.add(327, .29, .107, .28);
             dust(2370, .67, .047, .21, 302);
             break;

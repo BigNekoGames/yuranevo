@@ -28,7 +28,7 @@ class Melodic final : public Voice {
         hiss = sustained;
     }
 
-    void piano(bool soft) {
+    void piano(bool soft, bool measured) {
         attack_s = soft ? .007 : .0026;
         double touch = unit(tone + (soft ? -.27 : .07));
         double stiffness = .000049 + .000139 * std::pow(freq / 440., 1.62) + .006 / freq;
@@ -40,8 +40,15 @@ class Melodic final : public Voice {
             double hammer = std::abs(sin_cycles(.067 * h)) / .40865;
             double weight = hammer * std::pow(double(h), -1.64 + .43 * touch);
             weight *= std::exp(-(h - 1) * (.24 - .219 * touch));
+            // Wound bass strings support long-lived upper partials.
+            if (measured) {
+                double bass = unit((330. - freq) / 250.);
+                weight *= 1. + (.55 + .78 * bass) * smooth((h - 1.) / 3.);
+            }
             double tau = sustain / (1. + .205 * std::pow(double(h), 1.79));
             double start = .017 * rng.bipolar();
+            if (measured && h > 1)
+                tau *= 1. + .45 * unit((480. - freq) / 360.);
             harmonic(ratio * .99958, weight * .61, tau * .82, start, -.18);
             harmonic(ratio * 1.00081, weight * .39, tau * 1.36, start + .018, .29);
             if (h < 18)
@@ -339,7 +346,7 @@ class Melodic final : public Voice {
         switch (kind) {
         case K::Piano:
         case K::Felt:
-            piano(kind == K::Felt);
+            piano(kind == K::Felt, t.score.performance == "acoustic" && kind == K::Piano);
             if (t.score.performance == "acoustic") {
                 acoustic_piano = true;
                 board.start(rate, 224, 1245, .018, velocity * (kind == K::Felt ? .16 : .34));
@@ -355,6 +362,16 @@ class Melodic final : public Voice {
         case K::Kalimba:
         case K::Bonang:
             mallet();
+            if (t.score.performance == "acoustic") {
+                if (kind == K::Marimba || kind == K::Vibes) {
+                    // Bright impact modes decay before the pitched bar.
+                    harmonic(3.99, .29 * velocity, .105, .17, -.2);
+                    harmonic(9.92, .23 * velocity, .067, .33, .2);
+                } else if (kind == K::Kalimba) {
+                    harmonic(5.89, .24, .085, .31, -.17);
+                    harmonic(11.8, .13 * velocity, .037, .12, .15);
+                }
+            }
             break;
         case K::Strings:
         case K::Cello:
@@ -440,7 +457,7 @@ class Melodic final : public Voice {
 };
 } // namespace
 
-std::unique_ptr<Voice> instrument_voice(const Trigger& t) {
+std::unique_ptr<Voice> source_voice(const Trigger& t) {
     auto sound = t.part.sound;
     std::string_view family(sound->family);
     if (t.score.performance == "acoustic" && (family == "wind" || family == "bowed"))

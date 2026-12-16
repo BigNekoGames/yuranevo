@@ -187,6 +187,15 @@ class Plucked final : public Voice {
         double decay = p.decay * std::pow(260. / freq, .28) * (t.note.art == Art::Mute ? .37 : 1.);
         double position = p.position * (1. + .03 * rng.bipolar());
         double damping = p.damping + (.5 - tone) * .21;
+        if (acoustic && kind == Kind::Nylon) {
+            // A forceful stroke closer to the bridge excites more high
+            // partials, particularly on the longer wound strings.
+            double force = smooth((velocity - .42) / .49);
+            position *= 1.07 - .48 * force;
+            bright = unit(bright + .23 * force);
+            damping -= .08 * force;
+            p.click *= .81 + 1.14 * force;
+        }
         a.excite(rate, freq, position, bright, decay, damping, rng);
         if (doubled)
             b.excite(rate, freq * (1. + p.double_course), position * 1.15, bright, decay, damping, rng);

@@ -168,8 +168,11 @@ class Orchestra final : public Voice {
                 slope = 1.34;
                 shape = h == 1 ? 1.36 : .52 + 1.44 * body + .42 * edge;
             }
-            if (spec.sound.program == 22)
+            if (spec.sound.program == 22) {
                 shape *= .78 + 1.32 * edge;
+                if (acoustic && std::string_view(spec.sound.name) == "harmonica")
+                    slope = .48;
+            }
             break;
         }
         if (acoustic && spec.source == Bow) {

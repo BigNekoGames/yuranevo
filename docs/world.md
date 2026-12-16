@@ -18,7 +18,7 @@ GUIで [藤の門](wisteria.json) を開きます。龍笛のソロを聴いた�
 
 ## 音の作り方
 
-- `performance` は楽譜と作曲指示の両方で指定できます。`classic` と `live` は従来設定です。`acoustic` では弓弦・管の高次倍音の立ち上がりや息圧、アコースティック撥弦とピアノの胴鳴りを変えます。シンセや打楽器などには効果がありません。楽譜で省略すれば従来の `classic` を使います。
+- `performance` は楽譜と作曲指示の両方で指定できます。`classic` と `live` は従来設定です。`acoustic` では弓弦・管の高次倍音の立ち上がりや息圧、アコースティック撥弦とピアノの胴鳴りを変えます。下記の打楽器でも打撃や余韻を調整します。シンセパッチには影響しません。楽譜で省略すれば従来の `classic` を使います。
 - 下表の14音色は `acoustic` で音域と強弱に応じて倍音のバランスが変わります。例えば `violin` に `"notes": [[0,67,1.9,0.42],[2,67,1.9,0.88]]` を指定すると、弱く弾いたときのゆっくりした立ち上がりと強い発音を聴き比べられます。4番目の値が強さです。短い音では発音が遅れすぎないように立ち上がりを短縮します。
 - `lead_gesture` は主旋律の音ごとの装飾を置き換えます。設定BPMで長さ220ミリ秒以上の音に適用し、短音は装飾を外します。`plain` は全部の装飾を外します。アクセントや音価は残ります。追奏は装飾を引き継ぎ、掛け合いの応答は引き継ぎません。細かく指定する場合は楽譜の各音の6番目を編集します。
 - 新しい8音階では `acoustic` を使い、コード進行を省略すると主音と五度を保つ伴奏になります。`drone: false` で通常の和声に戻せます。明示したコード進行と `drone: true` は併用できません。旋律を単純に移調するだけでなく、音域や息継ぎも楽譜で調整してください。
@@ -44,7 +44,7 @@ These sounds and scales are creative approximations. Choose a comfortable regist
 - Use `lac styles` for `scale_defaults` and `lac catalog` for compatible expression keys, presets and instrument IDs. New scales default to `performance: "acoustic"` and a tonic/fifth backing unless a progression is given. Set `drone: false` for style harmony. Explicit `drone: true` conflicts with a progression.
 - Override automatic tuning with `"temperament":{"system":"equal"}`, another system with an optional root (default C), or a `tuning_cents` array of 12 numbers from −100 to 100 in C–B order. Choose only one tuning field. Named tunings keep A4 at the reference frequency. The table stays fixed through modulation. Check `warnings` for `fixed_tuning`.
 - Set `lead_gesture` to a compatible preset. It replaces the generated ornament on notes of at least 220 ms at the written tempo and clears ornaments on shorter notes. Use `plain` to clear all. Articulations remain. A canon copies the ornament, a response drops it. Check `composition.ornamented_notes` and the `short_notes` warning. Omit the field to keep automatic phrasing.
-- `acoustic` changes upper partials and pressure on wind and bowed instruments, plus body resonance on acoustic plucks and piano. It has no effect on synth patches or drums. Existing score defaults stay unchanged.
+- `acoustic` changes upper partials and pressure on wind and bowed instruments, plus body resonance on acoustic plucks and piano. The percussion listed below also responds to this mode. Synth patches are unaffected. Existing score defaults stay unchanged.
 - For the 14 sounds below, `acoustic` blends harmonic profiles across pitch and velocity. Try `"notes": [[0,67,1.9,0.42],[2,67,1.9,0.88]]` on `violin`. The fourth value controls velocity. Listen for a slower attack on the soft note. Short notes use a shorter attack to stay audible.
 
 | 楽器群 / Family | Instrument IDs |
@@ -52,6 +52,37 @@ These sounds and scales are creative approximations. Choose a comfortable regist
 | 弓弦 / Bowed strings | `violin`, `viola`, `cello`, `contrabass`, `strings` |
 | 金管 / Brass | `horn`, `trumpet`, `muted_trumpet`, `trombone`, `tuba` |
 | 木管 / Woodwinds | `flute`, `oboe`, `clarinet`, `bassoon` |
+
+### さらに58音色の響きと減衰を調整 · 58 additional responses
+
+`performance: "acoustic"` で下表の音色に個別の補正がかかります。例えば `nylon` で同じ低音を強さ0.45、0.86の順に鳴らすと、強く弾いたときに高い倍音が出ます。打楽器は音名の位置を `"x"` にします。比較するときは音色、シード、音量、残響を固定し、`performance` だけを変えてください。
+
+The same mode adjusts resonance and decay for the sounds below. Try a low note twice on `nylon` at velocities 0.45 and 0.86. Listen for the brighter attack on the stronger stroke. Use `"x"` for unpitched drums. To compare with `live`, keep the score, seed, gain and room unchanged and switch only `performance`.
+
+```json
+{
+  "version": 1, "bpm": 96, "beats": 4, "seed": 71, "performance": "acoustic",
+  "parts": [
+    {"id": "string", "instrument": "nylon", "notes": [[0, 45, 1.8, 0.45], [2, 45, 1.8, 0.86]]},
+    {"id": "time", "instrument": "shaker", "notes": [[1, "x", 0.25, 0.38], [3, "x", 0.25, 0.52]]}
+  ]
+}
+```
+
+| 楽器群 / Family | Instrument IDs |
+|---|---|
+| 鍵盤 / Keys | `piano`, `bright_grand`, `saloon_piano`, `harpsichord`, `pipe_organ`, `flute_stop`, `portative` |
+| 弦と撥弦 / Strings | `nylon`, `steel_guitar`, `harp`, `pizzicato`, `upright` |
+| 管とリード / Winds and reeds | `shakuhachi`, `recorder`, `piccolo`, `ocarina`, `tenor_sax`, `harmonica` |
+| 音高のある打楽器など / Pitched percussion and glass | `kalimba`, `balafon`, `glockenspiel`, `marimba`, `vibes`, `xylophone`, `tubular_bell`, `glass_harp`, `log_drum`, `agogo`, `timpani` |
+| 太鼓と皮物 / Drums | `concert_kick`, `high_bongo`, `low_bongo`, `mute_conga`, `open_conga`, `low_conga`, `darbuka`, `frame_drum`, `snare`, `rack_tom`, `floor_tom`, `cajon` |
+| 金物と小物 / Percussion | `cabasa`, `clap`, `crash`, `claves`, `cowbell`, `hat`, `open_hat`, `shaker`, `tambourine`, `triangle_open`, `triangle_mute`, `vibraslap`, `wood_low`, `wood_high`, `agogo_high`, `agogo_low`, `guiro_long` |
+
+1音色は1つの奏法や音域の近似です。尺八の調整はA4付近が中心です。ほかの音域や奏法での再現性は異なります。
+
+Each voice approximates a particular register or articulation. The shakuhachi adjustment is based on A4 alone. Other registers and techniques may sound different.
+
+### 奏法 · Gestures
 
 | Preset | 用途 | Suggested use |
 |---|---|---|

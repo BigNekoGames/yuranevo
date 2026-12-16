@@ -87,6 +87,31 @@ class Percussion final : public Voice {
     double next_contact = 0, click = 0;
     int strikes = 0;
 
+    // The skin or bar sets the initial pitch. Set the ring time before
+    // adding any modes so that all partials share the same damping change.
+    double acoustic_body(std::string_view id) {
+        struct Body {
+            std::string_view name;
+            double hz, seconds;
+        };
+        static constexpr Body measured[] = {
+            {"concert_kick", 81, .154}, {"rack_tom", 112, .124}, {"floor_tom", 91, .153},
+            {"low_bongo", 252, .077}, {"high_bongo", 302, .076}, {"open_conga", 166, .099},
+            {"low_conga", 140, .12}, {"mute_conga", 176, .055}, {"cajon", 84, .052},
+            {"agogo_low", 997, .14}, {"agogo_high", 1960, .08}, {"cowbell", 460, .061},
+            {"wood_low", 1225, .064}, {"wood_high", 1680, .049}, {"claves", 2160, .044},
+            {"tambourine", 2710, .15}, {"triangle_open", 3890, .335},
+            {"triangle_mute", 3560, .049}, {"vibraslap", 926, .18}, {"crash", 2010, .39},
+        };
+        for (auto& body : measured) {
+            if (id == body.name) {
+                ring = body.seconds * (.93 + velocity * .11);
+                return body.hz;
+            }
+        }
+        return spec.body;
+    }
+
     void excite(double f) {
         auto hit = [&](double ratio, double gain, double decay) {
             shell.add(ratio * f, gain, ring * decay, rng.bipolar() * .5, .23 * rng.bipolar());
@@ -173,7 +198,8 @@ class Percussion final : public Voice {
           ring(spec.ring * (.93 + velocity * .11)), impact_loss(exp_decay(spec.noise_s, rate)),
           slide(spec.bend), slide_loss(exp_decay(spec.bend > 1 ? .013 : .034, rate)),
           bend_span(1. + std::max(0., spec.bend)) {
-        excite(spec.body * (.91 + .18 * tone));
+        double center = t.score.performance == "acoustic" ? acoustic_body(spec.sound.name) : spec.body;
+        excite(center * (.91 + .18 * tone));
         shell.reserve_pitch(bend_span + .013);
         dust.tune(spec.noise_hz, .88, rate);
         if (spec.strikes > 1)

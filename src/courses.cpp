@@ -11,18 +11,33 @@ class Courses final : public Voice {
     const bool hammer;
     double strike, loss;
 
-    void pluck() {
+    void pluck(bool acoustic) {
         double pick = .072 + .007 * rng.bipolar();
         for (int h = 1; h <= 36; ++h) {
             double stretched = h * std::sqrt(1. + .000036 * (h * h - 1));
             double at_pick = sin_cycles(.5 * pick * h) / sin_cycles(.5 * pick);
             double weight = at_pick * std::pow(double(h), -1.12) * std::exp(-h * (.068 - .055 * tone));
+            // Shorter strings lose high orders faster. The jack on a
+            // long bass string excites many more audible partials.
+            if (acoustic) {
+                double contact = std::pow(double(h), .42 * unit((385. - freq) / 310.));
+                weight *= contact * std::exp(-(h - 1) * freq / 5200.);
+            }
             double angle = .008 * rng.bipolar();
             double decay = 1.19 / (1. + .017 * h * h);
             body.add(freq * stretched, .68 * weight, decay, angle, -.27);
             body.add(freq * stretched * 1.00176, .34 * weight, decay * 1.17, angle + .028, .38);
             if (h <= 12)
                 body.add(freq * stretched * 1.999, .19 * weight, decay * .76, .39, .12);
+        }
+        if (acoustic) {
+            // Brief bridge noise and soundboard modes survive the jack
+            // attack. Keep the noise short to avoid hiss during sustain.
+            strike *= 2.35;
+            loss = exp_decay(.017, rate);
+            body.add(103, .29, .09, .14);
+            body.add(246, .21, .075, .33);
+            body.add(419, .19, .053, .41);
         }
         body.add(126, .12, .045, .16);
         body.add(311, .09, .024, .3);
@@ -56,7 +71,7 @@ class Courses final : public Voice {
         if (hammer)
             hammer_strings();
         else
-            pluck();
+            pluck(t.score.performance == "acoustic");
         if (moving_pitch())
             body.reserve_pitch(gesture->max_pitch_ratio());
     }
