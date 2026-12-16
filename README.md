@@ -14,10 +14,10 @@ v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは 
 
 ## すぐに使う（推奨）
 
-**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.4.0)** で **v0.4.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
+**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.5.0)** で **v0.5.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
 
-- **Windows x64** — `Yuranevo-v0.4.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
-- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.4.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.4.0-Linux-x64.tar.gz` を実行します。
+- **Windows x64** — `Yuranevo-v0.5.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
+- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.5.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.5.0-Linux-x64.tar.gz` を実行します。
 
 同じリリースの `SHA256SUMS.txt` でダウンロードしたファイルの SHA-256 を照合できます。展開後は `START_HERE.txt` があるフォルダーを開いてください。
 
@@ -92,7 +92,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 ビルドに成功したら、同じフォルダーで[最初の一曲を作る手順](#エージェントで最初の一曲を作る)に進みます。
 
-**v0.5.0 開発版**では、サビを残してAメロの後半だけ直せます。[部分編集ガイド](docs/revision.md)で、旋律を保った和声付け、反復の診断、過去曲のフレーズ検索、テンポと拍子の変更を試せます。GUIの「部分編集」では変更前と変更後を聴き比べてから適用できます。
+**v0.5.0**では、サビを残してAメロの後半だけ直せます。[部分編集ガイド](docs/revision.md)で、旋律を保った和声付け、反復の診断、過去曲のフレーズ検索、テンポと拍子の変更を試せます。GUIの「部分編集」では変更前と変更後を聴き比べてから適用できます。
 
 **v0.4.1**では、個別の温度を4項目とも固定して共通の温度が効かないときに警告します。リズムだけ試すなら、リズムの温度だけを空欄にしてください。同じ楽譜が複数あれば、候補番号で確認できます。
 

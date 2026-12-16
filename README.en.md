@@ -14,10 +14,10 @@ In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 
 
 ## Quick start (recommended)
 
-Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.4.0)** and look under **v0.4.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
+Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.5.0)** and look under **v0.5.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
 
-- **Windows x64** — Download `Yuranevo-v0.4.0-Windows-x64.zip`, right-click it and choose **Extract All**.
-- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.4.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.4.0-Linux-x64.tar.gz` on Linux.
+- **Windows x64** — Download `Yuranevo-v0.5.0-Windows-x64.zip`, right-click it and choose **Extract All**.
+- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.5.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.5.0-Linux-x64.tar.gz` on Linux.
 
 Open the extracted folder containing `START_HERE.txt`. To verify the download, compare the archive’s SHA-256 hash with its entry in `SHA256SUMS.txt` from the same release.
 
@@ -92,7 +92,7 @@ g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
 
 After the build succeeds, [compose your first track](#compose-your-first-track-with-an-agent) in the same folder.
 
-**Yuranevo v0.5.0 development build** lets you rewrite part of a verse while keeping the chorus. See the [revision guide](docs/revision.en.md) to harmonize a melody, diagnose repetition, search earlier scores and change tempo or meter. Choose **Revise** in the editor to preview the original and the new take before applying.
+**Yuranevo v0.5.0** lets you rewrite part of a verse while keeping the chorus. See the [revision guide](docs/revision.en.md) to harmonize a melody, diagnose repetition, search earlier scores and change tempo or meter. Choose **Revise** in the editor to preview the original and the new take before applying.
 
 **Yuranevo v0.4.1** warns when all four individual temperatures override the global setting. To explore rhythm alone, leave only the rhythm temperature blank. If takes share an identical score, the comparison identifies them by number.
 
