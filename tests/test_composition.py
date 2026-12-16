@@ -10,10 +10,10 @@ class Composition(Case):
     def test_inventory_is_directly_playable(self):
         bank = self.cli("sounds")
         items = bank["sounds"]
-        self.assertEqual(bank["count"], 320)
-        self.assertEqual(len({s["id"] for s in items}), 320)
+        self.assertEqual(bank["count"], 352)
+        self.assertEqual(len({s["id"] for s in items}), 352)
         self.assertEqual(
-            Counter(s["kind"] for s in items), {"instrument": 128, "patch": 128, "drum": 64}
+            Counter(s["kind"] for s in items), {"instrument": 160, "patch": 128, "drum": 64}
         )
         self.assertEqual({s["gm_program_0"] for s in items if s["kind"] != "drum"}, set(range(128)))
         self.assertTrue(set(range(35, 82)) <= {s["midi_key"] for s in items if s["kind"] == "drum"})
@@ -42,8 +42,8 @@ class Composition(Case):
         schema = json.loads((ROOT / "schema/brief.v1.schema.json").read_bytes())["properties"]
         self.assertEqual(schema["style"]["enum"], [s["id"] for s in catalog["styles"]])
         self.assertEqual(schema["scale"]["enum"], list(catalog["scales"]))
-        self.assertEqual(len(schema["lead"]["enum"]), 256)
-        self.assertEqual((len(catalog["styles"]), len(catalog["scales"])), (128, 17))
+        self.assertEqual(len(schema["lead"]["enum"]), 288)
+        self.assertEqual((len(catalog["styles"]), len(catalog["scales"])), (128, 25))
         phrases = set()
         for style in catalog["styles"]:
             with self.subTest(style=style["id"]):

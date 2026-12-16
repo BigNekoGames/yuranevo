@@ -25,7 +25,41 @@ const families = {
   get effect() { return tr('効果音'); },
   get scene() { return tr('環境音'); },
 };
+export const gestureLabels = {
+  get enbai() { return tr('塩梅風'); },
+  get suri() { return tr('すり上げ'); },
+  get meend() { return tr('ミーンド風'); },
+  get andolan() { return tr('アーンドーラン風'); },
+  get mordent() { return tr('下モルデント'); },
+  get upper_turn() { return tr('上からのターン'); },
+  get reed_attack() { return tr('リードの発音'); },
+  get plectrum() { return tr('撥の強調'); },
+  get press() { return tr('押し上げ'); },
+  get scoop() { return tr('しゃくり'); },
+  get fall() { return tr('語尾を下げる'); },
+  get shake() { return tr('深いビブラート'); },
+  get straight() { return tr('まっすぐ'); },
+  get swell() { return tr('膨らませる'); },
+  get taper() { return tr('弱めて終わる'); },
+  get breathy() { return tr('息の混じる音'); },
+  get flutter() { return tr('揺れる息'); },
+  get ma() { return tr('マ'); },
+  get sha() { return tr('シャ'); },
+  get nei() { return tr('ネイ'); },
+  get hu() { return tr('フ'); },
+  get so() { return tr('ソ'); },
+  get vowels() { return tr('母音の移り変わり'); },
+};
 const names = {
+  get ritsu() { return tr('律風'); },
+  get kumoi() { return tr('雲井風'); },
+  get bhairav() { return tr('バイラヴ風'); },
+  get todi() { return tr('トーディー風'); },
+  get hamsadhwani() { return tr('ハンサドワニ風'); },
+  get rast() { return tr('ラースト風'); },
+  get bayati() { return tr('バヤーティー風'); },
+  get slendro() { return tr('スレンドロ風'); },
+  get ryukyu() { return tr('琉球音階'); },
   get major() { return tr('長音階'); },
   get minor() { return tr('自然短音階'); },
   get harmonic_minor() { return tr('和声短音階'); },
@@ -177,6 +211,7 @@ export function prepareTuning(score) {
     ['just', tr('純正律（固定）')],
     ['pythagorean', tr('ピタゴラス音律')],
     ['quarter_comma', tr('1/4コンマ中全音律')],
+    ...['rast', 'bayati', 'slendro'].map(id => [id, names[id]]),
   ];
   if (score.tuning_cents) choices.push(['custom', tr('個別指定を維持')]);
   options($('temperament'), choices, score.temperament?.system ?? (score.tuning_cents ? 'custom' : 'equal'));
@@ -257,7 +292,8 @@ export function composer(bank, apply) {
   const method = options(el('select'), [['', choice],
     ...(bank.composer.methods || []).map(id => [id, methodNames[id] || id])], brief.method || '');
   method.id = 'composeMethod';
-  const performance = options(el('select'), [['', choice], ['classic', tr('従来音源')], ['live', tr('共鳴音源')]],
+  const performance = options(el('select'), [['', choice], ['classic', tr('従来音源')], ['live', tr('共鳴音源')],
+    ['acoustic', tr('生楽器の響き')]],
     brief.performance || '');
   performance.id = 'composePerformance';
   const search = el('input');
@@ -290,6 +326,12 @@ export function composer(bank, apply) {
     brief.lead || ''
   );
   lead.id = 'composeLead';
+  scale.id = 'composeScale';
+  const gesture = el('select');
+  gesture.id = 'composeGesture';
+  const drone = options(el('select'), [['', tr('音階に合わせる')], ['on', tr('主音と五度を保つ')],
+    ['off', tr('通常の和声')]], brief.drone == null ? '' : brief.drone ? 'on' : 'off');
+  drone.id = 'composeDrone';
   const bars = number('composeBars', brief.bars, 2, 64),
     seed = number('composeSeed', brief.seed, 0, 4294967295);
   const tempo = number('composeTempo', brief.bpm || 110, 30, 300, 'any');
@@ -386,10 +428,20 @@ export function composer(bank, apply) {
   error.setAttribute('role', 'alert');
   const updateStyle = (change) => {
     const item = styles.find((s) => s.id === style.value);
+    const sound = lead.value || item.lead;
+    const instrument = bank.instruments.find(s => s.id === (bank.synth.info[sound] ? 'synth' : sound));
+    const valid = Object.entries(bank.expression.presets)
+      .filter(([, curves]) => Object.keys(curves).every(k => instrument?.expression.includes(k)));
+    const last = gesture.options.length ? gesture.value : brief.lead_gesture;
+    options(gesture, [['', choice], ['plain', tr('装飾なし')],
+      ...valid.map(([id]) => [id, gestureLabels[id] + ' · ' + id])],
+      last === 'plain' || valid.some(([id]) => id === last) ? last : '');
+    const defaults = bank.composer.scale_defaults?.[scale.value || item.scale];
     if (item.method) {
       method.options[0].textContent = choice + ' · ' + methodNames[item.method];
       performance.options[0].textContent = choice + ' · ' +
-        (item.performance === 'live' && generator.value === 'develop' ? tr('共鳴音源') : tr('従来音源'));
+        (defaults ? tr('生楽器の響き') :
+          item.performance === 'live' && generator.value === 'develop' ? tr('共鳴音源') : tr('従来音源'));
     }
     if (change) {
       tempo.value = item.bpm;
@@ -420,6 +472,8 @@ export function composer(bank, apply) {
     field(tr('主音'), root),
     field(tr('音階'), scale),
     field(tr('メロディーの音色'), lead),
+    field(tr('旋律の奏法'), gesture),
+    field(tr('伴奏の和声'), drone),
     field(tr('小節'), bars),
     field('BPM', tempo),
     field(tr('構成　1文字で2小節'), form),
@@ -559,6 +613,10 @@ export function composer(bank, apply) {
     if (title.value || brief.title === '') data.title = title.value;
     if (scale.value) data.scale = scale.value;
     if (lead.value) data.lead = lead.value;
+    if (gesture.value) data.lead_gesture = gesture.value;
+    if (drone.value) data.drone = drone.value === 'on';
+    if (brief.temperament) data.temperament = structuredClone(brief.temperament);
+    if (brief.tuning_cents) data.tuning_cents = [...brief.tuning_cents];
     if (progression.value.trim()) data.progression = words(progression.value);
     if (motif.value.trim()) data.motif = words(motif.value).map(Number);
     return data;

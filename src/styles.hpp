@@ -9,6 +9,8 @@ namespace lac::writer {
 struct Palette {
     std::vector<int> steps;
     bool minor;
+    bool drone = false;
+    const char* tuning = "";
 };
 // clang-format off
 inline const std::map<std::string,Palette> palettes={
@@ -29,6 +31,14 @@ inline const std::map<std::string,Palette> palettes={
     {"dusk",            {{0,2,3,7,8},true}},
     {"ryukyu",          {{0,4,5,7,11},false}},
     {"oasis",           {{0,1,4,5,7,8,10},false}},
+    {"ritsu",           {{0,2,5,7,9},false,true}},
+    {"kumoi",           {{0,2,3,7,9},true,true}},
+    {"bhairav",         {{0,1,4,5,7,8,11},false,true}},
+    {"todi",            {{0,1,3,6,7,8,11},true,true}},
+    {"hamsadhwani",     {{0,2,4,7,11},false,true}},
+    {"rast",            {{0,2,4,5,7,9,11},false,true,"rast"}},
+    {"bayati",          {{0,2,3,5,7,8,10},true,true,"bayati"}},
+    {"slendro",         {{0,2,5,7,10},false,true,"slendro"}},
 };
 
 struct Style {

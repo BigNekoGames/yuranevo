@@ -158,6 +158,7 @@ export async function audition(score, part, n, drum, note = null) {
     seed: score.seed ?? 1,
     tail: 0.95,
     parts: [timbre],
+    performance: score.performance,
     tuning_cents: score.tuning_cents,
     temperament: score.temperament,
     a4: score.a4,

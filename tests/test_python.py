@@ -44,7 +44,7 @@ class PythonClient(Case):
     def test_catalog_and_drum_kits(self):
         engine = Engine(EXE)
         sounds = engine.sounds()
-        self.assertEqual(len(sounds), 320)
+        self.assertEqual(len(sounds), 352)
         for sound in sounds:
             self.assertEqual(engine.sound(sound["id"]), sound["part"])
         self.assertIn("violin", {s["id"] for s in engine.sounds("violin")})

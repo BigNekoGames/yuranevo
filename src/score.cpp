@@ -271,18 +271,20 @@ int peak_voices(const Score& s) {
 }
 } // namespace
 
+std::string performance_mode(const std::string& name) {
+    if (name != "classic" && name != "live" && name != "acoustic")
+        throw Error("performance", "/performance", "Use classic, live or acoustic");
+    return name;
+}
+
 Score compile(const Json& input) {
     Score s;
     Fields f(input, "",
              {"version", "title", "bpm", "beats", "seed", "sample_rate", "tail", "loop", "swing",
               "humanize_ms", "chords", "parts", "a4", "tuning_cents", "temperament", "tempo", "meter", "performance"});
     number(f.get("version"), "/version", 1, 1, true);
-    if (f.has("performance")) {
-        auto mode = f.str("performance");
-        if (mode != "classic" && mode != "live")
-            throw Error("performance", "/performance", "Use classic or live");
-        s.live = mode == "live";
-    }
+    if (f.has("performance"))
+        s.performance = performance_mode(f.str("performance"));
     s.title = f.has("title") ? f.str("title") : "";
     if (s.title.size() > 256)
         throw Error("size", "/title", "Title exceeds 256 UTF-8 bytes");
@@ -413,8 +415,8 @@ Json Score::expanded() const {
                {"sample_rate", rate},
                {"seed", double(seed)},
                {"parts", std::move(tracks)}};
-    if (live)
-        result["performance"] = "live";
+    if (performance != "classic")
+        result["performance"] = performance;
     clock.write(result);
     return result;
 }

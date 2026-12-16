@@ -7,7 +7,19 @@ Tuning temperament(const std::string& system, const std::string& root) {
     Tuning offsets{};
     if (system == "equal")
         return offsets;
-    if (system == "just") {
+    // Fixed, intentionally approximate maps. Unused degrees keep their
+    // 12-TET spacing before the common A4 reference is subtracted.
+    if (system == "rast") {
+        offsets[(tonic + 4) % 12] = offsets[(tonic + 11) % 12] = -50.;
+    } else if (system == "bayati") {
+        offsets[(tonic + 2) % 12] = -50.;
+    } else if (system == "slendro") {
+        // Five equal steps at 0, 240, 480, 720 and 960 cents.
+        offsets[(tonic + 2) % 12] = 40.;
+        offsets[(tonic + 5) % 12] = -20.;
+        offsets[(tonic + 7) % 12] = 20.;
+        offsets[(tonic + 10) % 12] = -40.;
+    } else if (system == "just") {
         // One fixed 5-limit map. The chosen ratios do not follow chord changes.
         constexpr double ratio[] = {1.,        16. / 15., 9. / 8., 6. / 5., 5. / 4., 4. / 3.,
                                     45. / 32., 3. / 2.,   8. / 5., 5. / 3., 9. / 5., 15. / 8.};
@@ -35,7 +47,7 @@ Arr tuning_json(const Tuning& table) {
     return offsets;
 }
 Obj tuning_catalog() {
-    return {{"systems", Arr{"equal", "just", "pythagorean", "quarter_comma"}},
+    return {{"systems", Arr{"equal", "just", "pythagorean", "quarter_comma", "rast", "bayati", "slendro"}},
             {"anchor", "A4"},
             {"default_root", "C"},
             {"order", "C..B"},

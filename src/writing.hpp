@@ -37,7 +37,8 @@ struct Brief {
     bool modern() const { return !classic && !previous; }
     std::map<std::string, std::vector<int>> grid;
     std::string method = "sectional";
-    bool live = false;
+    std::string performance = "classic";
+    bool drone = false;
     std::string ending = "resolve";
     int band = 0;
     uint32_t melody_seed, harmony_seed, rhythm_seed, arrangement_seed;

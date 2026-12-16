@@ -1,5 +1,6 @@
 #include "resonance.hpp"
 #include "library.hpp"
+#include "acoustic.hpp"
 
 namespace lac {
 std::unique_ptr<Voice> plucked_voice(const Trigger&);
@@ -10,6 +11,8 @@ class Melodic final : public Voice {
     K kind;
     Modes body;
     Air air;
+    AcousticBody board;
+    bool acoustic_piano = false;
     double attack_s = .003, dust = 0, dust_decay = 0, hiss = 0;
     double vibrato = 0, speed = 5, scoop = 0, tremolo = 0, tremolo_speed = 0;
     double phase, gain_motion = 1;
@@ -337,6 +340,14 @@ class Melodic final : public Voice {
         case K::Piano:
         case K::Felt:
             piano(kind == K::Felt);
+            if (t.score.performance == "acoustic") {
+                acoustic_piano = true;
+                board.start(rate, 224, 1245, .018, velocity * (kind == K::Felt ? .16 : .34));
+                for (int h = 1; h <= 6; ++h) {
+                    double ratio = h * (1. + .00019 * h);
+                    harmonic(ratio, .14 / h, 2.27 / h, rng.bipolar(), rng.bipolar() * .4);
+                }
+            }
             break;
         case K::Vibes:
         case K::Marimba:
@@ -406,6 +417,8 @@ class Melodic final : public Voice {
                 x.l += a;
                 x.r += a;
             }
+            if (acoustic_piano)
+                x = board.tick(x, rng.bipolar());
             double g = smooth(t / attack_s);
             if (age >= gate) {
                 double u = double(life - 1 - age) / (life - gate);
@@ -429,6 +442,9 @@ class Melodic final : public Voice {
 
 std::unique_ptr<Voice> instrument_voice(const Trigger& t) {
     auto sound = t.part.sound;
+    std::string_view family(sound->family);
+    if (t.score.performance == "acoustic" && (family == "wind" || family == "bowed"))
+        return orchestra_voice(t);
     switch (sound->kind) {
     case K::Orchestra:
         return orchestra_voice(t);

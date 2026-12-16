@@ -22,8 +22,73 @@
     "method": {
       "enum": ["sectional", "sequence", "call_response", "ostinato", "variations", "canon", "additive", "through"]
     },
+    "drone": {
+      "type": "boolean"
+    },
+    "lead_gesture": {
+      "enum": [
+        "plain",
+        "andolan",
+        "breathy",
+        "enbai",
+        "fall",
+        "flutter",
+        "hu",
+        "ma",
+        "meend",
+        "mordent",
+        "nei",
+        "plectrum",
+        "press",
+        "reed_attack",
+        "scoop",
+        "sha",
+        "shake",
+        "so",
+        "straight",
+        "suri",
+        "swell",
+        "taper",
+        "upper_turn",
+        "vowels"
+      ]
+    },
+    "temperament": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "enum": [
+            "equal",
+            "just",
+            "pythagorean",
+            "quarter_comma",
+            "rast",
+            "bayati",
+            "slendro"
+          ]
+        },
+        "root": {
+          "type": "string",
+          "pattern": "^[A-G][#b]?$"
+        }
+      },
+      "required": [
+        "system"
+      ]
+    },
+    "tuning_cents": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -100,
+        "maximum": 100
+      },
+      "minItems": 12,
+      "maxItems": 12
+    },
     "performance": {
-      "enum": ["classic", "live"]
+      "enum": ["classic", "live", "acoustic"]
     },
     "generator": {
       "enum": [
@@ -222,10 +287,14 @@
     },
     "scale": {
       "enum": [
+        "bayati",
+        "bhairav",
         "blues",
         "dorian",
         "dusk",
+        "hamsadhwani",
         "harmonic_minor",
+        "kumoi",
         "lantern",
         "lydian",
         "major",
@@ -237,7 +306,11 @@
         "octatonic",
         "pentatonic",
         "phrygian",
+        "rast",
+        "ritsu",
         "ryukyu",
+        "slendro",
+        "todi",
         "whole_tone"
       ]
     },
@@ -332,6 +405,22 @@
         "harmonica",
         "bandoneon",
         "harmonium",
+        "hichiriki",
+        "ryuteki",
+        "dizi",
+        "suona",
+        "khaen",
+        "quena",
+        "shehnai",
+        "zurna",
+        "shawm",
+        "crumhorn",
+        "morin_khuur",
+        "kokyu",
+        "kamancheh",
+        "sarangi",
+        "nyckelharpa",
+        "rebec",
         "glockenspiel",
         "music_box",
         "xylophone",
@@ -348,6 +437,10 @@
         "glass_harp",
         "handpan",
         "log_drum",
+        "yangqin",
+        "khim",
+        "cimbalom",
+        "kulintang",
         "steel_guitar",
         "jazz_guitar",
         "clean_guitar",
@@ -371,6 +464,18 @@
         "charango",
         "balalaika",
         "qanun",
+        "biwa",
+        "sanshin",
+        "guqin",
+        "ruan",
+        "sarod",
+        "tanpura",
+        "theorbo",
+        "vihuela",
+        "baglama",
+        "ngoni",
+        "valiha",
+        "kantele",
         "bright_grand",
         "electric_grand",
         "saloon_piano",
@@ -659,6 +764,8 @@
     "version"
   ],
   "allOf": [
+    {"not": {"required": ["temperament", "tuning_cents"]}},
+    {"not": {"required": ["drone", "progression"], "properties": {"drone": {"const": true}}}},
     {
       "not": {
         "required": [

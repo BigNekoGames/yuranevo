@@ -37,7 +37,8 @@ Brief::Brief(const Json& input)
                          "lead",      "form",      "motif",      "progression", "loop",
                          "generator", "variation", "complexity", "structure",   "arrangement",
                          "seeds", "ensemble", "ending", "temperature", "temperatures",
-                         "method", "grid", "performance"}),
+                         "method", "grid", "performance", "lead_gesture",
+                         "drone", "temperament", "tuning_cents"}),
       style(select_style(choice(fields, "style", "chamber"))),
       lead(find_sound(choice(fields, "lead", style.lead), "/lead")),
       root(pitch_class(choice(fields, "key", "D"), "/key")),
@@ -73,6 +74,23 @@ Brief::Brief(const Json& input)
             chord(0, name, path);
             progression.push_back(name);
         }
+    }
+    drone = palette.drone && progression.empty();
+    if (fields.has("drone")) {
+        auto value = fields.get("drone").as<bool>();
+        if (!value)
+            throw Error("type", "/drone", "Expected a boolean");
+        drone = *value;
+        if (drone)
+            fields.forbid("progression", "Choose a tonic drone or a chord progression");
+    }
+    if (fields.has("lead_gesture")) {
+        const auto name = fields.str("lead_gesture");
+        const auto& bank = instruments();
+        auto id = lead.patch ? "synth" : lead.id;
+        for (const auto& inst : bank)
+            if (inst.name == id)
+                read_expression(name, "/lead_gesture", inst);
     }
     plan(*this);
 }
@@ -257,7 +275,12 @@ Arr percussion(const Brief& b, int lane) {
 Json write(const Brief& b, Obj& info) {
     Arr symbols, parts;
     Changes changes;
-    if (b.classic) {
+    if (b.drone) {
+        for (const auto& s : b.sections)
+            for (int i = 0; i < s.bars; ++i)
+                symbols.emplace_back(Arr{(s.first + i) * b.style.bar, spell(s.root) + "5"});
+        info["drone"] = true;
+    } else if (b.classic) {
         for (int i = 0; i < b.bars; ++i)
             symbols.emplace_back(Arr{i * b.style.bar, b.classic_chord(i)});
     } else {
@@ -270,6 +293,21 @@ Json write(const Brief& b, Obj& info) {
     double trim = b.lead.family == "wind" || b.lead.family == "bowed" ? -3.4 : -1.5;
     auto lead = track(b.lead, "theme", trim, .07, .24);
     lead["notes"] = b.classic ? melody(b, changes) : develop(b, changes);
+    if (b.fields.has("lead_gesture")) {
+        // Override only this line, before a canon copies it. Fast notes
+        // retain their articulation but have no time for a full ornament.
+        auto name = b.fields.str("lead_gesture");
+        for (auto& note : std::get<Arr>(lead.at("notes").value)) {
+            auto& row = std::get<Arr>(note.value);
+            if (row.size() > 5)
+                row.resize(5);
+            if (name == "plain" || *row[2].as<double>() * 60. / b.bpm < .22)
+                continue;
+            if (row.size() == 4)
+                row.emplace_back("normal");
+            row.emplace_back(name);
+        }
+    }
     lead["delay"] = .115;
     std::string_view style = b.style.id;
     bool electric = b.modern() && (style == "rock" || style == "metal" || style == "punk");
@@ -287,7 +325,7 @@ Json write(const Brief& b, Obj& info) {
         lead["inserts"] = Arr{Obj{{"type", "autopan"}, {"rate_hz", .18}, {"depth", .48}}};
     parts.emplace_back(std::move(lead));
     auto comp = track(find_sound(b.style.harmony, "/style"), "chords", -7.6, -.29, .23);
-    comp["pattern"] = b.style.pattern;
+    comp["pattern"] = b.drone ? "hold" : b.style.pattern;
     comp["octave"] = 3;
     comp["humanize_ms"] = 5;
     if (b.bars >= 4)
@@ -315,7 +353,7 @@ Json write(const Brief& b, Obj& info) {
         comp["end"] = b.beats() - b.style.bar + .81;
     parts.emplace_back(std::move(comp));
     auto bass = track(find_sound(b.style.bass, "/style"), "bass", -4.3, -.04, .09);
-    bass["pattern"] = b.style.line;
+    bass["pattern"] = b.drone ? "root" : b.style.line;
     bass["octave"] = 2;
     if (cut)
         bass["end"] = b.beats() - b.style.bar + .81;
@@ -352,6 +390,11 @@ Json write(const Brief& b, Obj& info) {
         orchestrate(b, changes, parts, info);
     if (b.method == "canon" || b.method == "call_response")
         write_dialogue(b, changes, parts, info);
+    if (b.fields.has("lead_gesture")) {
+        const auto& line = *parts.front().as<Obj>()->at("notes").as<Arr>();
+        info["ornamented_notes"] = int(std::count_if(line.begin(), line.end(),
+            [](const Json& row) { return row.as<Arr>()->size() == 6; }));
+    }
     if (b.modern() && std::string_view(b.style.technique) == "octave") {
         auto doubling = track(b.lead, "octave", -9., -.19, .15);
         Arr notes;
@@ -394,7 +437,7 @@ Json compose(const Json& brief, Obj& info) {
             {"progression_repeats", !b.progression.empty() && int(b.progression.size()) < b.bars}};
     report["arrangement"] = b.arrangement;
     report["method"] = b.modern() ? b.method : "legacy";
-    report["performance"] = b.live ? "live" : "classic";
+    report["performance"] = b.performance;
     report["seed"] = double(b.seed);
     if (b.modern()) {
         report["seeds"] = Obj{{"melody", double(b.melody_seed)}, {"harmony", double(b.harmony_seed)},
@@ -408,14 +451,32 @@ Json compose(const Json& brief, Obj& info) {
         report["band"] = b.band;
     }
     auto score = writer::write(b, report);
-    if (b.live)
-        std::get<Obj>(score.value)["performance"] = "live";
+    auto& data = std::get<Obj>(score.value);
+    if (b.performance != "classic")
+        data["performance"] = b.performance;
+    // The score compiler validates explicit tuning with the same paths
+    // and limits as a hand-edited score.
+    if (b.fields.has("temperament")) {
+        b.fields.forbid("tuning_cents", "Choose temperament or tuning_cents");
+        data["temperament"] = b.fields.get("temperament");
+    } else if (b.fields.has("tuning_cents"))
+        data["tuning_cents"] = b.fields.get("tuning_cents");
+    else if (*b.palette.tuning)
+        data["temperament"] = Obj{{"system", b.palette.tuning}, {"root", writer::spell(b.root)}};
     // Keep the bar grid for editing in scores outside the default 4/4.
     if (b.modern() && b.style.bar != 4) {
         int unit = b.style.bar == 3.5 || std::string_view(b.style.pattern) == "jig_step" ? 8 : 4;
         std::get<Obj>(score.value)["meter"] = Arr{Json(Arr{0, int(b.style.bar * unit / 4), unit})};
     }
     Arr warnings;
+    if (*b.palette.tuning && !b.fields.has("temperament") && !b.fields.has("tuning_cents") &&
+        std::any_of(b.sections.begin(), b.sections.end(), [&](auto& s) { return s.root != b.root; }))
+        warnings.emplace_back(Obj{{"code", "fixed_tuning"}, {"path", "/structure"},
+                                  {"message", "The scale tuning stays rooted at the original key."}});
+    if (b.fields.has("lead_gesture") && b.fields.str("lead_gesture") != "plain" &&
+        *report.at("ornamented_notes").as<double>() == 0)
+        warnings.emplace_back(Obj{{"code", "short_notes"}, {"path", "/lead_gesture"},
+                                  {"message", "No lead note lasts 220 ms. Try a slower tempo."}});
     if (b.fields.has("temperature") && b.fields.has("temperatures") &&
         b.fields.get("temperatures").as<Obj>()->size() == 4) {
         warnings.emplace_back(Obj{
@@ -447,16 +508,20 @@ Obj composer_catalog() {
                                 {"lead", s.lead},
                                 {"harmony", s.harmony},
                                 {"bass", s.bass}});
-    Obj scales;
+    Obj scales, defaults;
     for (auto& [id, palette] : writer::palettes) {
         Arr semitones;
         for (int n : palette.steps)
             semitones.emplace_back(n);
         scales[id] = std::move(semitones);
+        if (palette.drone)
+            defaults[id] = Obj{{"drone", true}, {"performance", "acoustic"},
+                               {"tuning", *palette.tuning ? palette.tuning : "equal"}};
     }
     return {{"styles", std::move(styles)},
             {"methods", std::move(methods)},
-            {"performances", Arr{"classic","live"}},
+            {"performances", Arr{"classic","live","acoustic"}},
+            {"scale_defaults", std::move(defaults)},
             {"scales", std::move(scales)},
             {"sections", writer::roles()},
             {"arrangements", writer::arrangements()},

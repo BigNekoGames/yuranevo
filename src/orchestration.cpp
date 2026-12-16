@@ -438,7 +438,13 @@ void orchestrate(const Brief& b, const Changes& changes, Arr& parts, Obj& info) 
     Timeline comp, bass, sustain;
     Arr plan;
     for (int i = 0; i < b.bars; ++i) {
-        const auto& bar = bars[i];
+        auto& bar = bars[i];
+        if (b.drone) {
+            if (bar.chords != "rest")
+                bar.chords = "hold";
+            if (bar.bass != "rest")
+                bar.bass = "root";
+        }
         double t = i * b.style.bar;
         comp.add(t, bar.chords, .76 + .30 * bar.energy);
         bass.add(t, bar.bass, .7 + .36 * bar.energy);

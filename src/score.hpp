@@ -8,7 +8,7 @@
 #include <string_view>
 
 namespace lac {
-constexpr const char* version = "0.6.0";
+constexpr const char* version = "0.7.0";
 constexpr double pi = 3.14159265358979323846;
 
 enum class Kind {
@@ -121,7 +121,8 @@ struct Score {
     int rate = 48000;
     double bpm = 120, beats = 0, tail = 0;
     uint32_t seed = 1;
-    bool loop = false, live = false;
+    bool loop = false;
+    std::string performance = "classic";
     double a4 = 440;
     Tuning tuning{};
     int voices = 0;
@@ -157,5 +158,6 @@ inline int tail_frames(const Score& s, const Part& p, const Note& n) {
     double release = p.patch ? p.patch->amp.release : p.sound->release;
     return std::max(int(.004 * s.rate), int(release * (n.art == Art::Mute ? .34 : 1.) * s.rate));
 }
+std::string performance_mode(const std::string& name);
 Score compile(const Json& input);
 } // namespace lac

@@ -13,25 +13,8 @@ import {
   canvasContext,
   audition,
 } from './api.js';
-import { heading } from './library.js';
+import { heading, gestureLabels as labels } from './library.js';
 
-const labels = {
-  get press() { return tr('押し上げ'); },
-  get scoop() { return tr('しゃくり'); },
-  get fall() { return tr('語尾を下げる'); },
-  get shake() { return tr('深いビブラート'); },
-  get straight() { return tr('まっすぐ'); },
-  get swell() { return tr('膨らませる'); },
-  get taper() { return tr('弱めて終わる'); },
-  get breathy() { return tr('息の混じる音'); },
-  get flutter() { return tr('揺れる息'); },
-  get ma() { return tr('マ'); },
-  get sha() { return tr('シャ'); },
-  get nei() { return tr('ネイ'); },
-  get hu() { return tr('フ'); },
-  get so() { return tr('ソ'); },
-  get vowels() { return tr('母音の移り変わり'); },
-};
 const names = { get bend() { return tr('音程'); },
   get pressure() { return tr('強弱'); },
   get vibrato() { return tr('ビブラート'); },

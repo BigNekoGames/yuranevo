@@ -1,4 +1,4 @@
-# 音色一覧 · 320音色
+# 音色一覧 · 352音色
 
 名前から探すには `lac sounds 笛` または `lac sounds wind` を使います。1つ聴くなら `lac audition ney -o sample.wav`。楽器名は合成で目指した響きの目安です。
 
@@ -12,7 +12,7 @@
 
 音符ごとの対応項目は `lac catalog` の `instruments[].expression` にあります。シンセは共通で `synth` の項目を使います。[演奏表現](expression.md) · [パッチ編集](synth.md)
 
-## 固定の有音程楽器 · 128
+## 固定の有音程楽器 · 160
 
 ### 鍵盤 · keys · 20
 
@@ -39,7 +39,7 @@
 | 人声リード管 | `vox_humana` | 20 |
 | うなりの弦楽器管 | `celeste_stop` | 19 |
 
-### 打鍵・打弦 · mallet · 22
+### 打鍵・打弦 · mallet · 26
 
 | 音色 | ID | MIDI |
 |---|---|---:|
@@ -65,8 +65,12 @@
 | グラスハープ | `glass_harp` | 98 |
 | ハンドパン | `handpan` | 114 |
 | スリットドラム | `log_drum` | 115 |
+| 揚琴 | `yangqin` | 15 |
+| キム | `khim` | 15 |
+| ツィンバロン | `cimbalom` | 15 |
+| クリンタン | `kulintang` | 14 |
 
-### 撥弦 · plucked · 29
+### 撥弦 · plucked · 41
 
 | 音色 | ID | MIDI |
 |---|---|---:|
@@ -99,8 +103,20 @@
 | チャランゴ | `charango` | 24 |
 | バラライカ | `balalaika` | 105 |
 | カーヌーン | `qanun` | 15 |
+| 琵琶（日本） | `biwa` | 105 |
+| 三線 | `sanshin` | 106 |
+| 古琴 | `guqin` | 107 |
+| 阮 | `ruan` | 24 |
+| サロード | `sarod` | 104 |
+| タンプーラ | `tanpura` | 104 |
+| テオルボ | `theorbo` | 24 |
+| ビウエラ | `vihuela` | 24 |
+| バーラマ | `baglama` | 25 |
+| ンゴニ | `ngoni` | 105 |
+| ヴァリハ | `valiha` | 46 |
+| カンテレ | `kantele` | 46 |
 
-### 弓弦 · bowed · 11
+### 弓弦 · bowed · 17
 
 | 音色 | ID | MIDI |
 |---|---|---:|
@@ -115,8 +131,14 @@
 | 弱音器付き弦 | `muted_strings` | 49 |
 | 室内弦楽 | `chamber_strings` | 48 |
 | ハーディングフェーレ | `hardanger` | 40 |
+| 馬頭琴 | `morin_khuur` | 42 |
+| 胡弓 | `kokyu` | 110 |
+| カマンチェ | `kamancheh` | 110 |
+| サーランギー | `sarangi` | 110 |
+| ニッケルハルパ | `nyckelharpa` | 40 |
+| レベック | `rebec` | 40 |
 
-### 管・リード · wind · 34
+### 管・リード · wind · 44
 
 | 音色 | ID | MIDI |
 |---|---|---:|
@@ -154,6 +176,16 @@
 | ハーモニカ | `harmonica` | 22 |
 | バンドネオン | `bandoneon` | 23 |
 | ハルモニウム | `harmonium` | 20 |
+| 篳篥 | `hichiriki` | 68 |
+| 龍笛 | `ryuteki` | 73 |
+| 笛子 | `dizi` | 73 |
+| 嗩吶 | `suona` | 68 |
+| ケーン | `khaen` | 20 |
+| ケーナ | `quena` | 77 |
+| シャハナーイー | `shehnai` | 69 |
+| ズルナ | `zurna` | 68 |
+| ショーム | `shawm` | 69 |
+| クルムホルン | `crumhorn` | 70 |
 
 ### 電子音 · synth · 4
 

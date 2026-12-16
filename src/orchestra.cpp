@@ -1,6 +1,7 @@
 #include "library.hpp"
 #include "resonance.hpp"
 #include "waveguide.hpp"
+#include "acoustic.hpp"
 
 namespace lac {
 namespace {
@@ -48,16 +49,58 @@ const Section sections[]={
     {{"accordion",O,"wind",21,-1,.29,.57,"アコーディオン"}, Free,57,829,2540,4180,1.06,.079,2,3.3,3},
     {{"harmonica",O,"wind",22,-1,.22,.67,"ハーモニカ"}, Free,48,1020,2880,5390,.63,.18,18,5.9,1},
     {{"bandoneon",O,"wind",23,-1,.32,.61,"バンドネオン"}, Free,37,469,2140,3510,1.21,.136,6,4.75,2},
-    {{"harmonium",O,"wind",20,-1,.54,.55,"ハルモニウム"}, Free,168,351,1340,2550,.94,.052,3,2.7,3}
+    {{"harmonium",O,"wind",20,-1,.54,.55,"ハルモニウム"}, Free,168,351,1340,2550,.94,.052,3,2.7,3},
+    {{"hichiriki",O,"wind",68,-1,.32,.54,"篳篥"}, Double,78,982,2360,3920,1.28,.069,7,4.84,1},
+    {{"ryuteki",O,"wind",73,-1,.28,.76,"龍笛"}, Flue,48,1230,2870,5320,1.47,.185,9,5.49,1},
+    {{"dizi",O,"wind",73,-1,.21,.72,"笛子"}, Flue,29,942,3190,5920,1.32,.117,15,5.96,1},
+    {{"suona",O,"wind",68,-1,.18,.47,"嗩吶"}, Double,24,1515,3150,6320,1.42,.11,31,6.22,1},
+    {{"khaen",O,"wind",20,-1,.46,.62,"ケーン"}, Free,114,647,1942,3340,.74,.107,2,3.91,2},
+    {{"quena",O,"wind",77,-1,.35,.78,"ケーナ"}, Flue,75,781,2560,3770,.99,.29,21,5.65,1},
+    {{"shehnai",O,"wind",69,-1,.33,.55,"シャハナーイー"}, Double,91,847,2070,3580,.95,.143,25,5.1,1},
+    {{"zurna",O,"wind",68,-1,.25,.47,"ズルナ"}, Double,41,1124,2460,5640,.84,.053,12,5.01,1},
+    {{"shawm",O,"wind",69,-1,.24,.56,"ショーム"}, Double,48,812,2163,4870,1.14,.082,4,5.24,1},
+    {{"crumhorn",O,"wind",70,-1,.19,.62,"クルムホルン"}, Double,33,546,1470,3720,.19,.069,2,3.9,1},
+    {{"morin_khuur",O,"bowed",42,-1,.56,.61,"馬頭琴"}, Bow,131,287,1568,3160,1.16,.162,19,4.24,1},
+    {{"kokyu",O,"bowed",110,-1,.29,.56,"胡弓"}, Bow,81,718,2402,3860,.58,.14,22,5.8,1},
+    {{"kamancheh",O,"bowed",110,-1,.38,.57,"カマンチェ"}, Bow,64,594,1953,4810,1.36,.114,24,5.97,1},
+    {{"sarangi",O,"bowed",110,-1,.87,.53,"サーランギー"}, Bow,109,451,1782,4010,1.06,.093,26,4.13,1},
+    {{"nyckelharpa",O,"bowed",40,-1,.73,.58,"ニッケルハルパ"}, Bow,49,475,2942,5930,.92,.123,4,5.41,1},
+    {{"rebec",O,"bowed",40,-1,.27,.61,"レベック"}, Bow,35,811,2190,5040,.71,.16,7,5.32,1}
 };
 // clang-format on
+
+// Map the original compact voices into the same pressure-driven model
+// when requested. Their public names and MIDI programs stay unchanged.
+Section voice_profile(const Instrument& s) {
+    switch (s.kind) {
+    case Kind::Strings: return {s, Bow, 158, 433, 2810, 4680, .93, .059, 5, 5.1, 5};
+    case Kind::Cello: return {s, Bow, 87, 236, 1540, 3840, 1.04, .101, 13, 4.85, 1};
+    case Kind::Gamba: return {s, Bow, 113, 317, 1270, 2580, .79, .136, 6, 4.36, 1};
+    case Kind::Erhu: return {s, Bow, 72, 926, 2700, 4330, .75, .089, 21, 5.93, 1};
+    case Kind::Flute: return {s, Flue, 55, 840, 2730, 3680, .73, .106, 13, 5.3, 1};
+    case Kind::Bamboo: return {s, Flue, 64, 614, 1960, 3200, .92, .232, 11, 4.67, 1};
+    case Kind::Ney: return {s, Flue, 131, 571, 2220, 2710, .83, .31, 19, 4.89, 1};
+    case Kind::Panpipe: return {s, Flue, 52, 933, 1820, 2450, .52, .313, 8, 4.63, 1};
+    case Kind::Ocarina: return {s, Flue, 44, 631, 1590, 1460, .21, .051, 6, 4.51, 1};
+    case Kind::Duduk: return {s, Double, 123, 489, 1390, 1740, .45, .134, 17, 4.37, 1};
+    case Kind::Clarinet: return {s, Single, 59, 682, 1680, 3560, .17, .063, 4, 4.57, 1};
+    case Kind::Brass: return {s, Lip, 73, 588, 1810, 3930, .92, .056, 7, 4.86, 3};
+    case Kind::Sho: return {s, Free, 204, 916, 2480, 3980, 1.18, .038, 2, 2.2, 1};
+    default: return sections[s.variant];
+    }
+}
 
 double resonance(double hz, double center, double width) {
     double u = (hz - center) / width;
     return 1. / (1. + u * u);
 }
 class Orchestra final : public Voice {
-    const Section& spec;
+    const Section spec;
+    const bool acoustic;
+    AcousticBody shell;
+    std::unique_ptr<Modes> upper;
+    double brilliance = 0., high_target = 0., high_slew = 0.;
+    double speed_offset = 0., pressure_drift = 0.;
     Modes modes;
     Air turbulence;
     FilterState low[2];
@@ -125,6 +168,19 @@ class Orchestra final : public Voice {
                 shape *= .78 + 1.32 * edge;
             break;
         }
+        if (acoustic && spec.source == Bow) {
+            // A bridge has narrow peaks as well as a broad body response.
+            // Keep the low end round and give the bow a separate edge.
+            slope = .89;
+            shape = .89 + .93 * body + .84 * edge;
+            shape *= .86 + .8 * resonance(f, 2.63 * spec.body_hz, 92.)
+                     + 1.72 * resonance(f, spec.edge_hz * 1.12, 421.);
+        } else if (acoustic && spec.source == Lip) {
+            slope = 1.19 - .61 * velocity;
+            shape *= .76 + .59 * body + 1.41 * velocity * edge;
+            if (h == 1)
+                shape *= 1.45;
+        }
         double v = shape * std::pow(double(h), -slope) * (h % 2 == 0 ? spec.even : 1.);
         if (h == 1)
             v += spec.source == Flue ? .35 : muted ? .085 : .135;
@@ -139,7 +195,12 @@ class Orchestra final : public Voice {
         for (int h = 1; h <= std::min(42, 88 / n); ++h) {
             double phi = h * offset + .024 * rng.bipolar();
             double strength = weight(h) * (1. + .079 * rng.bipolar()) / std::sqrt(double(n));
-            modes.add(freq * h * (1 + detune), strength, 0, phi, .49 * side);
+            bool bright = upper && h >= (spec.source == Lip ? 3 : spec.source == Flue ? 2 : 4);
+            if (bright) {
+                double skew = spec.source == Bow ? .00056 : .00013;
+                upper->add(freq * h * (1 + detune + skew * rng.bipolar()), strength, 0, phi, .49 * side);
+            } else
+                modes.add(freq * h * (1 + detune), strength, 0, phi, .49 * side);
             if (n == 1 && h <= 16 && spec.source != Flue)
                 modes.add(freq * h * (1. + rng.bipolar() * .009), strength * .32, .039, phi + .31,
                           side);
@@ -149,7 +210,11 @@ class Orchestra final : public Voice {
         double time = double(age) / rate;
         double v = gesture && gesture->custom_vibrato ? 0 : spec.vibrato_cents;
         double wobble = v * smooth((time - .05) / .31) *
-                        sin_cycles(time * spec.speed + initial + .031 * sin_cycles(.86 * time));
+                        sin_cycles(time * (spec.speed + speed_offset) + initial + .031 * sin_cycles(.86 * time));
+        if (acoustic && spec.source == Bow) {
+            double vibrancy = .83 + .21 * sin_cycles(1.61 * time + initial);
+            wobble *= spec.players > 1 ? .72 : 1.59 * vibrancy;
+        }
         double scoop = spec.source == Lip      ? -57.
                        : spec.source == Flue   ? -29.
                        : spec.source == Single ? -48.
@@ -194,18 +259,47 @@ class Orchestra final : public Voice {
             else
                 color *= flow;
         }
+        if (acoustic) {
+            // Change the pressure and brightness together. A bowed string
+            // develops in the middle of the stroke, a reed speaks earlier.
+            pressure_drift += (rng.bipolar() - pressure_drift) * (580. / rate);
+            double rise = smooth(time / (attack * (spec.source == Bow ? 2.6 : 1.6)));
+            double sustain = smooth((gate - age) / (.13 * rate));
+            double weight = .63 + .21 * rise + .16 * sustain + .18 * pressure_drift;
+            // Upper modes lock into pitch later. The low partials keep
+            // sounding as pressure falls, leaving a softer end to the note.
+            double edge = smooth((time - .28 * attack) / (attack * 1.43));
+            double accent = sin_cycles(time * (spec.speed + speed_offset) + initial + .19);
+            double detail = pressure_drift * .61 + (spec.source == Bow ? .19 : .07) * accent;
+            double power = (spec.source == Lip ? .24 + velocity * velocity * 1.56
+                                              : .59 + .74 * velocity);
+            double load = std::clamp(pressure_level, .15, 1.4);
+            high_target = (.09 + edge * (.24 + .77 * sustain)) *
+                          std::clamp(power + detail, .16, 1.95) * load;
+            upper->bend_pitch(pitch * (1. + .0017 * pressure_drift + .006 * (1. - edge)));
+            color *= weight * (.61 + .52 * velocity) * (.47 + .58 * load);
+            level_drift *= weight;
+        }
         cutoff = Coeff::make(std::max(color, 1.34 * freq * pitch), 1.37, rate);
     }
 
   public:
     explicit Orchestra(const Trigger& t)
-        : Voice(t), spec(sections[t.part.sound->variant]), modes(rate), initial(rng.bipolar()),
+        : Voice(t), spec(voice_profile(*t.part.sound)), acoustic(t.score.performance == "acoustic"),
+          modes(rate), initial(rng.bipolar()),
           excitation(1) {
         std::string_view name = spec.sound.name;
-        if (t.score.live)
+        if (t.score.performance != "classic")
             resonator.start(rate, freq, spec.source == Bow ? .099 : spec.source == Lip ? .042 : .028);
         tremolo = name == "tremolo_strings";
-        hardanger = name == "hardanger";
+        hardanger = name == "hardanger" || name == "nyckelharpa" || name == "sarangi";
+        if (acoustic) {
+            upper = std::make_unique<Modes>(rate);
+            high_slew = pole(39., rate);
+            speed_offset = .39 * rng.bipolar();
+            shell.start(rate, spec.body_hz, spec.edge_hz, spec.onset_ms * .00084,
+                        spec.source == Bow ? .29 : .12);
+        }
         muted = name == "muted_trumpet";
         attack = std::min(spec.onset_ms * .001 *
                               (t.note.art == Art::Accent   ? .59
@@ -218,9 +312,14 @@ class Orchestra final : public Voice {
             for (double ratio : {1.002, 1.499, 2.004, 2.991, 4.012, 5.003})
                 modes.add(freq * ratio, .135 / std::sqrt(ratio), 1.27, rng.bipolar(),
                           .47 * rng.bipolar());
+        if (name == "dizi")
+            for (int h = 3; h <= 12; ++h)
+                modes.add(freq * h * 1.0008, .29 / h, .57, rng.bipolar());
         if (spec.source == Free && spec.sound.program == 23)
             modes.add(freq * .5, .22, 0, .1, .17);
         turbulence.tune(spec.edge_hz, 1.04, rate);
+        if (upper)
+            upper->reserve_pitch((moving_pitch() ? gesture->max_pitch_ratio() : 1.) * 1.072);
         modes.reserve_pitch((moving_pitch() ? gesture->max_pitch_ratio() : 1.) * 1.018);
     }
     void mix(Frame* out, int count, const Values&) override {
@@ -229,6 +328,10 @@ class Orchestra final : public Voice {
             if (age % 16 == 0)
                 update();
             auto body = modes.next();
+            if (upper) {
+                brilliance += (high_target - brilliance) * high_slew;
+                body += upper->next() * brilliance;
+            }
             double air = breath();
             double noise =
                 turbulence.sample(rng.bipolar()) * (spec.air * (1. + 2.8 * excitation) + .81 * air);
@@ -270,6 +373,11 @@ class Orchestra final : public Voice {
                     noise *= .49 + 1.25 * air_level + air;
                 }
                 g *= flow;
+            }
+            if (acoustic) {
+                double friction = spec.source == Bow ? .127 : .021;
+                wave = shell.tick(wave, rng.bipolar(), friction);
+                noise *= .71;
             }
             out[i] += Frame{wave.l + noise, wave.r + noise} * (g * level * pressure());
         }

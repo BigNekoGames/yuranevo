@@ -1,4 +1,5 @@
 #include "resonance.hpp"
+#include "acoustic.hpp"
 
 namespace lac {
 namespace {
@@ -167,12 +168,17 @@ class Plucked final : public Voice {
     FilterState cavity[3]{};
     Coeff shape[3]{};
     bool doubled;
+    AcousticBody board;
+    bool acoustic = false;
 
   public:
     explicit Plucked(const Trigger& t)
         : Voice(t), kind(t.part.sound->kind), p(design(kind)), body(rate),
           fade(kind == Kind::Upright ? .006 : .0018), click_decay(exp_decay(.012, rate)),
           doubled(p.double_course != 0) {
+        acoustic = t.score.performance == "acoustic";
+        if (acoustic)
+            board.start(rate, p.body * 1.47, p.body * 5.31, .017, (.09 + .24 * tone) * velocity);
         initial_decay = exp_decay(kind == Kind::Upright ? .071 : .046, rate);
         shape[0] = Coeff::make(p.body, .28, rate);
         shape[1] = Coeff::make(p.body * 1.82, .34, rate);
@@ -239,6 +245,19 @@ class Plucked final : public Voice {
         if (kind == Kind::Sitar)
             for (int i : {2, 3, 4, 6, 8})
                 body.add(freq * i * .999, .048, 1.65, .11 * i, .56 * rng.bipolar());
+        if (acoustic) {
+            // Two transverse polarisations exchange energy. Their beating
+            // gradually reveals the lower partials after the pick leaves.
+            double split = kind == Kind::Koto ? .0028 : kind == Kind::Harp ? .0012 : .0037;
+            for (int h = 1; h <= 9; ++h) {
+                double amplitude = (.19 + .18 * bright) / std::pow(double(h), .89);
+                body.add(freq * h * (1. - split + .000064 * h * h), amplitude,
+                         decay * 1.21 / std::sqrt(double(h)), .18 + .07 * rng.bipolar(), .31);
+            }
+            if (kind == Kind::Koto || kind == Kind::Harp || kind == Kind::Kora)
+                for (double multiple : {1.497, 2.007, 3.012})
+                    body.add(freq * multiple, .113, .82, .19 * rng.bipolar(), -.53);
+        }
         if (moving_pitch()) {
             double limit = gesture->max_pitch_ratio();
             clock_a = std::make_unique<StringClock>();
@@ -296,8 +315,10 @@ class Plucked final : public Voice {
             x = scale * x + wood;
             y = scale * y + wood;
             initial *= initial_decay;
-            dst[i] += Frame{.75 * x + .25 * y + transient + r.l, .25 * x + .75 * y + transient + r.r} *
-                      (g * level * pressure());
+            Frame output{.75 * x + .25 * y + transient + r.l, .25 * x + .75 * y + transient + r.r};
+            if (acoustic)
+                output = board.tick(output, rng.bipolar());
+            dst[i] += output * (g * level * pressure());
         }
     }
 };

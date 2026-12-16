@@ -27,13 +27,9 @@ void plan(Brief& b) {
         throw Error("generator", "/generator", "Choose develop, develop03 or classic");
     b.classic = mode == "classic";
     b.previous = mode == "develop03";
-    b.live = b.modern() && b.style.idiomatic;
-    if (f.has("performance")) {
-        auto performance = f.str("performance");
-        if (performance != "classic" && performance != "live")
-            throw Error("performance", "/performance", "Use classic or live");
-        b.live = performance == "live";
-    }
+    b.performance = f.has("performance") ? performance_mode(f.str("performance"))
+                    : b.palette.drone ? "acoustic"
+                    : b.modern() && b.style.idiomatic ? "live" : "classic";
     b.melody_seed = b.harmony_seed = b.rhythm_seed = b.arrangement_seed = b.seed;
     if (!b.modern())
         for (auto key : {"seeds", "ending", "ensemble", "temperature", "temperatures", "method", "grid"})

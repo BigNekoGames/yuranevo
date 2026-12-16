@@ -1,6 +1,7 @@
 #include "library.hpp"
 #include "resonance.hpp"
 #include "waveguide.hpp"
+#include "acoustic.hpp"
 
 namespace lac {
 namespace {
@@ -37,7 +38,19 @@ const StringSet strings[]={
     {{"veena",G,"plucked",104,-1,.92,.75,"ヴィーナ"},.064,0,198,.087,1.32,72,.37,.58,0,0,-25},
     {{"charango",G,"plucked",24,-1,.37,.74,"チャランゴ"},.214,0,546,.153,.54,48,.48,0,2.,-6.7,25},
     {{"balalaika",G,"plucked",105,-1,.25,.81,"バラライカ"},.196,0,381,.18,.39,142,.54,0,1.,8.3,7},
-    {{"qanun",G,"plucked",15,-1,1.04,.73,"カーヌーン"},.097,0,309,.058,1.78,105,.42,0,1.,3.6,11}
+    {{"qanun",G,"plucked",15,-1,1.04,.73,"カーヌーン"},.097,0,309,.058,1.78,105,.42,0,1.,3.6,11},
+    {{"biwa",G,"plucked",105,-1,.38,.75,"琵琶（日本）"},.054,0,247,.095,.53,194,.85,0,0,0,46},
+    {{"sanshin",G,"plucked",106,-1,.27,.87,"三線"},.154,0,572,.233,.41,58,.41,0,0,0,27},
+    {{"guqin",G,"plucked",107,-1,1.2,.84,"古琴"},.187,0,143,.17,1.74,64,.12,0,0,0,-16},
+    {{"ruan",G,"plucked",24,-1,.45,.89,"阮"},.246,0,283,.128,.84,88,.36,0,0,0,18},
+    {{"sarod",G,"plucked",104,-1,.82,.71,"サロード"},.078,0,317,.059,1.46,126,.51,0,0,0,-47},
+    {{"tanpura",G,"plucked",104,-1,1.81,.69,"タンプーラ"},.146,0,128,.038,3.21,28,.12,0,0,0,7},
+    {{"theorbo",G,"plucked",24,-1,1.06,.84,"テオルボ"},.232,0,103,.124,1.91,48,.16,0,0,0,6},
+    {{"vihuela",G,"plucked",24,-1,.42,.75,"ビウエラ"},.178,0,253,.18,.74,68,.32,0,1.,-4.3,13},
+    {{"baglama",G,"plucked",25,-1,.57,.68,"バーラマ"},.092,0,241,.068,1.13,103,.48,0,2.,3.6,23},
+    {{"ngoni",G,"plucked",105,-1,.28,.84,"ンゴニ"},.125,0,354,.207,.35,182,.63,0,0,0,58},
+    {{"valiha",G,"plucked",46,-1,.69,.73,"ヴァリハ"},.098,0,468,.083,1.09,316,.31,0,0,0,14},
+    {{"kantele",G,"plucked",46,-1,1.34,.76,"カンテレ"},.133,0,321,.048,2.31,81,.29,0,0,0,5}
 };
 // clang-format on
 
@@ -50,6 +63,8 @@ class StringVoice final : public Voice {
     double transient = 1, loss, angle;
     bool bass;
     Waveguide string;
+    AcousticBody board;
+    bool acoustic = false;
     bool palm = false;
     double damping = 1., loss_palm = 1.;
     void excite() {
@@ -78,6 +93,15 @@ class StringVoice final : public Voice {
             if (h <= 11)
                 wire.add(f * 1.008, .35 * strength, .022 + .016 * attack_spectrum, rng.bipolar(),
                          .27 * rng.bipolar());
+        }
+        std::string_view name = model.sound.name;
+        if (name == "tanpura" || name == "biwa") {
+            // Close partial pairs beat against the main course. A wide
+            // bridge holds the upper modes, a plectrum releases them early.
+            double life_s = name == "tanpura" ? 3.8 : .26;
+            for (int h = 3; h <= 18; ++h)
+                wire.add(freq * h * 1.0017, .47 / std::sqrt(double(h)), life_s / std::sqrt(double(h)),
+                         .16 * rng.bipolar(), .3 * rng.bipolar());
         }
         double knock = model.pickup ? .08 : .17;
         wire.add(model.body, knock, .068, .22);
@@ -110,7 +134,10 @@ class StringVoice final : public Voice {
           loss(exp_decay(.009 + .008 * model.edge, rate)), angle(rng.bipolar()),
           bass(std::string_view(model.sound.family) == "bass") {
         excite();
-        if (t.score.live) {
+        acoustic = t.score.performance == "acoustic" && !model.pickup;
+        if (acoustic)
+            board.start(rate, model.body, model.body * 4.29, .014, model.edge * velocity);
+        if (t.score.performance != "classic") {
             palm = t.note.art == Art::Mute || model.sound.program == 28;
             loss_palm = exp_decay(palm ? .086 : .52, rate);
             string.start(rate, freq, palm ? .018 : bass ? .12 : .16);
@@ -143,6 +170,8 @@ class StringVoice final : public Voice {
                 attack *= palm ? 1.17 : .85;
                 damping *= loss_palm;
             }
+            if (acoustic)
+                y = board.tick(y, rng.bipolar());
             transient *= loss;
             double a = smooth(age / ((bass ? .0021 : .0013) * rate));
             if (age >= gate) {

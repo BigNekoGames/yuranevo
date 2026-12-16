@@ -91,7 +91,7 @@ class Expression(Case):
 
     def test_catalog_gestures(self):
         cat = self.cli("catalog")
-        self.assertEqual(len(cat["expression"]["presets"]), 15)
+        self.assertEqual(len(cat["expression"]["presets"]), 23)
         for name, data in cat["expression"]["presets"].items():
             with self.subTest(name=name):
                 self.assertEqual(self.cli("gesture", name)["expression"], data)

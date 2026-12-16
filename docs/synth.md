@@ -1,6 +1,6 @@
 # 音色を作る
 
-[全320音色の一覧](sounds.md) · [演奏表現とエフェクト](expression.md)
+[全352音色の一覧](sounds.md) · [演奏表現とエフェクト](expression.md)
 
 ## まず1か所変える
 
