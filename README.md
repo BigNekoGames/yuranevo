@@ -8,7 +8,7 @@ Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量�
 
 ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。
 
-**v0.6.0 開発版**では、[128スタイルの早見表](docs/styles.md)から奏法や伴奏で選べます。[作曲法と音源のガイド](docs/methods.md)と[掛け合いの作例](docs/crossing.json)を使って、同じ音型を別の作曲法で展開したり、同じ楽譜で共鳴音源と従来音源を聴き比べたりできます。以下の公開版はv0.5.0です。
+**v0.6.0**では、[128スタイルの早見表](docs/styles.md)から奏法や伴奏で選べます。[作曲法と音源のガイド](docs/methods.md)と[掛け合いの作例](docs/crossing.json)を使って、同じ音型を別の作曲法で展開したり、同じ楽譜で共鳴音源と従来音源を聴き比べたりできます。
 
 v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは **Linux 4.96〜10.00 MiB**、**Windows 4.96〜10.79 MiB**。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。[測定条件と曲別の結果](docs/linux.md)
 
@@ -16,10 +16,10 @@ v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは 
 
 ## すぐに使う（推奨）
 
-**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.5.0)** で **v0.5.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
+**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.6.0)** で **v0.6.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
 
-- **Windows x64** — `Yuranevo-v0.5.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
-- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.5.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.5.0-Linux-x64.tar.gz` を実行します。
+- **Windows x64** — `Yuranevo-v0.6.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
+- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.6.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.6.0-Linux-x64.tar.gz` を実行します。
 
 同じリリースの `SHA256SUMS.txt` でダウンロードしたファイルの SHA-256 を照合できます。展開後は `START_HERE.txt` があるフォルダーを開いてください。
 

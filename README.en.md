@@ -8,7 +8,7 @@ Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON br
 
 You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.
 
-**v0.6.0 development build** · Browse the [128 styles](docs/styles.md) by technique and accompaniment. Try the [writing methods and sound guide](docs/methods.en.md) with the [call and response example](docs/crossing.json). Compare eight ways to develop a motif or switch between classic sound and live resonance on the same score. The public download below is v0.5.0.
+**v0.6.0** · Browse the [128 styles](docs/styles.md) by technique and accompaniment. Try the [writing methods and sound guide](docs/methods.en.md) with the [call and response example](docs/crossing.json). Compare eight ways to develop a motif or switch between classic sound and live resonance on the same score.
 
 In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 MiB on Linux** and **4.96 to 10.79 MiB on Windows**. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. [Measurement details by track](docs/linux.md)
 
@@ -16,10 +16,10 @@ In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 
 
 ## Quick start (recommended)
 
-Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.5.0)** and look under **v0.5.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
+Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.6.0)** and look under **v0.6.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
 
-- **Windows x64** — Download `Yuranevo-v0.5.0-Windows-x64.zip`, right-click it and choose **Extract All**.
-- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.5.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.5.0-Linux-x64.tar.gz` on Linux.
+- **Windows x64** — Download `Yuranevo-v0.6.0-Windows-x64.zip`, right-click it and choose **Extract All**.
+- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.6.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.6.0-Linux-x64.tar.gz` on Linux.
 
 Open the extracted folder containing `START_HERE.txt`. To verify the download, compare the archive’s SHA-256 hash with its entry in `SHA256SUMS.txt` from the same release.
 
