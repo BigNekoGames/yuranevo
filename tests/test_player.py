@@ -105,6 +105,14 @@ class Expressive(Case):
         self.assertEqual(result["metrics"]["clipped"], 0)
         self.assertEqual(result["events"], 42)
 
+    def test_electronic_example(self):
+        score = json.loads((ROOT / "docs/nightwire.json").read_bytes())
+        self.assertEqual(score["performance"], "expressive")
+        result = self.render(score)
+        self.assertEqual(result["events"], 62)
+        self.assertEqual(result["metrics"]["clipped"], 0)
+        self.assertGreater(result["metrics"]["rms"], .02)
+
     def test_same_key_is_damped_but_another_pitch_is_not(self):
         def tail(second):
             # Silent key contact lifts no new signal. Only the corresponding
@@ -137,8 +145,46 @@ class Expressive(Case):
             self.assertLess(envelope("mute"), .55 * envelope("normal"), inst)
             self.assertLess(envelope("short"), tenuto, inst)
 
-    def test_no_change_to_patch_synth_and_vocal(self):
-        for part in (synth(), solo("pad", [[0, 55, 1]]), solo("vox_air", [[0, 63, 1]])):
+    def test_electronic_voices_keep_legacy_modes_and_replay_expressive(self):
+        # These sources have no acoustic body. The three earlier modes
+        # remain interchangeable. Only Expressive should change the attack.
+        parts = [synth()] + [solo(name, [[0, 55, .4], [.32, 55, .9, .75]])
+                             for name in ("pad", "lead", "pulse", "sub",
+                                          "vox_solo", "vox_machine", "vox_air")]
+        for part in parts:
             name = part["instrument"]
-            self.assertEqual(self.audio(name + "-old", part, "acoustic"),
-                             self.audio(name + "-new", part))
+            old = self.audio(name + "-old", part, "acoustic")
+            for mode in ("classic", "live"):
+                self.assertEqual(old, self.audio(name + mode, part, mode))
+            new = self.audio(name + "-new", part)
+            self.assertNotEqual(old, new, name)
+            self.assertEqual(new, self.audio(name + "-again", part))
+
+    def test_named_patch_matches_expanded_settings(self):
+        bank = self.cli("catalog")["synth"]["presets"]
+        for name in ("init", "atlas_pad", "choir"):
+            part = dict(solo("synth", [[0, 50, .3], [.28, 50, 1.5, .79, "accent"]]), patch=name)
+            self.assertEqual(self.audio(name, part),
+                             self.audio(name + "-expanded", dict(part, patch=bank[name])))
+
+    def test_expressive_patch_keeps_silence_and_mono_sub(self):
+        silent = synth(notes=[[0, 60, 1, .8, "accent", {"pressure": [[0, 0]]}]])
+        result = self.cli("render", "-", "-o", "silent-synth.wav", code=3,
+                          score=song(parts=[silent], performance="expressive"))
+        self.assertEqual(result["error"]["code"], "silence")
+        sub = solo("sub", [[0, 36, 1.9, .84]])
+        self.audio("mono", sub)
+        _, left, right = pcm(self.dir / "mono.wav")
+        self.assertLessEqual(max(abs(a - b) for a, b in zip(left, right)), 2)
+
+    def test_vowel_connection_and_consonant_colour(self):
+        def vowel(gate, phone):
+            quiet = [0, 58, gate, .58, "normal", {"pressure": [[0, 0]]}]
+            next_note = [1, 60, .99, .68, "normal", {"phones": [[0, phone]]}]
+            return self.audio(f"vocal-{gate}-{phone}", solo("vox_solo", [quiet, next_note]))[24000:]
+        joined, separate = vowel(1, "a"), vowel(.5, "a")
+        self.assertGreater(rms(joined[:800]), 1.25 * rms(separate[:800]))
+        def edge(x):
+            signal = x[4500:14500]
+            return rms([b - a for a, b in zip(signal, signal[1:])]) / rms(signal)
+        self.assertGreater(edge(vowel(.5, "s")), 1.8 * edge(separate))

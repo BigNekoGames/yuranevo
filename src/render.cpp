@@ -45,7 +45,7 @@ class Track {
 
   public:
     Track(const Score& s, const Part& p) : score(s), part(p), bus(p, s) {
-        if (s.performance == "expressive" && Player::supports(*p.sound))
+        if (s.performance == "expressive")
             player = std::make_unique<Player>(*p.sound, s.rate);
     }
     void process(Block& block, int start, int count) {
@@ -71,7 +71,7 @@ class Track {
                 active.end());
             pos = stop;
         }
-        if (player)
+        if (player && Player::has_body(*part.sound))
             player->resonate(block.data(), count);
         bus.process(block.data(), count, values, end);
     }
@@ -166,7 +166,7 @@ int warmup(const Score& s) {
             p.delay || !p.automation[size_t(Control::Delay)].empty() ? 12. * .75 * s.spb() : 0.;
         double release = p.patch ? p.patch->amp.release : p.sound->release;
         // More than 16 time constants for the longest shared body mode.
-        double settling = s.performance == "expressive" && Player::supports(*p.sound) ? 1.6 : 0.;
+        double settling = s.performance == "expressive" && Player::has_body(*p.sound) ? 1.6 : 0.;
         for (auto& fx : p.inserts)
             if (fx.get("mix") > 0)
                 settling += fx.type == Effect::Compressor ? .014 * fx.get("release_ms")

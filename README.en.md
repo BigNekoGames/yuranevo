@@ -8,9 +8,7 @@ Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON br
 
 You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.
 
-**v0.7.1 preview** adds `"performance": "expressive"` at the top level of a score. Hear how repeated notes, articulation and resonance interact in [Stone Steps](docs/touch.json). See [Expressive](docs/expressive.md#english) for an A/B comparison. The v0.7.0 downloads below support modes through `acoustic`.
-
-**v0.7.0** adds 32 instruments. Open [Wisteria Gate](docs/wisteria.json) in the editor and switch between Acoustic and Live resonance to compare the attack and decay of the hichiriki. [Instruments, scales and gestures](docs/world.md) · [128 styles](docs/styles.md) · [8 writing methods](docs/methods.en.md)
+**v0.7.1** adds touch response to all 352 sounds. Set `"performance": "expressive"` at the top level of a score or brief. Hear piano and string resonance in [Stone Steps](docs/touch.json) and the synths and vowels in [Night Wire](docs/nightwire.json). [Expressive](docs/expressive.md#english) · [Instruments, scales and gestures](docs/world.md) · [128 styles](docs/styles.md) · [8 writing methods](docs/methods.en.md)
 
 In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 MiB on Linux** and **4.96 to 10.79 MiB on Windows**. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. [Measurement details by track](docs/linux.md)
 
@@ -18,10 +16,10 @@ In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 
 
 ## Quick start (recommended)
 
-Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.0)** and look under **v0.7.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
+Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1)** and look under **v0.7.1 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
 
-- **Windows x64** — Download `Yuranevo-v0.7.0-Windows-x64.zip`, right-click it and choose **Extract All**.
-- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.7.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.7.0-Linux-x64.tar.gz` on Linux.
+- **Windows x64** — Download `Yuranevo-v0.7.1-Windows-x64.zip`, right-click it and choose **Extract All**.
+- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.7.1-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz` on Linux.
 
 Open the extracted folder containing `START_HERE.txt`. To verify the download, compare the archive’s SHA-256 hash with its entry in `SHA256SUMS.txt` from the same release.
 

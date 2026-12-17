@@ -9,6 +9,11 @@ struct Material {
 };
 Material material(const Instrument& s) {
     std::string_view family = s.family, id = s.name;
+    // Electronic voices use these contacts to control their own filters.
+    if (family == "voice")
+        return {0., 0., 0., .051, .39};
+    if (family == "patch" || family == "synth")
+        return {0., 0., 0., .073, .32};
     if (family == "bowed") {
         if (id == "cello" || id == "contrabass" || id == "gamba")
             return {108, 192, 512, .070, .54};
@@ -90,7 +95,7 @@ class PlayedVoice final : public Voice {
 };
 } // namespace
 
-bool Player::supports(const Instrument& sound) {
+bool Player::has_body(const Instrument& sound) {
     std::string_view f = sound.family;
     return f == "bowed" || f == "wind" || f == "keys" || f == "plucked" ||
            f == "bass" || f == "mallet" || f == "drums";
@@ -101,7 +106,9 @@ Player::Player(const Instrument& sound, int rate) {
     std::string_view family = sound.family;
     contrast = m.contrast;
     recovery = m.recovery;
-    sustained = family == "wind" || family == "bowed";
+    sustained = family == "wind" || family == "bowed" || family == "voice";
+    if (!has_body(sound))
+        return;
     // The wooden or metal body rings briefly. Winds use a more lossy response.
     double time = family == "wind" ? .014 : family == "keys" ? .095
                                          : family == "drums" ? .029 : .064;

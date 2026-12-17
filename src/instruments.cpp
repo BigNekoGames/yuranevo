@@ -307,7 +307,7 @@ class Melodic final : public Voice {
             noise(.092, .044, brass ? 1780 : 972, dark ? .041 : .013);
         }
     }
-    void keys() {
+    void keys(const Stroke& stroke) {
         switch (kind) {
         case K::Tines:
             harmonic(1, 1, 1.38);
@@ -339,21 +339,39 @@ class Melodic final : public Voice {
             harmonic(3, .19 * tone, .47);
             harmonic(4, .18 * tone, .15);
             scoop = .12;
+            if (stroke.active) {
+                // A short upper layer helps small speakers reproduce the
+                // attack. Keep the sustained bottom octave centred.
+                scoop *= (1. - .75 * stroke.repeat) * (.42 + .67 * velocity);
+                harmonic(3, .19 * velocity, .087, .08);
+                harmonic(5, .14 * velocity * tone, .043, .13);
+            }
             break;
         default: {
             bool pad = kind == K::Pad, pulse = kind == K::Pulse;
             attack_s = pad ? .39 : pulse ? .003 : .013;
+            if (stroke.active && pad)
+                attack_s = std::min(.34, .57 * gate / rate) * (1. - .32 * stroke.repeat);
+            double duty = stroke.active ? .32 + .16 * tone - .28 * stroke.tone : .37;
             int count = pad ? 16 : 27;
             for (int h = 1; h <= count; ++h) {
                 double a = std::exp(-(h - 1) * freq / (1560 + tone * 4820)) / h;
                 if (pulse)
-                    harmonic(h, a * std::sin(.37 * pi * h), 0);
+                    harmonic(h, a * std::sin(duty * pi * h), 0);
                 else {
                     if (pad)
                         a /= std::sqrt(double(h));
                     harmonic(h * .9971, .48 * a, 0, .15 * h, -.62);
                     harmonic(h, .67 * a, 0, .04 * h);
                     harmonic(h * 1.0041, .46 * a, 0, .31 * h, .61);
+                    if (stroke.active && h > 1 && h <= 13) {
+                        // A beating upper layer on pads and a short bright
+                        // edge on leads, within the mode budget.
+                        if (pad)
+                            harmonic(h * 1.0012, a * .59, 1.45, .21 + .031 * h, .34);
+                        else
+                            harmonic(h, a * (.31 + .68 * velocity), .096, .04 * h);
+                    }
                 }
             }
             if (!pulse) {
@@ -421,7 +439,7 @@ class Melodic final : public Voice {
             wind();
             break;
         default:
-            keys();
+            keys(t.stroke);
         }
         if (moving_pitch()) {
             if (gesture->custom_vibrato)

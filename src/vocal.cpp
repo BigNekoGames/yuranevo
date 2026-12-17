@@ -103,6 +103,8 @@ class Vocal final : public Voice {
     Tract left, right;
     Mouth mouth{};
     double jitter = 0, soft = 0, sub_phase = 0;
+    double join = 0, lip = 0, air_motion = 0;
+    bool expressive;
     void update() {
         double t = double(age) / rate;
         double pitch = pitch_ratio();
@@ -111,7 +113,7 @@ class Vocal final : public Voice {
             pitch *= 1. + smooth((t - .067) / .27) * (airy ? .003 : .0068) * v;
         }
         if (!machine && (!gesture || gesture->bend.empty()))
-            pitch *= 1. - .019 * std::exp(-t * 29.);
+            pitch *= 1. - .019 * (1. - .88 * join) * std::exp(-t * 29.);
         if (!machine) {
             jitter += .037 * (rng.bipolar() - jitter);
             pitch *= 1. + .0065 * jitter + .00058 * sin_cycles(13.27 * t + flutter);
@@ -119,6 +121,22 @@ class Vocal final : public Voice {
         increment = std::min(.42, freq * pitch / rate);
         source = bank().select(Wave::Saw, .437 / increment);
         auto shape = shape_at(gesture, progress(), machine ? Phone::E : airy ? Phone::U : Phone::A);
+        if (expressive) {
+            // Let the vowel open after the attack and relax before release.
+            // Preserve written consonants, vibrato and pitch curves.
+            double onset = (1. - join) * (1. - smooth(t / (airy ? .15 : .071)));
+            double off = 1. - smooth((gate - age) / std::min(.085 * rate, .28 * gate));
+            double motion = sin_cycles(.83 * t + flutter);
+            double opening = (.074 * onset + .044 * off) * shape.voiced;
+            shape.center[0] *= 1. - opening;
+            shape.weight[2] *= 1. + (.25 * velocity + .1 * motion - .14) * shape.voiced;
+            if (machine)
+                lip = .074 * onset + .025 * motion;
+            else {
+                air_motion = (.084 * onset + .053 * off + .017 * motion) * shape.voiced;
+                lip = .16 + .13 * velocity - .83 * opening + .031 * motion;
+            }
+        }
         if (age == 0)
             mouth = shape;
         else
@@ -139,19 +157,29 @@ class Vocal final : public Voice {
           flutter(rng.bipolar()), attack(std::min(machine ? .013
                                                   : airy  ? .094
                                                           : .036,
-                                                  std::max(.0015, .38 * gate / rate))) {}
+                                                  std::max(.0015, .38 * gate / rate))),
+          join(t.stroke.join), expressive(t.stroke.active) {
+        if (expressive)
+            attack *= 1. - .56 * join - .8 * t.stroke.tone;
+    }
     void mix(Frame* out, int count, const Values&) override {
         for (int i = 0; i < count; ++i, ++age) {
             if (age % 16 == 0)
                 update();
             double grit = breath() + (airy ? .48 : machine ? 0. : .033);
             if (!machine)
-                grit += .153 * (1. - smooth(age / (rate * .11)));
+                grit += .153 * (1. - join) * (1. - smooth(age / (rate * .11))) + air_motion;
             double x = source.sample(phase);
+            if (expressive && !machine) {
+                // Vary closed time by subtracting a delayed band-limited
+                // ramp. Interpolate the strength of the second edge.
+                double closed = source.sample(fract(phase + .41 - .29 * lip));
+                x = (1. - .3 * lip) * x - lip * closed;
+            }
             double y = x;
             if (machine) {
                 // A narrow pulse and moving duty cycle give a vocoder-like buzz.
-                x -= source.sample(fract(phase + .29 + .027 * sin_cycles(.57 * age / rate)));
+                x -= source.sample(fract(phase + .29 + lip + .027 * sin_cycles(.57 * age / rate)));
                 sub_phase = fract(sub_phase + .5 * increment);
                 // A pitched subharmonic and a metallic sideband remain
                 // phase-locked to the same moving fundamental.

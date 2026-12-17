@@ -97,7 +97,7 @@ double resonance(double hz, double center, double width) {
 }
 class Orchestra final : public Voice {
     Section spec;
-    const bool acoustic;
+    const bool acoustic, expressive;
     AcousticColour colour;
     double joined = 0., stroke = 0.;
     double light_bow = 0., firm_bow = 0.;
@@ -196,6 +196,31 @@ class Orchestra final : public Voice {
         return v * std::exp(-(h - 1) * freq / (spec.cutoff * (.53 + tone)));
     }
 
+    // Small register and strength corrections before normalizing the bank.
+    // Keep these at note-on so bends remain continuous across registers.
+    double contact_balance(int h) const {
+        const std::string_view id = spec.sound.name;
+        double force = smooth((velocity - .42) / .46);
+        double upper_band = smooth((h * freq - 1050.) / 1800.);
+        if (id == "violin") {
+            double middle = smooth((freq - 294.) / 267.) * (1. - smooth((freq - 817.) / 235.));
+            return 1. + (-.28 + (.27 + .24 * force) * middle) * upper_band;
+        }
+        if (id == "strings")
+            return 1. + (.32 - .47 * force) * upper_band;
+        if (id == "viola" && h >= 4 && h <= 6)
+            return 1.16 - .14 * force;
+        if (id == "cello")
+            return 1. - (.04 + .10 * force) * upper_band;
+        if (id == "clarinet" && h == 2)
+            return .51 + .43 * smooth((freq - 430.) / 280.);
+        if (id == "flute" && h >= 2 && h <= 4)
+            return h == 2 ? .89 + .54 * force : 1.12 + .15 * force;
+        if (id == "muted_trumpet")
+            return (h <= 2 ? .82 : 1.) * (1. + (.55 - .35 * force) * upper_band);
+        return 1.;
+    }
+
     // Match the balance between partials without changing the nominal
     // energy of the note. Reuse the calculated spectrum across players.
     using Spectrum = std::array<double, 43>;
@@ -205,6 +230,8 @@ class Orchestra final : public Voice {
         for (int h = 1; h <= last; ++h) {
             double value = weight(h);
             result[h] = colour.active() ? value * colour.gain(freq, h) : value;
+            if (expressive && colour.active())
+                result[h] *= 1. + colour.mix() * (contact_balance(h) - 1.);
             if (freq * h < .38 * rate) {
                 base += value * value;
                 shifted += result[h] * result[h];
@@ -358,6 +385,7 @@ class Orchestra final : public Voice {
   public:
     explicit Orchestra(const Trigger& t)
         : Voice(t), spec(voice_profile(*t.part.sound)), acoustic(t.score.acoustic()),
+          expressive(t.stroke.active),
           colour(*t.part.sound, freq, velocity, acoustic), modes(rate), initial(rng.bipolar()),
           excitation(1) {
         colour.adjust(spec.onset_ms, spec.vibrato_cents, spec.air);
@@ -415,8 +443,18 @@ class Orchestra final : public Voice {
                 // periodic oscillator is particularly conspicuous.
                 spec.air *= 1. + .53 * light_bow;
             }
-            if (spec.source == Lip && spec.sound.program == 60)
-                turbulent_flow *= 1.89;
+            // Drive the lip and bore together. A low brass bell needs
+            // more turbulent excitation than a treble reed at equal RMS.
+            if (spec.source == Lip && lip_mix > 0.) {
+                double lower = smooth((370. - freq) / 260.);
+                double turbulence_gain = name == "tuba" ? 4.8 : name == "trumpet" ? 3.3 : 2.45;
+                turbulent_flow *= turbulence_gain * (.84 + .39 * velocity + .15 * lower);
+                spec.air *= 1. + lip_mix * (.35 + .46 * velocity);
+            }
+            if (name == "oboe")
+                spec.air *= 1. + 1.17 * (1. - smooth((velocity - .42) / .46));
+            if (name == "flute")
+                spec.air *= 1. + .64 * smooth((velocity - .42) / .46);
             // Approach the new pitch while the previous note still rings.
             double speed = 1. - .19 * t.stroke.repeat - .52 * joined - .81 * stroke;
             if (t.note.art == Art::Short)

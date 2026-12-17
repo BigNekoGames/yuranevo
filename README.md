@@ -8,9 +8,7 @@ Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量�
 
 ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。
 
-**v0.7.1 開発版** では、楽譜の先頭にある設定に `"performance": "expressive"` を加えると、連打の間隔や奏法に応じて響きが変わります。[石段](docs/touch.json) のピアノ、ギター、ヴァイオリンで[奏法と余韻](docs/expressive.md)を試せます。下の公開版 v0.7.0 では `acoustic` まで使用できます。
-
-**v0.7.0** で楽器を32種追加しました。[藤の門](docs/wisteria.json) をGUIで開き、演奏音源の `acoustic` と `live` を切り替えると、篳篥の発音や余韻を聴き比べられます。[楽器・音階・奏法](docs/world.md) · [128スタイル](docs/styles.md) · [8つの作曲法](docs/methods.md)
+**v0.7.1** では、楽譜や作曲指示の最上位に `"performance": "expressive"` を指定すると、全352音色で連打の間隔や奏法に合わせて響きが変わります。[石段](docs/touch.json) でピアノと弦の余韻を、[夜の電線](docs/nightwire.json) でシンセと合成声の変化を試せます。[奏法と余韻](docs/expressive.md) · [楽器・音階・奏法](docs/world.md) · [128スタイル](docs/styles.md) · [8つの作曲法](docs/methods.md)
 
 v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは **Linux 4.96〜10.00 MiB**、**Windows 4.96〜10.79 MiB**。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。[測定条件と曲別の結果](docs/linux.md)
 
@@ -18,10 +16,10 @@ v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは 
 
 ## すぐに使う（推奨）
 
-**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.0)** で **v0.7.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
+**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1)** で **v0.7.1 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
 
-- **Windows x64** — `Yuranevo-v0.7.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
-- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.7.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.7.0-Linux-x64.tar.gz` を実行します。
+- **Windows x64** — `Yuranevo-v0.7.1-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
+- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.7.1-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz` を実行します。
 
 同じリリースの `SHA256SUMS.txt` でダウンロードしたファイルの SHA-256 を照合できます。展開後は `START_HERE.txt` があるフォルダーを開いてください。
 

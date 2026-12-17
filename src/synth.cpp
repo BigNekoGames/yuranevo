@@ -119,6 +119,8 @@ class Synth final : public Voice {
     double amp = 0, delta = 0, fm = 0, fm_target = 0, offset = 0;
     Frame pan{1, 1}, pan_target{1, 1};
     double morph = 0, morph_target = 0, ring = 0, ring_target = 0;
+    // Use the resolved settings so expanded and named patches play alike.
+    double strike = 0., recovery = 0., sweep = 0., bloom = 0.;
 
     void update(const Values& v) {
         double t = double(age) / rate, end = double(gate) / rate;
@@ -138,11 +140,18 @@ class Synth final : public Voice {
             dst[size_t(route.to)] += src[size_t(route.from)] * route.amount;
         auto mod = [&](Dest dest) { return dst[size_t(dest)]; };
         double next = double(age + control_period) / rate;
+        // Percussive patches open on contact. Slow pads develop after the
+        // attack. Both fade back towards the authored automation.
+        double transient = 0., width_motion = 0.;
+        if (recovery > 0.) {
+            transient = strike * std::exp(-t / recovery);
+            width_motion = bloom * smooth(t / recovery) * std::exp(-t / (4. * recovery));
+        }
         double target =
             envelope(patch.amp, next, end, time_scale) * std::clamp(1. + mod(Dest::Level), 0., 2.);
         delta = (target - amp) / control_period;
         pan_target = balance(std::clamp(mod(Dest::Pan), -1., 1.)) * 1.41421356237;
-        fm_target = std::clamp(patch.fm + mod(Dest::Fm), 0., 6.);
+        fm_target = std::clamp((patch.fm + mod(Dest::Fm)) * (1. + .38 * transient), 0., 6.);
         morph_target = unit(patch.morph + mod(Dest::Morph));
         ring_target = patch.osc.size() > 1 ? unit(patch.ring + mod(Dest::Ring)) : 0.;
         if (age == 0) {
@@ -154,6 +163,8 @@ class Synth final : public Voice {
             pitch += .01 * gesture->pitch_cents(progress(), t);
         double note_hz = freq * std::exp2(std::clamp(pitch, -60., 60.) / 12.);
         double detune = std::clamp(patch.detune + mod(Dest::Detune), 0., 100.);
+        if (patch.unison > 1 && recovery > 0.)
+            detune = std::min(100., detune * (1. + width_motion - .18 * transient));
         const auto& tables = bank();
         for (int u = 0; u < patch.unison; ++u) {
             double side = patch.unison == 1 ? 0. : 2. * u / (patch.unison - 1) - 1.;
@@ -164,7 +175,8 @@ class Synth final : public Voice {
                 double f = note_hz * std::exp2(semis / 12.);
                 layer.step = std::min(.48, f / (rate * oversample));
                 layer.gain = osc.level * (1. - smooth((f / rate - .37) / .105));
-                layer.width = std::clamp(osc.pulse + mod(Dest::Pulse), .035, .965);
+                layer.width = std::clamp(osc.pulse + mod(Dest::Pulse) + .088 * transient
+                                         + .12 * width_motion, .035, .965);
                 double budget = .46 * rate / f;
                 if (i == 0 && patch.osc.size() > 1)
                     budget /= (1. + fm_target);
@@ -176,6 +188,8 @@ class Synth final : public Voice {
         const auto& f = patch.filter;
         double octaves = key * f.key * 2. + (velocity - .7) * f.velocity + (tone - .5) * 1.7 +
                          e * f.env + mod(Dest::Cutoff);
+        if (recovery > 0.)
+            octaves += sweep * (transient + width_motion);
         double cutoff =
             std::clamp(v.cutoff * std::exp2(std::clamp(octaves, -12., 12.)), 20., rate * .44);
         double resonance = std::clamp(v.resonance + mod(Dest::Resonance), 0., .98);
@@ -239,6 +253,17 @@ class Synth final : public Voice {
           drift(t.previous - t.note.midi), glide(.001 * patch.glide_ms), random(rng.bipolar()),
           drive(1. + patch.drive * 4.), saturation(smooth(10. * patch.drive)), normalization(1.),
           time_scale(double(life - gate) / rate), seed(t.seed) {
+        if (t.stroke.active) {
+            double slow = smooth(patch.amp.attack / .32);
+            recovery = .052 + .36 * slow + .08 * unit(patch.env.decay);
+            strike = .54 * (velocity - .48) + .71 * t.stroke.edge - .09 * t.stroke.repeat;
+            bloom = slow * (.24 + .29 * velocity + t.stroke.tone);
+            // Keep vowel centres and sharp peaks stable.
+            auto& f = patch.filter;
+            sweep = f.mode == Mode::Vowel ? .08 : f.mode == Mode::High ? -.44 :
+                    (f.mode == Mode::Band || f.mode == Mode::Notch) ? .22 : .84;
+            sweep *= 1. - .65 * f.resonance;
+        }
         double power = 0;
         for (auto& osc : patch.osc)
             power += osc.level * osc.level;

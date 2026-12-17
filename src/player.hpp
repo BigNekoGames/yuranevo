@@ -23,7 +23,7 @@ class Player {
 
   public:
     Player(const Instrument& sound, int rate);
-    static bool supports(const Instrument& sound);
+    static bool has_body(const Instrument& sound);
     void begin_cycle(const Score& score, const Part& part);
     Stroke strike(const Score& score, const Part& part, size_t index, uint32_t seed);
     void resonate(Frame* block, int frames);
