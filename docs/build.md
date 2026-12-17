@@ -14,6 +14,10 @@ MSVC の C++ x64 ビルドツールと Windows SDK が必要です。
 
 Requires the MSVC C++ x64 build tools and Windows SDK.
 
+`Yuranevo.cmd` と `Studio.cmd` は GUI の起動用です。開発時は以下のコマンドでエンジンをビルドしてから起動してください。
+
+`Yuranevo.cmd` and `Studio.cmd` launch the GUI. For a development build, run the commands below before opening the editor.
+
 ```powershell
 .\build.cmd
 .\build\lac.exe --version

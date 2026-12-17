@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yuranevo · 0.7.0</title>
+<title>Yuranevo · Local Agent Composer</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:0 4vw 5em;font:16px/1.7 system-ui,sans-serif;color:#192b2b;background:#fafaf6}
 nav{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#fafaf6;z-index:3;padding:14px 0;border-bottom:1px solid #aac7be}
@@ -9,7 +9,7 @@ img{display:block;width:100%;height:auto;max-width:800px;border-radius:12px}vide
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;border-bottom:1px solid #ccdcd4;padding:12px 6px}th{background:#e6f0eb}td:has(audio){width:55%;font-weight:650}pre{overflow:auto;background:#15272a;color:#c3ffe3;border-radius:10px;padding:18px;line-height:1.6}code{font-size:14px}p code,li code{background:#e1ece6;padding:2px 5px;overflow-wrap:anywhere}li{margin:8px 0}
 @media(max-width:650px){body{font-size:15px}nav b{font-size:10px}button{padding:9px 12px}table:has(audio) thead{display:none}table:has(audio) tr{display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ccdcd4;padding:9px 0}table:has(audio) td{border:none;font-size:14px;padding:5px}table td:has(audio){width:100%}td:first-child:has(a[href*="youtube.com"]){font-weight:700}td:first-child:has(a[href*="youtube.com"])::before{content:"▶ YouTube  ";color:#0c5148}td:last-child{margin-left:auto}}
 </style>
-<nav><b>LOCAL AGENT COMPOSER / 0.2</b><div role="tablist" aria-label="Language"><button role="tab" aria-controls="ja" id="tab-ja" aria-selected="true">日本語</button><button role="tab" aria-controls="en" id="tab-en" aria-selected="false">English</button></div></nav>
+<nav><b>LOCAL AGENT COMPOSER</b><div role="tablist" aria-label="Language"><button role="tab" aria-controls="ja" id="tab-ja" aria-selected="true">日本語</button><button role="tab" aria-controls="en" id="tab-en" aria-selected="false">English</button></div></nav>
 <h1>Yuranevo</h1><section id="ja" role="tabpanel" aria-labelledby="tab-ja" lang="ja" ><div class="hero"><p><strong>CPUだけで作曲・音声合成。v0.2.0 の15曲のテストで、CLIのピークRAMは約5〜11 MiB。</strong></p><p><a href="Listen.html#ja">26曲を連続再生 ↗</a></p>
 <p>Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、352音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。</p>
 <p>ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。</p>
@@ -28,7 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;b
 <h2 id="エージェントで最初の一曲を作る">エージェントで最初の一曲を作る</h2>
 <p><code>START_HERE.txt</code> があるフォルダーを Codex、Claude Code、Antigravity などで開きます。<code>build</code> は実行ファイルの保存先です。</p>
 <blockquote>
-<p>Yuranevo で <code>tools/sand-brief.json</code> から一曲作ってください。手元の実行ファイルを <code>--version</code> で確認し、なければ https://github.com/BigNekoGames/yuranevo/releases/latest の配布版を使ってください。入手できなければビルドせずに知らせてください。楽譜を <code>first.json</code> に保存し、検証に成功したら <code>first.wav</code> に書き出してください。元のファイルは残し、同名のファイルがあれば新しい名前を使ってください。</p>
+<p>Yuranevo で <code>tools/sand-brief.json</code> から一曲作ってください。手元の実行ファイルを <code>--version</code> で確認し、なければ <a href="https://github.com/BigNekoGames/yuranevo/releases/latest">https://github.com/BigNekoGames/yuranevo/releases/latest</a> の配布版を使ってください。入手できなければビルドせずに知らせてください。楽譜を <code>first.json</code> に保存し、検証に成功したら <code>first.wav</code> に書き出してください。元のファイルは残し、同名のファイルがあれば新しい名前を使ってください。</p>
 </blockquote>
 <p>手動で作曲するには、同じフォルダーでお使いの OS に合う3行を順に実行します。</p>
 <h3>Windows x64（PowerShell）</h3>
@@ -510,7 +510,7 @@ python -B tools/listen.py out/listening
 <h2 id="compose-your-first-track-with-an-agent">Compose your first track with an agent</h2>
 <p>Open the extracted folder containing <code>START_HERE.txt</code> in Codex, Claude Code, Antigravity or another shell-capable agent. The <code>build</code> folder already contains the executable.</p>
 <blockquote>
-<p>Compose a track from <code>tools/sand-brief.json</code> with Yuranevo. Check the local executable with <code>--version</code>. If missing, use the package from https://github.com/BigNekoGames/yuranevo/releases/latest for this OS. If unavailable, report the issue. Do not build from source. Save the score as <code>first.json</code>, validate it, then render <code>first.wav</code> if validation succeeds. Keep the original files and use fresh names if either output already exists.</p>
+<p>Compose a track from <code>tools/sand-brief.json</code> with Yuranevo. Check the local executable with <code>--version</code>. If missing, use the package from <a href="https://github.com/BigNekoGames/yuranevo/releases/latest">https://github.com/BigNekoGames/yuranevo/releases/latest</a> for this OS. If unavailable, report the issue. Do not build from source. Save the score as <code>first.json</code>, validate it, then render <code>first.wav</code> if validation succeeds. Keep the original files and use fresh names if either output already exists.</p>
 </blockquote>
 <p>To do this yourself, run the three commands for your OS in the same folder.</p>
 <h3>Windows x64 (PowerShell)</h3>

@@ -45,7 +45,7 @@ const translations = {
   "やり直す (Ctrl+Shift+Z)": "Redo (Ctrl+Shift+Z)",
   "やり直す": "Redo",
   "新規": "New",
-  "新しい生成方式を使うには、エンジンを再ビルドしてください。": "Rebuild the engine to use the new generator.",
+  "新しい生成方式を使うには、GitHub Releases から対応する配布版を入手してください。": "Get a compatible package from GitHub Releases to use the new generator.",
   "伴奏の編成": "Arrangement",
   "区間に合わせる": "Adaptive",
   "少人数": "Sparse",

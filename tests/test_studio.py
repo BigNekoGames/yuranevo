@@ -4,6 +4,11 @@ import http.client
 import importlib.util
 import io
 import json
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
 import threading
 import unittest
 import wave
@@ -14,6 +19,36 @@ from common import ROOT, song
 spec = importlib.util.spec_from_file_location("local_studio", ROOT / "studio" / "studio.py")
 studio = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(studio)
+
+
+class MissingEngine(unittest.TestCase):
+    def test_editor_points_to_release_when_cli_is_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp) / "studio"
+            folder.mkdir()
+            editor = shutil.copy(ROOT / "studio" / "studio.py", folder)
+            result = subprocess.run(
+                [sys.executable, "-B", editor, "--no-browser"], cwd=tmp, capture_output=True,
+                timeout=10,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"github.com/BigNekoGames/yuranevo/releases/", result.stderr)
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows launchers")
+    def test_launchers_never_compile_a_missing_engine(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            (folder / "build.cmd").write_text("@echo called>called.txt\n", encoding="ascii")
+            for name in ("Yuranevo.cmd", "Studio.cmd"):
+                shutil.copy(ROOT / name, folder)
+                with self.subTest(launcher=name):
+                    result = subprocess.run(
+                        ["cmd.exe", "/d", "/c", name], cwd=tmp, capture_output=True,
+                        input=b"\r\n", timeout=10,
+                    )
+                    self.assertFalse((folder / "called.txt").exists())
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(b"github.com/BigNekoGames/yuranevo/releases/", result.stderr)
 
 
 class Studio(unittest.TestCase):

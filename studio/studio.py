@@ -227,7 +227,10 @@ def main():
     parser.add_argument("--lang", choices=("ja", "en"), default="ja", help="Initial Yuranevo language")
     args = parser.parse_args()
     if not EXE.is_file():
-        raise SystemExit("Build lac first. See README.md.")
+        raise SystemExit(
+            f"Missing {EXE.name}. Run the editor from the extracted package for your OS. "
+            "https://github.com/BigNekoGames/yuranevo/releases/latest"
+        )
     with Studio() as app:
         url = app.origin + ("/#en" if args.lang == "en" else "/")
         print(url, flush=True)

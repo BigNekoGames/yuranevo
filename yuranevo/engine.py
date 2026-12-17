@@ -22,7 +22,7 @@ class YuranevoError(RuntimeError):
 
 
 class Engine:
-    """Use an explicit executable, YURANEVO_ENGINE or this checkout's build."""
+    """Use an explicit executable, YURANEVO_ENGINE or the bundled CLI."""
 
     def __init__(self, executable: str | Path | None = None, *, timeout: float = 120):
         default = (
@@ -39,7 +39,9 @@ class Engine:
         if not self.executable.is_file():
             raise FileNotFoundError(
                 f"Yuranevo engine not found at {self.executable}. "
-                "Build lac or set YURANEVO_ENGINE to its full path."
+                "Set YURANEVO_ENGINE to the full path of a trusted lac executable "
+                "or extract the package for your OS from "
+                "https://github.com/BigNekoGames/yuranevo/releases/latest"
             )
         argv = [str(self.executable), command]
         if data is not None:

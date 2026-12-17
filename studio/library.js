@@ -573,7 +573,7 @@ export function composer(bank, apply) {
     return plan;
   }
   if (!supportsDevelopment) {
-    generator.title = tr('新しい生成方式を使うには、エンジンを再ビルドしてください。');
+    generator.title = tr('新しい生成方式を使うには、GitHub Releases から対応する配布版を入手してください。');
     fields.append(el('p', 'quiet sectionField', generator.title));
   }
   updatePlan();

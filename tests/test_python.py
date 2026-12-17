@@ -121,8 +121,9 @@ class PythonClient(Case):
         with self.assertRaises(ValueError):
             Song.from_dict(song(bpm=float("nan")))
         with patch.dict(os.environ, YURANEVO_ENGINE=str(self.dir / "absent")):
-            with self.assertRaisesRegex(FileNotFoundError, "YURANEVO_ENGINE"):
+            with self.assertRaisesRegex(FileNotFoundError, "YURANEVO_ENGINE") as missing:
                 Engine().call("help")
+            self.assertIn("github.com/BigNekoGames/yuranevo/releases/", str(missing.exception))
             self.assertTrue(Engine(EXE).call("help")["ok"])
 
     def test_compose_fit_midi_stems(self):
