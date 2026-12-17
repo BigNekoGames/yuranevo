@@ -1,5 +1,10 @@
 # 実装を読む
 
+## v0.7.0 の入口
+
+- [楽器・音階・奏法](world.md) の作例は `performance: "acoustic"` で鳴ります。[発音の調整](../src/response.cpp) は楽器・音域・強弱に応じて合成のパラメーターを変えます。弓弦と管は [orchestra.cpp](../src/orchestra.cpp)、撥弦は [plucked.cpp](../src/plucked.cpp) と [courses.cpp](../src/courses.cpp) を参照してください。
+- [装飾](../src/gestures.cpp) で音程や強弱の時間変化を定義します。楽譜に `performance` がない場合は `classic` を維持します。
+
 ## v0.6.0 の入口
 
 - [スタイル](../src/styles.hpp)で音色と発音位置を指定し、[和声進行](../src/idioms.cpp)で主音からの半音差と和音の種類を選びます。進行の明示指定が最優先です。旧スタイルと音階変更時は従来の和声生成を使います。

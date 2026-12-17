@@ -45,7 +45,7 @@
 | `breath` | 0〜1、息の量 | `wind` と `voice` |
 | `phones` | 位置と音素記号。母音や子音の響きをつなぐ | `vox_solo`、`vox_air`、`vox_machine` |
 
-`catalog.instruments[].expression` から使用可能な項目を取得できます。`catalog.expression.presets` は以下の15個です。
+`catalog.instruments[].expression` から使用可能な項目を取得できます。`catalog.expression.presets` は以下の15種と[世界の楽器向けの8種](world.md)を合わせた23種です。
 
 | 使う場面 | 指定名 |
 |---|---|

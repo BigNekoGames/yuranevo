@@ -4,22 +4,22 @@
 
 **CPUだけで作曲・音声合成。v0.2.0 の15曲のテストで、CLIのピークRAMは約5〜11 MiB。**
 
-Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、320音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。
+Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、352音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。
 
 ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。
 
-**v0.6.0**では、[128スタイルの早見表](docs/styles.md)から奏法や伴奏で選べます。[作曲法と音源のガイド](docs/methods.md)と[掛け合いの作例](docs/crossing.json)を使って、同じ音型を別の作曲法で展開したり、同じ楽譜で共鳴音源と従来音源を聴き比べたりできます。
+**v0.7.0** で楽器を32種追加しました。[藤の門](docs/wisteria.json) をGUIで開き、演奏音源の `acoustic` と `live` を切り替えると、篳篥の発音や余韻を聴き比べられます。[楽器・音階・奏法](docs/world.md) · [128スタイル](docs/styles.md) · [8つの作曲法](docs/methods.md)
 
 v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは **Linux 4.96〜10.00 MiB**、**Windows 4.96〜10.79 MiB**。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。[測定条件と曲別の結果](docs/linux.md)
 
-[Agent guide](docs/agent-guide.md) · [Python](docs/python.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [320 sounds](docs/sounds.md) · [MIT License](LICENSE) · [免責事項](DISCLAIMER.md#日本語)
+[Agent guide](docs/agent-guide.md) · [Python](docs/python.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [352 sounds](docs/sounds.md) · [MIT License](LICENSE) · [免責事項](DISCLAIMER.md#日本語)
 
 ## すぐに使う（推奨）
 
-**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.6.0)** で **v0.6.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
+**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.0)** で **v0.7.0 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
 
-- **Windows x64** — `Yuranevo-v0.6.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
-- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.6.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.6.0-Linux-x64.tar.gz` を実行します。
+- **Windows x64** — `Yuranevo-v0.7.0-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
+- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.7.0-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.7.0-Linux-x64.tar.gz` を実行します。
 
 同じリリースの `SHA256SUMS.txt` でダウンロードしたファイルの SHA-256 を照合できます。展開後は `START_HERE.txt` があるフォルダーを開いてください。
 
@@ -225,7 +225,7 @@ python -B tools/listen.py out/styles --styles
 python -B tools/listen.py out/listening
 ```
 
-最初のコマンドは新しい7曲と15音色を収めた約45 MBの試聴室を作ります。2つ目は同じ音型を128スタイルで作曲する比較ページです。小節の位置を保ったまま切り替え、作曲指示も取り出せます。3つ目は全15曲と全320音色で約485 MBです。必要なものだけ選べます。生成先の `index.html` を開くと、オフラインで再生、検索、WAV・楽譜の保存、曲の MIDI の取得ができます。この試聴室の生成先は Git の対象外です。
+最初のコマンドは新しい7曲と15音色を収めた約45 MBの試聴室を作ります。2つ目は同じ音型を128スタイルで作曲する比較ページです。小節の位置を保ったまま切り替え、作曲指示も取り出せます。3つ目は全15曲と全352音色を収録します。必要なものだけ選べます。生成先の `index.html` を開くと、オフラインで再生、検索、WAV・楽譜の保存、曲の MIDI の取得ができます。この試聴室の生成先は Git の対象外です。
 
 | 楽譜 | 聴きどころ |
 |---|---|
@@ -250,7 +250,7 @@ python -B tools/listen.py out/listening
 |---|---|
 | スタイル、モチーフ、コード進行から作曲する | [作曲指示と映像尺、MIDI](docs/compose.md) |
 | 手でメロディーや伴奏を書く | [楽譜の仕様](docs/score.md) |
-| どんな音があるか調べる | [320音色の一覧](docs/sounds.md) |
+| どんな音があるか調べる | [352音色の一覧](docs/sounds.md) |
 | しゃくり、息、音節、調律、エフェクトを加える | [演奏表現と音作り](docs/expression.md) |
 | 波形や変調経路からシンセを組む | [シンセの使い方](docs/synth.md) |
 | 任意のエージェントから動かす | [CLI とエラー処理](docs/agent-guide.md) |
@@ -276,7 +276,7 @@ Yuranevo（ユラネヴォ）は同じ JSON 楽譜を扱う任意のエディタ
 
 ## できることと制約
 
-固定の有音程楽器128、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は128スタイル、8つの作曲法、17音階、33の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。
+固定の有音程楽器160、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は128スタイル、8つの作曲法、25音階、33の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。
 
 ```powershell
 python -B -m unittest discover -s tests -v

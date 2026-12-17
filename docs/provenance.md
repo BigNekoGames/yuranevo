@@ -4,6 +4,12 @@
 
 Copyright (c) 2026 Big Neko Games
 
+## v0.7.0
+
+追加の楽器・奏法、楽譜「藤の門」と作曲指示「胡桃の舟」は本プロジェクト用に制作しました。楽器の応答は合成パラメーターで表現します。実音の比較に使った録音や外部モデルは同梱していません。
+
+The new instruments, gestures, Wisteria Gate score and Walnut Boat brief were created for Yuranevo. Playback uses synthesis parameters. Reference recordings and external models are not included.
+
 ## v0.6.0
 
 スタイルの進行・発音位置・奏法、作例 Crossing at Four、共鳴処理は本プロジェクト用に作成しました。追加サンプル、モデル、外部音源、依存パッケージはありません。ジャンル名は選曲の手掛かりです。第三者の楽曲、楽譜、録音、解説文を取り込んでいません。

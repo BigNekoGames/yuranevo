@@ -4,22 +4,22 @@
 
 **CPU-only composition and synthesis. The CLI used about 5–11 MiB of peak RAM across 15 example tracks in v0.2.0.**
 
-Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON brief or score to compose and arrange music with 320 sounds, then export 24-bit stereo WAV, stems or MIDI. The engine needs no GPU, external model or network connection.
+Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON brief or score to compose and arrange music with 352 sounds, then export 24-bit stereo WAV, stems or MIDI. The engine needs no GPU, external model or network connection.
 
 You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.
 
-**v0.6.0** · Browse the [128 styles](docs/styles.md) by technique and accompaniment. Try the [writing methods and sound guide](docs/methods.en.md) with the [call and response example](docs/crossing.json). Compare eight ways to develop a motif or switch between classic sound and live resonance on the same score.
+**v0.7.0** adds 32 instruments. Open [Wisteria Gate](docs/wisteria.json) in the editor and switch between Acoustic and Live resonance to compare the attack and decay of the hichiriki. [Instruments, scales and gestures](docs/world.md) · [128 styles](docs/styles.md) · [8 writing methods](docs/methods.en.md)
 
 In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 MiB on Linux** and **4.96 to 10.79 MiB on Windows**. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. [Measurement details by track](docs/linux.md)
 
-[Agent guide](docs/agent-guide.md) · [Python](docs/python.en.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [320 sounds](docs/sounds.md) · [MIT License](LICENSE) · [Disclaimer](DISCLAIMER.md#english)
+[Agent guide](docs/agent-guide.md) · [Python](docs/python.en.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [352 sounds](docs/sounds.md) · [MIT License](LICENSE) · [Disclaimer](DISCLAIMER.md#english)
 
 ## Quick start (recommended)
 
-Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.6.0)** and look under **v0.6.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
+Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.0)** and look under **v0.7.0 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
 
-- **Windows x64** — Download `Yuranevo-v0.6.0-Windows-x64.zip`, right-click it and choose **Extract All**.
-- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.6.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.6.0-Linux-x64.tar.gz` on Linux.
+- **Windows x64** — Download `Yuranevo-v0.7.0-Windows-x64.zip`, right-click it and choose **Extract All**.
+- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.7.0-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.7.0-Linux-x64.tar.gz` on Linux.
 
 Open the extracted folder containing `START_HERE.txt`. To verify the download, compare the archive’s SHA-256 hash with its entry in `SHA256SUMS.txt` from the same release.
 
@@ -223,7 +223,7 @@ python -B tools/listen.py out/listening
 ```
 
 
-Open the generated index.html. The three commands build a selection of seven tracks and 15 sounds (~45 MB), a comparison across 128 styles, and the full 15 examples and 320 sounds (~485 MB).
+Open the generated index.html. The three commands build a selection of seven tracks and 15 sounds (~45 MB), a comparison across 128 styles, and the full 15 examples and 352 sounds.
 
 ## Edit a score in the optional GUI
 
@@ -239,7 +239,7 @@ Compare [original](media/audio/sketch.mp3) → [steel pan](media/audio/studio-ed
 
 ## Scope and documentation
 
-128 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 128 styles, 8 writing methods, 17 scales and 33 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.
+160 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 128 styles, 8 writing methods, 25 scales and 33 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.
 
 Read the [English agent guide and runnable client](docs/agent-guide.md). Further references in Japanese cover [Yuranevo](docs/studio.md), [composition and timing](docs/compose.md), [score fields](docs/score.md), [sound design](docs/synth.md), [expression](docs/expression.md), [engine internals](docs/engine.md), [verification](docs/verification-v02.md), [comparison](docs/comparison.md) and [provenance](docs/provenance.md).
 
