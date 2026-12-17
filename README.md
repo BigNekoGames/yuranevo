@@ -8,28 +8,30 @@ Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量�
 
 ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。
 
+**作曲する方・AIエージェントへ**　手元に使える実行ファイルがあればそのまま使えます。初めてなら [GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/latest) の配布版を選んでください。クローンもビルドも不要です。
+
 **v0.7.1** では、楽譜や作曲指示の最上位に `"performance": "expressive"` を指定すると、全352音色で連打の間隔や奏法に合わせて響きが変わります。[石段](docs/touch.json) でピアノと弦の余韻を、[夜の電線](docs/nightwire.json) でシンセと合成声の変化を試せます。[奏法と余韻](docs/expressive.md) · [楽器・音階・奏法](docs/world.md) · [128スタイル](docs/styles.md) · [8つの作曲法](docs/methods.md)
 
 v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは **Linux 4.96〜10.00 MiB**、**Windows 4.96〜10.79 MiB**。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。[測定条件と曲別の結果](docs/linux.md)
 
 [Agent guide](docs/agent-guide.md) · [Python](docs/python.md) · [Brief schema](schema/brief.v1.schema.json) · [Score schema](schema/score.v1.schema.json) · [352 sounds](docs/sounds.md) · [MIT License](LICENSE) · [免責事項](DISCLAIMER.md#日本語)
 
-## すぐに使う（推奨）
+## すぐに使う
 
-**[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1)** で **v0.7.1 → Assets** を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。
+**[v0.7.1 の配布ファイル](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1)** には作曲用の実行ファイルが入っています。CLI だけなら Python も不要です。実行する環境に合うファイルを選びます。
 
-- **Windows x64** — `Yuranevo-v0.7.1-Windows-x64.zip` を右クリックし、**すべて展開** を選びます。
-- **Linux x64**（WSL2 上の Ubuntu 24.04 で検証）— `Yuranevo-v0.7.1-Linux-x64.tar.gz` を保存した場所で `tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz` を実行します。
+- **Windows x64** — [Yuranevo-v0.7.1-Windows-x64.zip](https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/Yuranevo-v0.7.1-Windows-x64.zip)
+- **Linux x64**（WSL2 の Ubuntu 24.04 で検証）— [Yuranevo-v0.7.1-Linux-x64.tar.gz](https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/Yuranevo-v0.7.1-Linux-x64.tar.gz)
 
-同じリリースの `SHA256SUMS.txt` でダウンロードしたファイルの SHA-256 を照合できます。展開後は `START_HERE.txt` があるフォルダーを開いてください。
+同じリリースの [SHA256SUMS.txt](https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/SHA256SUMS.txt) と SHA-256 が一致したら、新しいフォルダーに展開します。Windows では右クリックで **すべて展開**、Linux では `tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz` を使います。
 
-**配布ファイルが見つからない場合**は[ソースからビルド](#ソースからビルドする)してください。**Code → Download ZIP** と **Source code** には実行ファイルが含まれません。
+**実行ファイルがないとき**　Git クローン、**Code → Download ZIP**、**Source code** には含まれません。上の配布版を別の場所に展開してください。エージェントは入手できない場合や検証に失敗した場合、理由を伝え、ビルドやコンパイラーの導入に進まないでください。
 
 ## エージェントで最初の一曲を作る
 
-`build` と `tools` があるフォルダーを Codex、Claude Code、Antigravity などで開き、次のように依頼します。
+`START_HERE.txt` があるフォルダーを Codex、Claude Code、Antigravity などで開きます。`build` は実行ファイルの保存先です。
 
-> `tools/sand-brief.json` を使って一曲作ってください。楽譜を `first.json` に保存し、検証に成功したら `first.wav` に書き出してください。元のファイルは残し、同名のファイルがあれば新しい名前を使ってください。
+> Yuranevo で `tools/sand-brief.json` から一曲作ってください。手元の実行ファイルを `--version` で確認し、なければ https://github.com/BigNekoGames/yuranevo/releases/latest の配布版を使ってください。入手できなければビルドせずに知らせてください。楽譜を `first.json` に保存し、検証に成功したら `first.wav` に書き出してください。元のファイルは残し、同名のファイルがあれば新しい名前を使ってください。
 
 手動で作曲するには、同じフォルダーでお使いの OS に合う3行を順に実行します。
 
@@ -70,29 +72,6 @@ song.render("music.wav")
 4拍ごとにコードが変わり、ヴァイオリンが冒頭の3音を弾きます。ジャズのドラムはキック、ブラシ、ライドに分かれます。再実行時は新しい出力名を選んでください。
 
 [Python ガイド](docs/python.md) · [デモ](python_demo.py)は毎回新しいフォルダーに曲を保存します。Windows では `py -3 python_demo.py`、Linux では `python3 python_demo.py` で実行します。
-
-## ソースからビルドする
-
-ビルド済み版を使う場合は、この手順を省けます。開発する場合は、GitHub の **Code → Download ZIP** を展開するか、リポジトリをクローンし、`src` と `tools` があるフォルダーで実行します。
-
-### Windows でビルドする
-
-MSVC の C++ ビルドツールと Windows SDK をインストールし、PowerShell で実行します。
-
-```powershell
-.\build.cmd
-```
-
-### Linux でビルドする
-
-Ubuntu で `g++` が未導入なら、`sudo apt update`、`sudo apt install g++` の順に実行します。
-
-```sh
-mkdir -p build
-g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
-```
-
-ビルドに成功したら、同じフォルダーで[最初の一曲を作る手順](#エージェントで最初の一曲を作る)に進みます。
 
 **v0.5.0**では、サビを残してAメロの後半だけ直せます。[部分編集ガイド](docs/revision.md)で、旋律を保った和声付け、反復の診断、過去曲のフレーズ検索、テンポと拍子の変更を試せます。GUIの「部分編集」では変更前と変更後を聴き比べてから適用できます。
 
@@ -277,6 +256,10 @@ Yuranevo（ユラネヴォ）は同じ JSON 楽譜を扱う任意のエディタ
 ## できることと制約
 
 固定の有音程楽器160、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は128スタイル、8つの作曲法、25音階、33の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。
+
+## ソースからビルドする
+
+エンジンを開発する場合や、ソースからのビルドを明示的に依頼された場合は、[開発者向けの手順](docs/build.md)を参照してください。
 
 ```powershell
 python -B -m unittest discover -s tests -v

@@ -94,6 +94,34 @@ class Manual(Case):
             self.assertLess(validate, render)
             self.assertLess(render, video)
 
+    def test_music_setup_points_to_prebuilt_packages(self):
+        releases = "https://github.com/BigNekoGames/yuranevo/releases/"
+        for name in (
+            "AGENTS.md", "docs/agent-guide.md", "docs/python.md", "docs/python.en.md",
+            "docs/studio.md", "README.md", "README.en.md", "README.html",
+        ):
+            with self.subTest(name=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertIn(releases + "latest", text)
+                self.assertIn("START_HERE.txt", text)
+                # Keep compiler commands in the developer guide.
+                self.assertNotIn("build.cmd", text)
+                self.assertNotIn("g++ -std", text)
+
+    def test_quick_starts_link_to_the_same_release_assets(self):
+        japanese = (ROOT / "README.md").read_text(encoding="utf-8")
+        english = (ROOT / "README.en.md").read_text(encoding="utf-8")
+        html = (ROOT / "README.html").read_text(encoding="utf-8")
+        tag = re.search(r"releases/tag/(v\d+\.\d+\.\d+)", japanese)
+        self.assertIsNotNone(tag)
+        version = tag[1]
+        for page in (japanese, english, *html.split('<section id="')[1:]):
+            setup = page.split("lac.exe compose", 1)[0]
+            base = f"https://github.com/BigNekoGames/yuranevo/releases/download/{version}/"
+            self.assertIn(base + "SHA256SUMS.txt", setup)
+            self.assertIn(base + f"Yuranevo-{version}-Windows-x64.zip", setup)
+            self.assertIn(base + f"Yuranevo-{version}-Linux-x64.tar.gz", setup)
+
     def test_showcase_covers_each_listening_example(self):
         tracks = json.loads((ROOT / "tools/showcase/tracks.json").read_bytes())
         expected = {file.stem for file in (ROOT / "media/audio").glob("*.mp3")}

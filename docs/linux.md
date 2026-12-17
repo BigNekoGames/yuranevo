@@ -41,9 +41,9 @@ Linux reports peak resident set size (`ru_maxrss`). The [earlier Windows measure
 
 ## Ubuntu で再現する / Reproduce on Ubuntu
 
-README の手順でビルドし、リポジトリ直下で次を実行します。出力先には新しい名前を使います。
+[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/latest) の Linux x64 版を展開し、`START_HERE.txt` があるフォルダーで次を実行します。出力先には新しい名前を使います。エンジンの変更を検証する場合は [開発者向けの手順](build.md) でビルドしたフォルダーを使ってください。
 
-After building as described in the README, run these commands from the repository root with fresh output names.
+Run these commands in the extracted Linux x64 release folder with fresh output names. To test engine changes, use your [development build](build.md) instead.
 
 ```sh
 python3 -B -m unittest discover -s tests -v

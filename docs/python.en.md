@@ -8,9 +8,9 @@ For v0.5.0 see [revising a passage](revision.en.md) for `song.revise()`, `song.d
 
 ## First track
 
-1. Build the native engine once. On Windows x64, install the MSVC tools and Windows SDK, then run `.\build.cmd` at the repository root. On Ubuntu 24.04 x86-64 with G++ installed, run `mkdir -p build` and then `g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac`. Skip the build if you already have the executable.
+1. Reuse a local package or get the Windows x64 or Linux x64 package from [GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/latest). Follow the [quick start](../README.en.md#quick-start-recommended) and open the folder containing `START_HERE.txt`. The release includes both the engine and Python wrapper. No build or pip install is needed.
 2. Run `python python_demo.py` there. On Ubuntu use `python3` instead of `python` throughout this guide. Each run saves a new take of *Pavilion at Dusk*, a seven-part piece for shakuhachi, koto and a small jazz ensemble, in `out/pavilion-…/`. Listen to the WAV, open the JSON in the editor, or import the MIDI into a DAW.
-3. To write your own music, save this as `my_song.py` at the repository root and run `python my_song.py`. Create parent directories first. Choose new filenames and a fresh stem directory for every take.
+3. To write your own music, save this as `my_song.py` in the same folder and run `python my_song.py`. Create parent directories first. Choose new filenames and a fresh stem directory for every take.
 
 ```python
 from yuranevo import Song
@@ -108,10 +108,10 @@ Yuranevo comes without warranty or individual support. Before publishing or mone
 
 ## Use from another project
 
-No installation is required at the repository root. Optionally run `python -m pip install .`. The Python distribution contains the wrapper only. Point it at a trusted, separately built native executable. Resolution order is as follows.
+No installation is required in the extracted folder. To import the wrapper elsewhere, optionally run `python -m pip install .`. This installs only the wrapper. Point it at the executable from a trusted release. The wrapper uses this order of precedence.
 
 1. Pass `Song(engine=Engine(executable=path))` to select an executable explicitly.
-2. Set the `YURANEVO_ENGINE` environment variable. In PowerShell at the repository root, use `$env:YURANEVO_ENGINE = (Resolve-Path .\build\lac.exe).Path`. On Linux use `export YURANEVO_ENGINE="$PWD/build/lac"` from the repository root.
+2. Set the `YURANEVO_ENGINE` environment variable from the extracted folder. In PowerShell use `$env:YURANEVO_ENGINE = (Resolve-Path .\build\lac.exe).Path`. On Linux use `export YURANEVO_ENGINE="$PWD/build/lac"`.
 3. Otherwise the wrapper looks for `build/lac.exe` or `build/lac` adjacent to the `yuranevo/` package directory.
 
 For offline installation with setuptools 77+ and wheel already available, use `python -m pip install --no-index --no-build-isolation .`. There are no third-party runtime dependencies.

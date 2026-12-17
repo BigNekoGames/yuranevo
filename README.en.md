@@ -8,6 +8,8 @@ Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON br
 
 You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.
 
+**Musicians and AI agents** can reuse a compatible local executable or get a prebuilt package from [GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/latest). No clone or build is needed.
+
 **v0.7.1** adds touch response to all 352 sounds. Set `"performance": "expressive"` at the top level of a score or brief. Hear piano and string resonance in [Stone Steps](docs/touch.json) and the synths and vowels in [Night Wire](docs/nightwire.json). [Expressive](docs/expressive.md#english) · [Instruments, scales and gestures](docs/world.md) · [128 styles](docs/styles.md) · [8 writing methods](docs/methods.en.md)
 
 In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 MiB on Linux** and **4.96 to 10.79 MiB on Windows**. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. [Measurement details by track](docs/linux.md)
@@ -16,20 +18,20 @@ In v0.2.0, across three renders per track, peak RAM ranged from **4.96 to 10.00 
 
 ## Quick start (recommended)
 
-Open **[GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1)** and look under **v0.7.1 → Assets**. Both packages include the command-line engine. You can compose music without installing a compiler or Python.
+The **[v0.7.1 release](https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1)** includes the CLI. It runs without Python. Choose the package for the environment where the engine will run.
 
-- **Windows x64** — Download `Yuranevo-v0.7.1-Windows-x64.zip`, right-click it and choose **Extract All**.
-- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — Download `Yuranevo-v0.7.1-Linux-x64.tar.gz` and run `tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz` on Linux.
+- **Windows x64** — [Yuranevo-v0.7.1-Windows-x64.zip](https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/Yuranevo-v0.7.1-Windows-x64.zip)
+- **Linux x64** (tested on Ubuntu 24.04 under WSL2) — [Yuranevo-v0.7.1-Linux-x64.tar.gz](https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/Yuranevo-v0.7.1-Linux-x64.tar.gz)
 
-Open the extracted folder containing `START_HERE.txt`. To verify the download, compare the archive’s SHA-256 hash with its entry in `SHA256SUMS.txt` from the same release.
+Match the archive’s SHA-256 against [SHA256SUMS.txt](https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/SHA256SUMS.txt) from the same release before extracting into a fresh folder. On Windows, right-click and choose **Extract All**. On Linux, run `tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz`.
 
-**If the packages are unavailable**, [build from source](#build-from-source). The **Code → Download ZIP** and **Source code** archives contain no executable.
+**Missing executable?** A Git clone, **Code → Download ZIP** and GitHub’s **Source code** archives omit the executable. Extract the package above separately. If a download is blocked or verification fails, agents should report the issue and stop. Do not compile or install build tools as a fallback.
 
 ## Compose your first track with an agent
 
-Open the folder containing `build` and `tools` in Codex, Claude Code, Antigravity or another agent that can run shell commands. Try this prompt.
+Open the extracted folder containing `START_HERE.txt` in Codex, Claude Code, Antigravity or another shell-capable agent. The `build` folder already contains the executable.
 
-> Compose a track from `tools/sand-brief.json`. Save the score as `first.json`, validate it, then render `first.wav` if validation succeeds. Keep the original files and use fresh names if either output already exists.
+> Compose a track from `tools/sand-brief.json` with Yuranevo. Check the local executable with `--version`. If missing, use the package from https://github.com/BigNekoGames/yuranevo/releases/latest for this OS. If unavailable, report the issue. Do not build from source. Save the score as `first.json`, validate it, then render `first.wav` if validation succeeds. Keep the original files and use fresh names if either output already exists.
 
 To do this yourself, run the three commands for your OS in the same folder.
 
@@ -70,29 +72,6 @@ song.render("music.wav")
 Each chord lasts four beats. The violin plays three opening notes and the jazz kit adds separate kick, brush and ride parts. Use a fresh filename for each render.
 
 See the [Python guide](docs/python.en.md). The [demo](python_demo.py) saves each take in a new folder. Run `py -3 python_demo.py` on Windows or `python3 python_demo.py` on Linux.
-
-## Build from source
-
-Skip this section if you downloaded a prebuilt package. For development, clone the repository or extract **Code → Download ZIP**. Run the build commands in the folder containing `src` and `tools`.
-
-### Build on Windows
-
-Install the MSVC C++ build tools and Windows SDK, then run this in PowerShell.
-
-```powershell
-.\build.cmd
-```
-
-### Build on Linux
-
-On Ubuntu, install `g++` if needed by running `sudo apt update` followed by `sudo apt install g++`.
-
-```sh
-mkdir -p build
-g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
-```
-
-After the build succeeds, [compose your first track](#compose-your-first-track-with-an-agent) in the same folder.
 
 **Yuranevo v0.5.0** lets you rewrite part of a verse while keeping the chorus. See the [revision guide](docs/revision.en.md) to harmonize a melody, diagnose repetition, search earlier scores and change tempo or meter. Choose **Revise** in the editor to preview the original and the new take before applying.
 
@@ -242,6 +221,10 @@ Compare [original](media/audio/sketch.mp3) → [steel pan](media/audio/studio-ed
 160 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 128 styles, 8 writing methods, 25 scales and 33 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.
 
 Read the [English agent guide and runnable client](docs/agent-guide.md). Further references in Japanese cover [Yuranevo](docs/studio.md), [composition and timing](docs/compose.md), [score fields](docs/score.md), [sound design](docs/synth.md), [expression](docs/expression.md), [engine internals](docs/engine.md), [verification](docs/verification-v02.md), [comparison](docs/comparison.md) and [provenance](docs/provenance.md).
+
+## Build from source
+
+Use the [developer instructions](docs/build.md) for engine development or an explicit request to build from source.
 
 To run the tests, use `python -B -m unittest discover -s tests -v` on Windows or `python3 -B -m unittest discover -s tests -v` on Linux.
 

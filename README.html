@@ -13,21 +13,22 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;b
 <h1>Yuranevo</h1><section id="ja" role="tabpanel" aria-labelledby="tab-ja" lang="ja" ><div class="hero"><p><strong>CPUだけで作曲・音声合成。v0.2.0 の15曲のテストで、CLIのピークRAMは約5〜11 MiB。</strong></p><p><a href="Listen.html#ja">26曲を連続再生 ↗</a></p>
 <p>Yuranevo（ユラネヴォ）は、AIエージェントから使える超軽量のローカル作曲ツールです。作曲指示や楽譜を JSON で渡すと、352音色を使って編曲し、ステレオ24ビット WAV、パート別 WAV、MIDI を書き出せます。エンジンは GPU・外部モデル・ネット接続なしで動きます。</p>
 <p>ブラウザーのGUIでも作曲できます。音符をドラッグしてメロディーを編集したり、楽器を切り替えて音色を聴き比べたりできます。</p>
+<p><strong>作曲する方・AIエージェントへ</strong>　手元に使える実行ファイルがあればそのまま使えます。初めてなら <a href="https://github.com/BigNekoGames/yuranevo/releases/latest">GitHub Releases</a> の配布版を選んでください。クローンもビルドも不要です。</p>
 <p>v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは <strong>Linux 4.96〜10.00 MiB</strong>、<strong>Windows 4.96〜10.79 MiB</strong>。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。<a href="docs/linux.md">測定条件と曲別の結果</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">352 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-ja">免責事項</a></p>
-</div><h2>すぐに使う（推奨）</h2>
+</div><h2>すぐに使う</h2>
 <p><strong>v0.7.1</strong> では、楽譜や作曲指示の最上位に <code>"performance": "expressive"</code> を指定すると、全352音色で連打の間隔や奏法に合わせて響きが変わります。<a href="docs/touch.json">石段</a> でピアノと弦の余韻を、<a href="docs/nightwire.json">夜の電線</a> でシンセと合成声の変化を試せます。<a href="docs/expressive.md">奏法と余韻</a> · <a href="docs/world.md">楽器・音階・奏法</a> · <a href="docs/styles.md">128スタイル</a> · <a href="docs/methods.md">8つの作曲法</a></p>
-<p><strong><a href="https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1">GitHub Releases</a></strong> で <strong>v0.7.1 → Assets</strong> を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。</p>
+<p><strong><a href="https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1">v0.7.1 の配布ファイル</a></strong> には作曲用の実行ファイルが入っています。CLI だけなら Python も不要です。実行する環境に合うファイルを選びます。</p>
 <ul>
-<li><strong>Windows x64</strong> — <code>Yuranevo-v0.7.1-Windows-x64.zip</code> を右クリックし、<strong>すべて展開</strong> を選びます。</li>
-<li><strong>Linux x64</strong>（WSL2 上の Ubuntu 24.04 で検証）— <code>Yuranevo-v0.7.1-Linux-x64.tar.gz</code> を保存した場所で <code>tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz</code> を実行します。</li>
+<li><strong>Windows x64</strong> — <a href="https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/Yuranevo-v0.7.1-Windows-x64.zip">Yuranevo-v0.7.1-Windows-x64.zip</a></li>
+<li><strong>Linux x64</strong>（WSL2 の Ubuntu 24.04 で検証）— <a href="https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/Yuranevo-v0.7.1-Linux-x64.tar.gz">Yuranevo-v0.7.1-Linux-x64.tar.gz</a></li>
 </ul>
-<p>同じリリースの <code>SHA256SUMS.txt</code> でダウンロードしたファイルの SHA-256 を照合できます。展開後は <code>START_HERE.txt</code> があるフォルダーを開いてください。</p>
-<p><strong>配布ファイルが見つからない場合</strong>は<a href="#%E3%82%BD%E3%83%BC%E3%82%B9%E3%81%8B%E3%82%89%E3%83%93%E3%83%AB%E3%83%89%E3%81%99%E3%82%8B">ソースからビルド</a>してください。<strong>Code → Download ZIP</strong> と <strong>Source code</strong> には実行ファイルが含まれません。</p>
+<p>同じリリースの <a href="https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/SHA256SUMS.txt">SHA256SUMS.txt</a> と SHA-256 が一致したら、新しいフォルダーに展開します。Windows では右クリックで <strong>すべて展開</strong>、Linux では <code>tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz</code> を使います。</p>
+<p><strong>実行ファイルがないとき</strong>　Git クローン、<strong>Code → Download ZIP</strong>、<strong>Source code</strong> には含まれません。上の配布版を別の場所に展開してください。エージェントは入手できない場合や検証に失敗した場合、理由を伝え、ビルドやコンパイラーの導入に進まないでください。</p>
 <h2 id="エージェントで最初の一曲を作る">エージェントで最初の一曲を作る</h2>
-<p><code>build</code> と <code>tools</code> があるフォルダーを Codex、Claude Code、Antigravity などで開き、次のように依頼します。</p>
+<p><code>START_HERE.txt</code> があるフォルダーを Codex、Claude Code、Antigravity などで開きます。<code>build</code> は実行ファイルの保存先です。</p>
 <blockquote>
-<p><code>tools/sand-brief.json</code> を使って一曲作ってください。楽譜を <code>first.json</code> に保存し、検証に成功したら <code>first.wav</code> に書き出してください。元のファイルは残し、同名のファイルがあれば新しい名前を使ってください。</p>
+<p>Yuranevo で <code>tools/sand-brief.json</code> から一曲作ってください。手元の実行ファイルを <code>--version</code> で確認し、なければ https://github.com/BigNekoGames/yuranevo/releases/latest の配布版を使ってください。入手できなければビルドせずに知らせてください。楽譜を <code>first.json</code> に保存し、検証に成功したら <code>first.wav</code> に書き出してください。元のファイルは残し、同名のファイルがあれば新しい名前を使ってください。</p>
 </blockquote>
 <p>手動で作曲するには、同じフォルダーでお使いの OS に合う3行を順に実行します。</p>
 <h3>Windows x64（PowerShell）</h3>
@@ -54,18 +55,6 @@ song.render(&quot;music.wav&quot;)
 </code></pre>
 <p>4拍ごとにコードが変わり、ヴァイオリンが冒頭の3音を弾きます。ジャズのドラムはキック、ブラシ、ライドに分かれます。再実行時は新しい出力名を選んでください。</p>
 <p><a href="docs/python.md">Python ガイド</a> · <a href="python_demo.py">デモ</a>は毎回新しいフォルダーに曲を保存します。Windows では <code>py -3 python_demo.py</code>、Linux では <code>python3 python_demo.py</code> で実行します。</p>
-<h2 id="ソースからビルドする">ソースからビルドする</h2>
-<p>ビルド済み版を使う場合は、この手順を省けます。開発する場合は、GitHub の <strong>Code → Download ZIP</strong> を展開するか、リポジトリをクローンし、<code>src</code> と <code>tools</code> があるフォルダーで実行します。</p>
-<h3>Windows でビルドする</h3>
-<p>MSVC の C++ ビルドツールと Windows SDK をインストールし、PowerShell で実行します。</p>
-<pre><code class="language-powershell">.\build.cmd
-</code></pre>
-<h3>Linux でビルドする</h3>
-<p>Ubuntu で <code>g++</code> が未導入なら、<code>sudo apt update</code>、<code>sudo apt install g++</code> の順に実行します。</p>
-<pre><code class="language-sh">mkdir -p build
-g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
-</code></pre>
-<p>ビルドに成功したら、同じフォルダーで<a href="#%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%81%A7%E6%9C%80%E5%88%9D%E3%81%AE%E4%B8%80%E6%9B%B2%E3%82%92%E4%BD%9C%E3%82%8B">最初の一曲を作る手順</a>に進みます。</p>
 <p><strong>v0.5.0</strong>では、サビを残してAメロの後半だけ直せます。<a href="docs/revision.md">部分編集ガイド</a>で、旋律を保った和声付け、反復の診断、過去曲のフレーズ検索、テンポと拍子の変更を試せます。GUIの「部分編集」では変更前と変更後を聴き比べてから適用できます。</p>
 <p><strong>v0.4.1</strong>では、個別の温度を4項目とも固定して共通の温度が効かないときに警告します。リズムだけ試すなら、リズムの温度だけを空欄にしてください。同じ楽譜が複数あれば、候補番号で確認できます。</p>
 <p><strong>v0.4.0</strong>では、同じ指示からGUIで4案、CLI・Pythonで2〜12案を作り、旋律やリズムの類似度を見ながら聴き比べられます。旋律・和声・リズム・編曲に別々のシードと温度を指定できます。<a href="docs/temperature.json">同じシードで温度を比較</a>する場合は「4案の比較方法」を切り替えます。別の曲を作るときは、シードや温度の変更だけに頼らず、主題や構成から作り分けてください。<a href="docs/contrast.json">ロックの作曲指示</a>や<a href="docs/after-hours.json">56小節のジャズ</a>を「自動作曲」で試せます。<a href="docs/compose.md">作曲ガイド</a> · <a href="docs/verification-v04.md">300曲の比較</a>。v0.3の指示を再現するときは <code>"generator":"develop03"</code>、v0.2には <code>"generator":"classic"</code> を使います。</p>
@@ -478,6 +467,8 @@ python -B tools/listen.py out/listening
 <p><a href="media/audio/sketch.mp3">原曲</a><audio controls preload="none" aria-label="原曲" src="media/audio/sketch.mp3"></audio> → <a href="media/audio/studio-edit.mp3">音色と音高の変更</a><audio controls preload="none" aria-label="音色と音高の変更" src="media/audio/studio-edit.mp3"></audio> → <a href="media/audio/layers.mp3">全4パート</a><audio controls preload="none" aria-label="全4パート" src="media/audio/layers.mp3"></audio> の順に聴き比べられます。<a href="media/scores/studio-edit.json">途中の楽譜</a> は上の JSON の練習と同じ内容です。</p>
 <h2>できることと制約</h2>
 <p>固定の有音程楽器160、編集可能なシンセパッチ128、打楽器64を収録しています。音色名は合成で目指した響きの目安です。作曲は128スタイル、8つの作曲法、25音階、33の伴奏パターンを使う規則ベースです。自然言語の解釈は人やエージェントが担当します。出力はステレオ24ビット PCM WAV、パート別 WAV、編集用の Standard MIDI File。歌詞の自動発音、外部プラグインの読み込み、ライブ演奏用の低遅延処理は未対応です。</p>
+<h2 id="ソースからビルドする">ソースからビルドする</h2>
+<p>エンジンを開発する場合や、ソースからのビルドを明示的に依頼された場合は、<a href="docs/build.md">開発者向けの手順</a>を参照してください。</p>
 <pre><code class="language-powershell">python -B -m unittest discover -s tests -v
 </code></pre>
 <p>Linux では <code>python3 -B -m unittest discover -s tests -v</code> を使います。テストは CLI を別プロセスで起動し、出力を読み直します。聴感の評価には試聴室を使ってください。</p>
@@ -504,21 +495,22 @@ python -B tools/listen.py out/listening
 <p>法令上、免除または制限できない責任は、この免責の対象外です。この案内は <a href="LICENSE">MIT ライセンス</a> を変更するものではなく、追加のライセンス条件を課すものでもありません。</p></section><section id="en" role="tabpanel" aria-labelledby="tab-en" lang="en" hidden><div class="hero"><p><strong>CPU-only composition and synthesis. The CLI used about 5–11 MiB of peak RAM across 15 example tracks in v0.2.0.</strong></p><p><a href="Listen.html#en">Play all 26 tracks ↗</a></p>
 <p>Yuranevo is a lightweight, offline music engine for AI agents. Give it a JSON brief or score to compose and arrange music with 352 sounds, then export 24-bit stereo WAV, stems or MIDI. The engine needs no GPU, external model or network connection.</p>
 <p>You can also compose in the browser-based GUI. Drag notes to edit a melody or switch instruments to hear how each one sounds.</p>
+<p><strong>Musicians and AI agents</strong> can reuse a compatible local executable or get a prebuilt package from <a href="https://github.com/BigNekoGames/yuranevo/releases/latest">GitHub Releases</a>. No clone or build is needed.</p>
 <p>In v0.2.0, across three renders per track, peak RAM ranged from <strong>4.96 to 10.00 MiB on Linux</strong> and <strong>4.96 to 10.79 MiB on Windows</strong>. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. <a href="docs/linux.md">Measurement details by track</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.en.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">352 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-en">Disclaimer</a></p>
 </div><h2>Quick start (recommended)</h2>
 <p><strong>v0.7.1</strong> adds touch response to all 352 sounds. Set <code>"performance": "expressive"</code> at the top level of a score or brief. Hear piano and string resonance in <a href="docs/touch.json">Stone Steps</a> and the synths and vowels in <a href="docs/nightwire.json">Night Wire</a>. <a href="docs/expressive.md#english">Expressive</a> · <a href="docs/world.md">Instruments, scales and gestures</a> · <a href="docs/styles.md">128 styles</a> · <a href="docs/methods.en.md">8 writing methods</a></p>
-<p>Open <strong><a href="https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1">GitHub Releases</a></strong> and look under <strong>v0.7.1 → Assets</strong>. Both packages include the command-line engine. You can compose music without installing a compiler or Python.</p>
+<p>The <strong><a href="https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.1">v0.7.1 release</a></strong> includes the CLI. It runs without Python. Choose the package for the environment where the engine will run.</p>
 <ul>
-<li><strong>Windows x64</strong> — Download <code>Yuranevo-v0.7.1-Windows-x64.zip</code>, right-click it and choose <strong>Extract All</strong>.</li>
-<li><strong>Linux x64</strong> (tested on Ubuntu 24.04 under WSL2) — Download <code>Yuranevo-v0.7.1-Linux-x64.tar.gz</code> and run <code>tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz</code> on Linux.</li>
+<li><strong>Windows x64</strong> — <a href="https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/Yuranevo-v0.7.1-Windows-x64.zip">Yuranevo-v0.7.1-Windows-x64.zip</a></li>
+<li><strong>Linux x64</strong> (tested on Ubuntu 24.04 under WSL2) — <a href="https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/Yuranevo-v0.7.1-Linux-x64.tar.gz">Yuranevo-v0.7.1-Linux-x64.tar.gz</a></li>
 </ul>
-<p>Open the extracted folder containing <code>START_HERE.txt</code>. To verify the download, compare the archive’s SHA-256 hash with its entry in <code>SHA256SUMS.txt</code> from the same release.</p>
-<p><strong>If the packages are unavailable</strong>, <a href="#build-from-source">build from source</a>. The <strong>Code → Download ZIP</strong> and <strong>Source code</strong> archives contain no executable.</p>
+<p>Match the archive’s SHA-256 against <a href="https://github.com/BigNekoGames/yuranevo/releases/download/v0.7.1/SHA256SUMS.txt">SHA256SUMS.txt</a> from the same release before extracting into a fresh folder. On Windows, right-click and choose <strong>Extract All</strong>. On Linux, run <code>tar -xzf Yuranevo-v0.7.1-Linux-x64.tar.gz</code>.</p>
+<p><strong>Missing executable?</strong> A Git clone, <strong>Code → Download ZIP</strong> and GitHub’s <strong>Source code</strong> archives omit the executable. Extract the package above separately. If a download is blocked or verification fails, agents should report the issue and stop. Do not compile or install build tools as a fallback.</p>
 <h2 id="compose-your-first-track-with-an-agent">Compose your first track with an agent</h2>
-<p>Open the folder containing <code>build</code> and <code>tools</code> in Codex, Claude Code, Antigravity or another agent that can run shell commands. Try this prompt.</p>
+<p>Open the extracted folder containing <code>START_HERE.txt</code> in Codex, Claude Code, Antigravity or another shell-capable agent. The <code>build</code> folder already contains the executable.</p>
 <blockquote>
-<p>Compose a track from <code>tools/sand-brief.json</code>. Save the score as <code>first.json</code>, validate it, then render <code>first.wav</code> if validation succeeds. Keep the original files and use fresh names if either output already exists.</p>
+<p>Compose a track from <code>tools/sand-brief.json</code> with Yuranevo. Check the local executable with <code>--version</code>. If missing, use the package from https://github.com/BigNekoGames/yuranevo/releases/latest for this OS. If unavailable, report the issue. Do not build from source. Save the score as <code>first.json</code>, validate it, then render <code>first.wav</code> if validation succeeds. Keep the original files and use fresh names if either output already exists.</p>
 </blockquote>
 <p>To do this yourself, run the three commands for your OS in the same folder.</p>
 <h3>Windows x64 (PowerShell)</h3>
@@ -545,18 +537,6 @@ song.render(&quot;music.wav&quot;)
 </code></pre>
 <p>Each chord lasts four beats. The violin plays three opening notes and the jazz kit adds separate kick, brush and ride parts. Use a fresh filename for each render.</p>
 <p>See the <a href="docs/python.en.md">Python guide</a>. The <a href="python_demo.py">demo</a> saves each take in a new folder. Run <code>py -3 python_demo.py</code> on Windows or <code>python3 python_demo.py</code> on Linux.</p>
-<h2 id="build-from-source">Build from source</h2>
-<p>Skip this section if you downloaded a prebuilt package. For development, clone the repository or extract <strong>Code → Download ZIP</strong>. Run the build commands in the folder containing <code>src</code> and <code>tools</code>.</p>
-<h3>Build on Windows</h3>
-<p>Install the MSVC C++ build tools and Windows SDK, then run this in PowerShell.</p>
-<pre><code class="language-powershell">.\build.cmd
-</code></pre>
-<h3>Build on Linux</h3>
-<p>On Ubuntu, install <code>g++</code> if needed by running <code>sudo apt update</code> followed by <code>sudo apt install g++</code>.</p>
-<pre><code class="language-sh">mkdir -p build
-g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
-</code></pre>
-<p>After the build succeeds, <a href="#compose-your-first-track-with-an-agent">compose your first track</a> in the same folder.</p>
 <p><strong>Yuranevo v0.5.0</strong> lets you rewrite part of a verse while keeping the chorus. See the <a href="docs/revision.en.md">revision guide</a> to harmonize a melody, diagnose repetition, search earlier scores and change tempo or meter. Choose <strong>Revise</strong> in the editor to preview the original and the new take before applying.</p>
 <p><strong>Yuranevo v0.4.1</strong> warns when all four individual temperatures override the global setting. To explore rhythm alone, leave only the rhythm temperature blank. If takes share an identical score, the comparison identifies them by number.</p>
 <p><strong>Yuranevo v0.4.0</strong> lets you audition four takes in the GUI or generate 2–12 with the CLI or Python. Set individual seeds and temperatures for melody, harmony, rhythm and arrangement. Use <a href="docs/temperature.json">this brief</a> to compare temperatures with one seed. To avoid repeating a song, write a new hook and structure before varying seeds or temperature. Try <a href="docs/contrast.json">a rock brief</a> or <a href="docs/after-hours.json">56 bars of jazz</a>. See the <a href="docs/agent-guide.md">agent guide</a> and <a href="docs/verification-v04.md">300-score comparison</a>. Use <code>"generator":"develop03"</code> for v0.3 briefs or <code>"generator":"classic"</code> for v0.2.</p>
@@ -853,6 +833,8 @@ python -B tools/listen.py out/listening
 <h2>Scope and documentation</h2>
 <p>160 pitched instruments, 128 editable synth patches and 64 percussion sounds are synthesized locally. The rule-based composer offers 128 styles, 8 writing methods, 25 scales and 33 accompaniment patterns. People or agents interpret natural language. Output includes stereo 24-bit PCM WAV, stems and Standard MIDI Files. Automatic lyric pronunciation, external plug-ins and low-latency live performance are outside this version.</p>
 <p>Read the <a href="docs/agent-guide.md">English agent guide and runnable client</a>. Further references in Japanese cover <a href="docs/studio.md">Yuranevo</a>, <a href="docs/compose.md">composition and timing</a>, <a href="docs/score.md">score fields</a>, <a href="docs/synth.md">sound design</a>, <a href="docs/expression.md">expression</a>, <a href="docs/engine.md">engine internals</a>, <a href="docs/verification-v02.md">verification</a>, <a href="docs/comparison.md">comparison</a> and <a href="docs/provenance.md">provenance</a>.</p>
+<h2 id="build-from-source">Build from source</h2>
+<p>Use the <a href="docs/build.md">developer instructions</a> for engine development or an explicit request to build from source.</p>
 <p>To run the tests, use <code>python -B -m unittest discover -s tests -v</code> on Windows or <code>python3 -B -m unittest discover -s tests -v</code> on Linux.</p>
 <h2>License</h2>
 <p>You can use, modify and redistribute Yuranevo under the <a href="LICENSE">MIT License</a>, including for commercial purposes. Keep the copyright and permission notices in all copies or substantial portions of the software. You can do this by including the LICENSE file when you redistribute it.</p>

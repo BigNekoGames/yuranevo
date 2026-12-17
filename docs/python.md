@@ -8,9 +8,9 @@ v0.5.0では `take = song.revise("regenerate", parts=["bass"], bars=[3, 4], lock
 
 ## 最初の一曲
 
-1. リポジトリ直下でエンジンを一度ビルドします。Windows x64 では MSVC と Windows SDK を用意して `.\build.cmd` を実行します。Ubuntu 24.04 x86-64 では `g++` を用意し、`mkdir -p build`、`g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac` の順に実行します。ビルド済みならこの手順は不要です。
+1. 手元の配布版を使います。初めてなら [GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/latest) の Windows x64 版または Linux x64 版を [README の手順](../README.md#すぐに使う) で展開し、`START_HERE.txt` があるフォルダーを開きます。Python ラッパーも同梱されているので、ビルドや pip でのインストールは不要です。
 2. 同じ場所で `python python_demo.py` を実行します。Ubuntu では、この例以降も `python` の代わりに `python3` を使います。尺八、箏、エレピなど7パートの曲が、毎回新しい `out/pavilion-…/` に保存されます。WAV で聴き、JSON をエディターで開き、MIDI を他の音楽制作ソフトに渡せます。
-3. 自分で書く場合は、以下をリポジトリ直下の `my_song.py` に保存し、`python my_song.py` で実行します。出力先の親フォルダーを用意し、毎回新しいファイル名とパート別フォルダー名を指定してください。
+3. 自分で書く場合は、以下を同じフォルダーの `my_song.py` に保存し、`python my_song.py` で実行します。出力先の親フォルダーを用意し、毎回新しいファイル名とパート別フォルダー名を指定してください。
 
 ```python
 from yuranevo import Song
@@ -108,10 +108,10 @@ Yuranevo は無保証で提供し、個別サポートは行いません。AI �
 
 ## 別のプロジェクトから呼ぶ
 
-リポジトリ直下からの実行にインストールは不要です。任意で `python -m pip install .` も使えます。Python パッケージにネイティブ実行ファイルは含まれません。ビルド済みの信頼できる実行ファイルを指定してください。
+展開先での実行にインストールは不要です。別のプロジェクトで使う場合は、任意で `python -m pip install .` も使えます。pip で入るのはラッパーだけです。実行ファイルには信頼できる配布版のものを指定してください。
 
 1. `Song(engine=Engine(executable=path))` の明示指定を最優先します。
-2. 次に環境変数 `YURANEVO_ENGINE` を参照します。PowerShell ではリポジトリ直下で `$env:YURANEVO_ENGINE = (Resolve-Path .\build\lac.exe).Path`、Linux のシェルでは `export YURANEVO_ENGINE="$PWD/build/lac"` と設定できます。
+2. 次に環境変数 `YURANEVO_ENGINE` を参照します。配布版のフォルダーで、PowerShell では `$env:YURANEVO_ENGINE = (Resolve-Path .\build\lac.exe).Path`、Linux のシェルでは `export YURANEVO_ENGINE="$PWD/build/lac"` と設定できます。
 3. どちらもない場合は `yuranevo/` の隣の `build/lac.exe` または `build/lac` を使います。
 
 オフラインでパッケージをビルドする場合は setuptools 77 以降と wheel を用意し、`python -m pip install --no-index --no-build-isolation .` を使います。実行時の追加パッケージはありません。

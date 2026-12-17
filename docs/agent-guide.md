@@ -1,5 +1,23 @@
 # Agent guide · engine 0.7.1 · score v1
 
+## Use the prebuilt CLI for music
+
+Yuranevo runs locally and exchanges UTF-8 JSON. Codex, Claude Code, Antigravity and other agents can use it from a shell. The engine needs no agent SDK, account, model, network connection or background service.
+
+1. **Reuse a trusted local copy.** Respect a requested version or executable path. In a release folder, run the appropriate version check below. If the engine is compatible, continue with [a typical job](#typical-job) offline. The `build/` directory already contains the executable.
+2. **If missing**, use the requested release or [the latest GitHub Release](https://github.com/BigNekoGames/yuranevo/releases/latest) when downloads are allowed. Under **Assets**, select `Yuranevo-<tag>-Windows-x64.zip` or `Yuranevo-<tag>-Linux-x64.tar.gz` for the environment that will run the CLI. The tag includes the leading `v`. A Git clone, **Download ZIP** and GitHub's **Source code** archives lack the executable.
+3. **Verify before extracting.** Use `Get-FileHash` or `sha256sum` to compare the archive's SHA-256 with the entry for its exact filename in the same release's `SHA256SUMS.txt`. Extract the complete package into a fresh directory. Open the folder containing `START_HERE.txt`, run the version check and inspect the JSON fields `ok` and `engine`.
+4. **If no compatible package is available**, report the OS, architecture and blocker. Ask for a trusted local copy. Stop on a checksum mismatch. Do not install a compiler or start a source build as a fallback. Reserve [source builds](build.md) for explicit requests and engine development.
+
+| Environment | Version check |
+|---|---|
+| Windows x64 · PowerShell | `.\build\lac.exe --version` |
+| Linux x64 · including x64 Ubuntu on WSL | `./build/lac --version` |
+
+In the examples, replace `lac` with the selected executable path. For Python 3.10+ see the [Song and Engine API](python.en.md). To use an existing engine from a separate Python project, set `YURANEVO_ENGINE` to its full path. See also the [Linux checks and memory measurements](linux.md).
+
+## Choose the musical approach
+
 Use `performance: "expressive"` for repeated strikes, joined bow and wind lines or shared instrument resonance. Try [Stone Steps](touch.json) and [compare modes](expressive.md#english). Keep the same score and seed during a comparison. Preserve the selected mode when revising approved material.
 
 See [world instruments](world.md#play-and-edit) for the new scales, tuning, drone backing and ornament controls. Audition the same score with `performance` set to `acoustic` and `live`. Check the instrument's supported expression keys before assigning a gesture.
@@ -7,18 +25,6 @@ See [world instruments](world.md#play-and-edit) for the new scales, tuning, dron
 Query `lac styles` for the [style index](styles.md), methods, rhythms and available drum lanes. See [methods and performance](methods.en.md) for the [editable example](crossing.json). Select the form, chord movement, motif and rests before changing seed or temperature. For revisions, preserve a saved score and record the engine version, resolved brief and seed. Use each style as a starting point and check historical details separately.
 
 To preserve approved passages, start from a saved score. Use [revise, diagnose and search](revision.en.md) with one-based inclusive bar ranges. Inspect `revision`, compare attacks outside the selection and preview both boundaries. Keep prior source files for rollback.
-
-This is a local executable with a UTF-8 JSON protocol. Any agent with permission to run a local process can use it, including Codex, Claude Code and Antigravity. No agent SDK, account, language model, network access or background process is needed by the engine.
-
-Use `build/lac.exe` on Windows or `./build/lac` on Linux x86-64. Build at the repository root with `.\build.cmd` on Windows. On Ubuntu 24.04, use the following with G++ installed.
-
-```sh
-mkdir -p build
-g++ -std=c++17 -O2 -pthread src/*.cpp -o build/lac
-./build/lac --version
-```
-
-See the [Linux checks and memory measurements](linux.md). For Python 3.10+ use the [Song and Engine API](python.en.md) or the standalone subprocess example below. The engine accepts the same bytes from any language.
 
 ## Rights and publication
 
@@ -128,7 +134,7 @@ Features missing from both scores are `null` and have zero weight. Missing from 
 
 ## Developing a melody over a longer form
 
-With the **v0.4.0 engine**, check `lac styles` for `generators` and `sections`. The older v0.2 executable does not accept the new brief fields. Start with [After Hours](after-hours.json), a 56-bar jazz example. Run `lac compose docs/after-hours.json -o take.json` from the repository root, then validate and render the score. In the editor, open the same brief and choose **Compose** to inspect it.
+With the **v0.4.0 engine**, check `lac styles` for `generators` and `sections`. The older v0.2 executable does not accept the new brief fields. Start with [After Hours](after-hours.json), a 56-bar jazz example. Run `lac compose docs/after-hours.json -o take.json` from the extracted folder, then validate and render the score. In the editor, open the same brief and choose **Compose** to inspect it.
 
 - **Harmony** · Omit `progression` for automatic changes. A list such as `["Dm7","G7"]` intentionally cycles every two bars, one chord per bar. Check `composition.progression_repeats` on stdout. With automatic harmony, `complexity` (0–1, default 0.52) adjusts chord colour, inversions and passing dominants. A bar can contain two chords. Use the beat offsets in `score.chords`.
 - **Melody** · A short `motif` uses scale degrees relative to 0. Strong notes follow chords. `variation` (0–1, default 0.65) governs changes in contour, rhythm and rests. At zero, chords, section roles and the ending can still alter the line. Keep the seed fixed to compare changes. For literal pitches or a specific rhythm, edit `theme.notes` in the score.
@@ -165,7 +171,7 @@ Expect 192000 frames at the default 48 kHz. Beats are zero-based quarter notes. 
 
 ## A client that edits a generated note
 
-Run at the project root in a new Python process (`python3` on Ubuntu). This example uses a fresh directory for each take and never invokes a shell.
+Run in the extracted folder in a new Python process (`python3` on Ubuntu). This example uses a fresh directory for each take and never invokes a shell.
 
 ```python
 import json

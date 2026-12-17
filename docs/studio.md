@@ -12,7 +12,7 @@ Choose **Revise**, click a bar and Shift-click the other end. Check only the par
 
 ## 起動して聴く
 
-Python 3.10 以降とブラウザーを用意します。追加の Python パッケージは不要です。[エンジンのビルド手順](../README.md)を済ませたら、リポジトリ直下で起動してください。
+Python 3.10 以降とブラウザーを用意します。手元の配布版、または [GitHub Releases](https://github.com/BigNekoGames/yuranevo/releases/latest) から [README の手順](../README.md#すぐに使う) で展開した配布版を使います。`START_HERE.txt` があるフォルダーで起動してください。ビルドや追加の Python パッケージは不要です。
 
 - **Windows** では `Yuranevo.cmd` を開きます。
 - **Linux** では `python3 -B studio/studio.py` を実行します。英語で始めるには `--lang en` を加えます。
