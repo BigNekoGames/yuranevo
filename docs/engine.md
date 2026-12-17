@@ -1,5 +1,10 @@
 # 実装を読む
 
+## v0.7.1 の演奏処理
+
+- [奏法と余韻](expressive.md) のサンプルは [石段](touch.json) です。[render.cpp](../src/render.cpp) の各トラックに [Player](../src/player.cpp) を1つ持たせ、発音前に同音の前回の打点と、直前の音の終わりからの時間を調べます。
+- 打点ごとの情報は [Stroke](../src/dsp.hpp) として楽器へ渡します。音ごとの減衰を処理してから、パートの合計を3つの共鳴帯に通し、その後にエフェクトをかけます。以前のモードではこの処理を省きます。
+
 ## v0.7.0 の入口
 
 - [楽器・音階・奏法](world.md) の作例は `performance: "acoustic"` で鳴ります。[発音の調整](../src/response.cpp) は楽器・音域・強弱に応じて合成のパラメーターを変えます。弓弦と管は [orchestra.cpp](../src/orchestra.cpp)、撥弦は [plucked.cpp](../src/plucked.cpp) と [courses.cpp](../src/courses.cpp) を参照してください。

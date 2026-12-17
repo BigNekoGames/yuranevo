@@ -71,7 +71,7 @@ class Courses final : public Voice {
         if (hammer)
             hammer_strings();
         else
-            pluck(t.score.performance == "acoustic");
+            pluck(t.score.acoustic());
         if (moving_pitch())
             body.reserve_pitch(gesture->max_pitch_ratio());
     }

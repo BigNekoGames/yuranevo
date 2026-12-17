@@ -1,4 +1,6 @@
-# Agent guide · engine 0.7.0 · score v1
+# Agent guide · engine 0.7.1 · score v1
+
+Use `performance: "expressive"` for repeated strikes, joined bow and wind lines or shared instrument resonance. Try [Stone Steps](touch.json) and [compare modes](expressive.md#english). Keep the same score and seed during a comparison. Preserve the selected mode when revising approved material.
 
 See [world instruments](world.md#play-and-edit) for the new scales, tuning, drone backing and ornament controls. Audition the same score with `performance` set to `acoustic` and `live`. Check the instrument's supported expression keys before assigning a gesture.
 

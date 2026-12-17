@@ -1,4 +1,5 @@
 #include "bus.hpp"
+#include "player.hpp"
 #include "workers.hpp"
 #include "io.hpp"
 #if defined(__SSE2__) || defined(_M_X64)
@@ -14,6 +15,7 @@ class Track {
     const Score& score;
     const Part& part;
     Bus bus;
+    std::unique_ptr<Player> player;
     size_t next = 0;
     std::vector<std::unique_ptr<Voice>> active;
     void trigger() {
@@ -24,15 +26,34 @@ class Track {
         else if (next == 0 && score.loop)
             prev = part.notes.back().midi;
         uint32_t seed = mix32(part.seed + uint32_t(next) * 0xd1b54a35u);
-        active.push_back(instrument_voice({score, part, n, seed, prev}));
+        Trigger t{score, part, n, seed, prev};
+        if (player) {
+            t.stroke = player->strike(score, part, next, seed);
+            // The next hammer or finger damps that string. Drums and free
+            // ringing bars can overlap. Never steal the rest of a chord.
+            std::string_view family = part.sound->family;
+            if (family == "keys" || family == "plucked" || family == "bass" ||
+                family == "bowed" || family == "wind")
+                for (auto& v : active)
+                    v->restrike(n.midi, n.art == Art::Mute ? .009 : family == "bowed" ? .019 : .027);
+            active.push_back(played_voice(t));
+        } else {
+            active.push_back(instrument_voice(t));
+        }
         ++next;
     }
 
   public:
-    Track(const Score& s, const Part& p) : score(s), part(p), bus(p, s) {}
+    Track(const Score& s, const Part& p) : score(s), part(p), bus(p, s) {
+        if (s.performance == "expressive" && Player::supports(*p.sound))
+            player = std::make_unique<Player>(*p.sound, s.rate);
+    }
     void process(Block& block, int start, int count) {
-        if (start == 0)
+        if (start == 0) {
             next = 0;
+            if (player)
+                player->begin_cycle(score, part);
+        }
         auto values = controls_at(part, score, start);
         auto end = controls_at(part, score, start + count);
         int pos = start;
@@ -50,6 +71,8 @@ class Track {
                 active.end());
             pos = stop;
         }
+        if (player)
+            player->resonate(block.data(), count);
         bus.process(block.data(), count, values, end);
     }
 };
@@ -142,7 +165,8 @@ int warmup(const Score& s) {
         double echo =
             p.delay || !p.automation[size_t(Control::Delay)].empty() ? 12. * .75 * s.spb() : 0.;
         double release = p.patch ? p.patch->amp.release : p.sound->release;
-        double settling = 0;
+        // More than 16 time constants for the longest shared body mode.
+        double settling = s.performance == "expressive" && Player::supports(*p.sound) ? 1.6 : 0.;
         for (auto& fx : p.inserts)
             if (fx.get("mix") > 0)
                 settling += fx.type == Effect::Compressor ? .014 * fx.get("release_ms")

@@ -293,7 +293,7 @@ export function composer(bank, apply) {
     ...(bank.composer.methods || []).map(id => [id, methodNames[id] || id])], brief.method || '');
   method.id = 'composeMethod';
   const performance = options(el('select'), [['', choice], ['classic', tr('従来音源')], ['live', tr('共鳴音源')],
-    ['acoustic', tr('生楽器の響き')]],
+    ['acoustic', tr('生楽器の響き')], ['expressive', tr('奏法と余韻')]],
     brief.performance || '');
   performance.id = 'composePerformance';
   const search = el('input');

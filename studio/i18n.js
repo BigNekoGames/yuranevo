@@ -18,6 +18,7 @@ const translations = {
   "スレンドロ風": "Slendro",
   "琉球音階": "Ryukyu",
   "生楽器の響き": "Acoustic",
+  "奏法と余韻": "Expressive",
   "旋律の奏法": "Lead gesture",
   "装飾なし": "No ornament",
   "伴奏の和声": "Backing harmony",

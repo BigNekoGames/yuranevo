@@ -520,7 +520,7 @@ Obj composer_catalog() {
     }
     return {{"styles", std::move(styles)},
             {"methods", std::move(methods)},
-            {"performances", Arr{"classic","live","acoustic"}},
+            {"performances", Arr{"classic","live","acoustic","expressive"}},
             {"scale_defaults", std::move(defaults)},
             {"scales", std::move(scales)},
             {"sections", writer::roles()},

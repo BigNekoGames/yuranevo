@@ -49,8 +49,10 @@ class Drum final : public Voice {
   public:
     explicit Drum(const Trigger& t)
         : Voice(t), kind(t.part.sound->kind), shell(rate), click_decay(exp_decay(.0031, rate)) {
-        bool acoustic = t.score.performance == "acoustic";
+        bool acoustic = t.score.acoustic();
         double timbre = .88 + .24 * tone;
+        if (t.stroke.active)
+            click_decay = exp_decay(.0031 * (1. - t.stroke.tone), rate);
         switch (kind) {
         case K::Kick:
             shell.add(49 * timbre, 1.12, .134);

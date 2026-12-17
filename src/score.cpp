@@ -272,8 +272,9 @@ int peak_voices(const Score& s) {
 } // namespace
 
 std::string performance_mode(const std::string& name) {
-    if (name != "classic" && name != "live" && name != "acoustic")
-        throw Error("performance", "/performance", "Use classic, live or acoustic");
+    if (name != "classic" && name != "live" && name != "acoustic" &&
+        name != "expressive")
+        throw Error("performance", "/performance", "Use classic, live, acoustic or expressive");
     return name;
 }
 

@@ -9,7 +9,7 @@
       "additionalProperties": false,
       "properties": {
         "performance": {
-          "enum": ["classic", "live", "acoustic"]
+          "enum": ["classic", "live", "acoustic", "expressive"]
         },
         "version": {
           "const": 1

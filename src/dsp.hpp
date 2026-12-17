@@ -104,12 +104,19 @@ struct FilterState {
 struct Values {
     double gain, pan, room, delay, cutoff, resonance, macro1, macro2;
 };
+// Neutral defaults leave the three earlier performance modes unchanged.
+struct Stroke {
+    bool active = false;
+    double repeat = 0., join = 0., tone = 0., gain = 1.;
+    double seconds = 0., cutoff = 0., contact = 0., edge = 0., release = 1.;
+};
 struct Trigger {
     const Score& score;
     const Part& part;
     const Note& note;
     uint32_t seed;
     int previous;
+    Stroke stroke{};
 };
 
 class Voice {
@@ -152,18 +159,19 @@ class Voice {
           level(t.part.sound->trim * .39 * std::pow(t.note.velocity, 1.19) *
                 (t.note.art == Art::Accent ? 1.23
                  : t.note.art == Art::Mute ? .72
-                                           : 1.)),
+                                           : 1.) * t.stroke.gain),
           freq(t.note.midi < 0
                    ? 0.
                    : hz(t.note.midi + t.score.tuning[t.note.midi % 12] * .01) * t.score.a4 / 440.),
           velocity(t.note.velocity), tone(unit(t.part.tone + (t.note.velocity - .7) * .37 +
                                                (t.note.art == Art::Accent ? .16
                                                 : t.note.art == Art::Mute ? -.39
-                                                                          : 0.))),
+                                                                          : 0.) + t.stroke.tone)),
           rng{t.seed}, gesture(t.note.expression.get()) {}
 
   public:
     virtual ~Voice() = default;
+    virtual void restrike(int, double) {}
     int remaining() const { return life - age; }
     virtual void mix(Frame* dst, int frames, const Values& values) = 0;
 };

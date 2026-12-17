@@ -8,7 +8,7 @@
 #include <string_view>
 
 namespace lac {
-constexpr const char* version = "0.7.0";
+constexpr const char* version = "0.7.1";
 constexpr double pi = 3.14159265358979323846;
 
 enum class Kind {
@@ -127,6 +127,7 @@ struct Score {
     Tuning tuning{};
     int voices = 0;
     std::vector<Part> parts;
+    bool acoustic() const { return performance == "acoustic" || performance == "expressive"; }
     double spb() const { return 60. / bpm; }
     Conductor clock;
     double period(double beat) const { return clock.tempo.empty() ? spb() : clock.period_at(beat); }

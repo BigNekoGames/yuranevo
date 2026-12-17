@@ -176,7 +176,7 @@ class Plucked final : public Voice {
         : Voice(t), kind(t.part.sound->kind), p(design(kind)), body(rate),
           fade(kind == Kind::Upright ? .006 : .0018), click_decay(exp_decay(.012, rate)),
           doubled(p.double_course != 0) {
-        acoustic = t.score.performance == "acoustic";
+        acoustic = t.score.acoustic();
         if (acoustic)
             board.start(rate, p.body * 1.47, p.body * 5.31, .017, (.09 + .24 * tone) * velocity);
         initial_decay = exp_decay(kind == Kind::Upright ? .071 : .046, rate);
@@ -196,6 +196,13 @@ class Plucked final : public Voice {
             damping -= .08 * force;
             p.click *= .81 + 1.14 * force;
         }
+        if (t.stroke.active) {
+            position *= 1. - 1.14 * t.stroke.tone;
+            damping += .055 * t.stroke.repeat;
+            p.click *= 1. + 1.71 * t.stroke.tone;
+            if (kind == Kind::Nylon)
+                p.click *= 1.3 + .61 * velocity;
+        }
         a.excite(rate, freq, position, bright, decay, damping, rng);
         if (doubled)
             b.excite(rate, freq * (1. + p.double_course), position * 1.15, bright, decay, damping, rng);
@@ -203,6 +210,10 @@ class Plucked final : public Voice {
         for (int n = 2; n <= 17; ++n) {
             double weight = bright * (.43 + .22 * rng.bipolar()) / std::sqrt(double(n));
             double partial = n * freq * (1. + .00013 * n * n + .0013 * rng.bipolar());
+            // A nail leaving the nylon string briefly excites the bridge.
+            // Let these modes die away independently of the string loop.
+            if (t.stroke.active && kind == Kind::Nylon)
+                weight *= 1. + (.48 + .43 * velocity) * smooth((partial - 1000.) / 1300.);
             body.add(partial, weight, (.088 + .026 * rng.bipolar()) / (1. + .024 * n * n),
                      rng.bipolar());
         }

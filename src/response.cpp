@@ -162,7 +162,7 @@ class AcousticResponse final : public Voice {
 
 std::unique_ptr<Voice> instrument_voice(const Trigger& t) {
     auto input = source_voice(t);
-    if (t.score.performance == "acoustic")
+    if (t.score.acoustic())
         for (const auto& profile : profiles)
             if (profile.id == t.part.sound->name)
                 return std::make_unique<AcousticResponse>(t, std::move(input), profile);

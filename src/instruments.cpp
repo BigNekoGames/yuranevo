@@ -28,11 +28,14 @@ class Melodic final : public Voice {
         hiss = sustained;
     }
 
-    void piano(bool soft, bool measured) {
+    void piano(bool soft, bool measured, bool expressive) {
         attack_s = soft ? .007 : .0026;
         double touch = unit(tone + (soft ? -.27 : .07));
         double stiffness = .000049 + .000139 * std::pow(freq / 440., 1.62) + .006 / freq;
         double sustain = (soft ? 1.52 : 2.09) / std::pow(.57 + freq / 490., .63);
+        const bool detailed = expressive && measured;
+        double hardness = smooth((velocity - .43) / .46);
+        double treble = smooth((freq - 165.) / 520.);
         // String stiffness stretches the upper modes. The second, slightly
         // detuned course has a slower decay so the colour evolves in the tail.
         for (int h = 1; h <= 28; ++h) {
@@ -44,6 +47,12 @@ class Melodic final : public Voice {
             if (measured) {
                 double bass = unit((330. - freq) / 250.);
                 weight *= 1. + (.55 + .78 * bass) * smooth((h - 1.) / 3.);
+                // Harder hammer contact excites the short-lived upper modes.
+                // Keep the fundamental intact even in the top octave.
+                if (detailed && h > 1) {
+                    double lift = (.78 + 3.34 * hardness) * (1. - treble) + .32 * treble;
+                    weight *= 1. + (lift - 1.) * smooth((freq * ratio - 1130.) / 890.);
+                }
             }
             double tau = sustain / (1. + .205 * std::pow(double(h), 1.79));
             double start = .017 * rng.bipolar();
@@ -51,14 +60,31 @@ class Melodic final : public Voice {
                 tau *= 1. + .45 * unit((480. - freq) / 360.);
             harmonic(ratio * .99958, weight * .61, tau * .82, start, -.18);
             harmonic(ratio * 1.00081, weight * .39, tau * 1.36, start + .018, .29);
-            if (h < 18)
+            if (h < (detailed ? 8 : 18))
                 harmonic(ratio * 1.003, weight * .38, .039 + .007 * rng.bipolar(), rng.bipolar(),
                          .24 * rng.bipolar());
             if (h < 9)
                 harmonic(ratio * 1.00187, weight * .113, tau * .48, start - .026, .14);
         }
         noise(.19 + touch * .29, .012, 1020. + 2400. * touch);
-        for (int k = 0; k < 11; ++k)
+        if (detailed) {
+            dust *= .87 + .75 * hardness;
+            // Long bass strings still radiate above the first 28 modes.
+            // Choose actual stretched partials around the hammer's attack
+            // band. Spend five of the freed unison slots on these modes.
+            double energy = (.175 + .115 * smooth((freq - 27.) / 36.)) * hardness *
+                            (1. - smooth((freq - 92.) / 148.));
+            for (double hz : {1750., 1970., 2250., 2610., 3070.}) {
+                double target = hz / freq;
+                double square = (std::sqrt(1. + 4. * stiffness * target * target * (1. + stiffness))
+                                 - 1.) / (2. * stiffness);
+                double h = std::round(std::sqrt(square));
+                if (energy > 0)
+                    harmonic(h * std::sqrt((1. + stiffness * h * h) / (1. + stiffness)),
+                             energy * 2000. / hz, .086 * 2000. / hz, rng.bipolar(), .3 * rng.bipolar());
+            }
+        }
+        for (int k = 0; k < (detailed ? 10 : 11); ++k)
             body.add(95. + k * 68. + 21. * rng.bipolar(), .039, .031 + .016 * rng.bipolar(),
                      rng.bipolar(), .3 * rng.bipolar());
         body.add(118, .145, .038, .28);
@@ -346,8 +372,8 @@ class Melodic final : public Voice {
         switch (kind) {
         case K::Piano:
         case K::Felt:
-            piano(kind == K::Felt, t.score.performance == "acoustic" && kind == K::Piano);
-            if (t.score.performance == "acoustic") {
+            piano(kind == K::Felt, t.score.acoustic() && kind == K::Piano, t.stroke.active);
+            if (t.score.acoustic()) {
                 acoustic_piano = true;
                 board.start(rate, 224, 1245, .018, velocity * (kind == K::Felt ? .16 : .34));
                 for (int h = 1; h <= 6; ++h) {
@@ -362,7 +388,7 @@ class Melodic final : public Voice {
         case K::Kalimba:
         case K::Bonang:
             mallet();
-            if (t.score.performance == "acoustic") {
+            if (t.score.acoustic()) {
                 if (kind == K::Marimba || kind == K::Vibes) {
                     // Bright impact modes decay before the pitched bar.
                     harmonic(3.99, .29 * velocity, .105, .17, -.2);
@@ -405,6 +431,13 @@ class Melodic final : public Voice {
             body.reserve_pitch(gesture->max_pitch_ratio() * (1. + 1.3 * vibrato + std::max(0., scoop)));
         }
         attack_s *= t.note.art == Art::Accent ? .68 : t.note.art == Art::Tenuto ? 1.23 : 1.;
+        if (t.stroke.active) {
+            // Hammer or mallet rebound changes contact time and noise.
+            attack_s *= 1. - .93 * t.stroke.tone;
+            dust *= 1. + 1.5 * t.stroke.tone;
+            if (kind == Kind::Piano || kind == Kind::Felt)
+                body.add(3270. + 430. * t.stroke.tone, .047 * velocity, .008, .12);
+        }
         attack_s = std::min(attack_s, std::max(.0015, .82 * gate / rate));
     }
     void mix(Frame* dst, int frames, const Values&) override {
@@ -460,7 +493,7 @@ class Melodic final : public Voice {
 std::unique_ptr<Voice> source_voice(const Trigger& t) {
     auto sound = t.part.sound;
     std::string_view family(sound->family);
-    if (t.score.performance == "acoustic" && (family == "wind" || family == "bowed"))
+    if (t.score.acoustic() && (family == "wind" || family == "bowed"))
         return orchestra_voice(t);
     switch (sound->kind) {
     case K::Orchestra:

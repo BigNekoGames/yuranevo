@@ -99,6 +99,8 @@ class Orchestra final : public Voice {
     Section spec;
     const bool acoustic;
     AcousticColour colour;
+    double joined = 0., stroke = 0.;
+    double light_bow = 0., firm_bow = 0.;
     double motion = 0., lip_mix = 0., flutter_depth = 0.;
     double turbulent_flow = 0., jet = 0., jet_slew = 0.;
     AcousticBody shell;
@@ -252,6 +254,9 @@ class Orchestra final : public Voice {
                                                : -23.;
         if (gesture && !gesture->bend.empty())
             scoop = 0;
+        // A held column of air or moving bow needs less pitch settling
+        // than a fresh attack. Written bends still take precedence.
+        scoop *= 1. - .79 * joined;
         drift += (rng.bipolar() - drift) * (288. / rate);
         if (!moving_pitch())
             wobble += drift * (spec.source == Bow ? 49. : 33.);
@@ -296,6 +301,14 @@ class Orchestra final : public Voice {
             double rise = smooth(time / (attack * (spec.source == Bow ? 2.6 : 1.6)));
             double sustain = smooth((gate - age) / (.13 * rate));
             double weight = .63 + .21 * rise + .16 * sustain + .18 * pressure_drift;
+            // A firm bow grips promptly; a light stroke takes longer to
+            // fully load the string. Pitch, bow speed and pressure are
+            // deliberately not locked to a single modulation oscillator.
+            if (light_bow > 0.) {
+                double arc = .59 * sin_cycles(time * .83 + initial)
+                           + .41 * sin_cycles(time * 2.07 - initial);
+                weight *= 1. + light_bow * (.17 * arc - .18 * (1. - rise));
+            }
             // Upper modes lock into pitch later. The low partials keep
             // sounding as pressure falls, leaving a softer end to the note.
             double edge = smooth((time - .28 * attack) / (attack * 1.43));
@@ -315,10 +328,21 @@ class Orchestra final : public Voice {
             }
             double power = (spec.source == Lip ? .24 + velocity * velocity * 1.56
                                               : .59 + .74 * velocity);
+            if (stroke != 0.) {
+                // Pressure changes more at the start of the stroke than in
+                // sustained bowing. It is independent of pitch vibrato.
+                double contact = stroke * (1. - rise);
+                detail += (spec.source == Bow ? 2.1 : 1.3) * contact;
+                weight *= 1. + .64 * contact;
+            }
             double load = std::clamp(pressure_level, .15, 1.4);
             detail *= 1. - .61 * lip_mix;
             high_target = (.09 + edge * (.24 + .77 * sustain)) *
                           std::clamp(power + detail, .16, 1.95) * load;
+            if (light_bow > 0. || firm_bow > 0.) {
+                double bridge = spec.players > 1 || spec.body_hz < 300 ? .025 : .18;
+                high_target *= 1. + bridge * light_bow + .44 * firm_bow * (1. - rise);
+            }
             // A lip buzz takes a fraction longer to settle than its
             // fundamental. Vary the edge without moving the written pitch.
             double rasp = flutter_depth * (.52 + .64 * velocity + .57 * (1. - edge));
@@ -333,7 +357,7 @@ class Orchestra final : public Voice {
 
   public:
     explicit Orchestra(const Trigger& t)
-        : Voice(t), spec(voice_profile(*t.part.sound)), acoustic(t.score.performance == "acoustic"),
+        : Voice(t), spec(voice_profile(*t.part.sound)), acoustic(t.score.acoustic()),
           colour(*t.part.sound, freq, velocity, acoustic), modes(rate), initial(rng.bipolar()),
           excitation(1) {
         colour.adjust(spec.onset_ms, spec.vibrato_cents, spec.air);
@@ -365,6 +389,42 @@ class Orchestra final : public Voice {
                           std::max(.0016, .79 * gate / rate));
         if (colour.active())
             attack = std::min(attack, std::max(.0016, (.79 - .41 * colour.mix()) * gate / rate));
+        if (t.stroke.active) {
+            joined = t.stroke.join;
+            stroke = t.stroke.tone;
+            if (spec.source == Bow) {
+                double separate = (1. - joined) * (1. - t.stroke.repeat);
+                double soft = 1. - smooth((velocity - .4) / .4);
+                light_bow = soft * colour.mix();
+                firm_bow = (1. - soft) * colour.mix();
+                double headroom = smooth((double(gate) / rate - .32) / .65);
+                // A section speaks over a wider window than a single
+                // soloist. Low strings respond more slowly under load.
+                double soft_time = name == "viola" ? .88 : .61;
+                double firm_time = -.29;
+                if (spec.players > 1) {
+                    soft_time = .72;
+                    firm_time = .38;
+                } else if (name == "contrabass") {
+                    soft_time = .06;
+                    firm_time = .25;
+                }
+                attack *= 1. + separate * headroom *
+                                   (soft_time * light_bow + firm_time * firm_bow);
+                // Keep some friction in the quiet range, where a pure
+                // periodic oscillator is particularly conspicuous.
+                spec.air *= 1. + .53 * light_bow;
+            }
+            if (spec.source == Lip && spec.sound.program == 60)
+                turbulent_flow *= 1.89;
+            // Approach the new pitch while the previous note still rings.
+            double speed = 1. - .19 * t.stroke.repeat - .52 * joined - .81 * stroke;
+            if (t.note.art == Art::Short)
+                speed *= .66;
+            attack *= std::clamp(speed, .28, 1.22);
+            attack = std::min(attack, std::max(.0016, .61 * gate / rate));
+            spec.air *= std::clamp(1. + 1.8 * stroke - .37 * joined, .48, 1.5);
+        }
         int last = std::min(42, 88 / spec.players);
         auto amplitudes = spectrum(last);
         for (int i = 0; i < spec.players; ++i)

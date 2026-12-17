@@ -16,6 +16,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;b
 <p>v0.2.0 で同梱15曲を各3回レンダリングしたときのピークRAMは <strong>Linux 4.96〜10.00 MiB</strong>、<strong>Windows 4.96〜10.79 MiB</strong>。AIエージェント、Python、ブラウザーを除く CLI 単体の実測例です。曲や設定によって変わります。<a href="docs/linux.md">測定条件と曲別の結果</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">352 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-ja">免責事項</a></p>
 </div><h2>すぐに使う（推奨）</h2>
+<p><strong>v0.7.1 開発版</strong> では、楽譜の先頭にある設定に <code>"performance": "expressive"</code> を加えると、連打の間隔や奏法に応じて響きが変わります。<a href="docs/touch.json">石段</a> のピアノ、ギター、ヴァイオリンで<a href="docs/expressive.md">奏法と余韻</a>を試せます。下の公開版 v0.7.0 では <code>acoustic</code> まで使用できます。</p>
+
 <p><strong>v0.7.0</strong> で楽器を32種追加しました。<a href="docs/wisteria.json">藤の門</a> をGUIで開き、演奏音源の <code>acoustic</code> と <code>live</code> を切り替えると、篳篥の発音や余韻を聴き比べられます。<a href="docs/world.md">楽器・音階・奏法</a> · <a href="docs/styles.md">128スタイル</a> · <a href="docs/methods.md">8つの作曲法</a></p>
 <p><strong><a href="https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.0">GitHub Releases</a></strong> で <strong>v0.7.0 → Assets</strong> を開き、OS に合うファイルをダウンロードします。コマンドラインでの作曲にはコンパイラーも Python も不要です。</p>
 <ul>
@@ -507,6 +509,8 @@ python -B tools/listen.py out/listening
 <p>In v0.2.0, across three renders per track, peak RAM ranged from <strong>4.96 to 10.00 MiB on Linux</strong> and <strong>4.96 to 10.79 MiB on Windows</strong>. These measurements cover the CLI process only. They exclude the agent, Python and browser. Usage varies with the score and settings. <a href="docs/linux.md">Measurement details by track</a></p>
 <p><a href="docs/agent-guide.md">Agent guide</a> · <a href="docs/python.en.md">Python</a> · <a href="schema/brief.v1.schema.json">Brief schema</a> · <a href="schema/score.v1.schema.json">Score schema</a> · <a href="docs/sounds.md">352 sounds</a> · <a href="LICENSE">MIT License</a> · <a href="#notice-en">Disclaimer</a></p>
 </div><h2>Quick start (recommended)</h2>
+<p><strong>v0.7.1 preview</strong> adds <code>"performance": "expressive"</code> at the top level of a score. Hear how repeated notes, articulation and resonance interact in <a href="docs/touch.json">Stone Steps</a>. See <a href="docs/expressive.md#english">Expressive</a> for an A/B comparison. The v0.7.0 downloads below support modes through <code>acoustic</code>.</p>
+
 <p><strong>v0.7.0</strong> adds 32 instruments. Open <a href="docs/wisteria.json">Wisteria Gate</a> in the editor and switch between Acoustic and Live resonance to compare the attack and decay of the hichiriki. <a href="docs/world.md">Instruments, scales and gestures</a> · <a href="docs/styles.md">128 styles</a> · <a href="docs/methods.en.md">8 writing methods</a></p>
 <p>Open <strong><a href="https://github.com/BigNekoGames/yuranevo/releases/tag/v0.7.0">GitHub Releases</a></strong> and look under <strong>v0.7.0 → Assets</strong>. Both packages include the command-line engine. You can compose music without installing a compiler or Python.</p>
 <ul>

@@ -88,7 +88,7 @@
       "maxItems": 12
     },
     "performance": {
-      "enum": ["classic", "live", "acoustic"]
+      "enum": ["classic", "live", "acoustic", "expressive"]
     },
     "generator": {
       "enum": [

@@ -198,10 +198,12 @@ class Percussion final : public Voice {
           ring(spec.ring * (.93 + velocity * .11)), impact_loss(exp_decay(spec.noise_s, rate)),
           slide(spec.bend), slide_loss(exp_decay(spec.bend > 1 ? .013 : .034, rate)),
           bend_span(1. + std::max(0., spec.bend)) {
-        double center = t.score.performance == "acoustic" ? acoustic_body(spec.sound.name) : spec.body;
+        double center = t.score.acoustic() ? acoustic_body(spec.sound.name) : spec.body;
+        if (t.stroke.active)
+            ring *= 1. - .13 * t.stroke.repeat + .19 * t.stroke.tone;
         excite(center * (.91 + .18 * tone));
         shell.reserve_pitch(bend_span + .013);
-        dust.tune(spec.noise_hz, .88, rate);
+        dust.tune(spec.noise_hz * (1. + .49 * t.stroke.tone), .88, rate);
         if (spec.strikes > 1)
             impact_loss = exp_decay(spec.noise_s / std::sqrt(double(spec.strikes)), rate);
     }

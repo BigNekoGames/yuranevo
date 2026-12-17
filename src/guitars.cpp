@@ -67,12 +67,12 @@ class StringVoice final : public Voice {
     bool acoustic = false;
     bool palm = false;
     double damping = 1., loss_palm = 1.;
-    void excite() {
+    void excite(double stroke) {
         double location = model.pick * (1. + .045 * rng.bipolar());
         double attack_spectrum = std::pow(.32, 1. - tone);
         bool steel = acoustic && std::string_view(model.sound.name) == "steel_guitar";
         double edge = steel ? smooth((velocity - .37) / .55) : 0.;
-        location *= 1. - .28 * edge;
+        location *= 1. - .28 * edge - .86 * stroke;
         double decay = model.seconds * std::pow(310. / freq, .24);
         for (int h = 1; h <= 31; ++h) {
             double tension =
@@ -138,8 +138,8 @@ class StringVoice final : public Voice {
         : Voice(t), model(strings[t.part.sound->variant]), wire(rate),
           loss(exp_decay(.009 + .008 * model.edge, rate)), angle(rng.bipolar()),
           bass(std::string_view(model.sound.family) == "bass") {
-        acoustic = t.score.performance == "acoustic" && !model.pickup;
-        excite();
+        acoustic = t.score.acoustic() && !model.pickup;
+        excite(t.stroke.tone);
         if (acoustic)
             board.start(rate, model.body, model.body * 4.29, .014, model.edge * velocity);
         if (t.score.performance != "classic") {

@@ -658,7 +658,7 @@ function bind() {
     }
     const next = snapshot();
     const s = next.score;
-    if (['live', 'acoustic'].includes($('performance').value)) s.performance = $('performance').value;
+    if (['live', 'acoustic', 'expressive'].includes($('performance').value)) s.performance = $('performance').value;
     else delete s.performance;
     applyTuning(s);
     Object.assign(s, {
